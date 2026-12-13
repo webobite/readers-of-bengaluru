@@ -53,12 +53,12 @@ describe('apply', () => {
 describe('whatsNew', () => {
   it('a new match beats everything else', () => {
     const t = whatsNew([conn('a', { state: 'pending' })], [conn('a', { seen: false }), conn('b', { dir: 'in', state: 'pending', seen: false })], false)
-    expect(t).toEqual({ msg: 'IT’S A MATCH · NANDINI RAO WANTS TO GRAB COFFEE TOO · PRESS C', tone: 'good' })
+    expect(t).toEqual({ msg: 'IT’S A MATCH · NANDINI RAO WANTS TO TALK BOOKS OVER COFFEE TOO · PRESS C', tone: 'good' })
   })
 
   it('a new request, then several', () => {
     const ask = (id: string) => conn(id, { dir: 'in', state: 'pending', seen: false })
-    expect(whatsNew([], [ask('a')], true)?.msg).toBe('☕ NANDINI RAO WANTS TO GRAB COFFEE · PRESS C')
+    expect(whatsNew([], [ask('a')], true)?.msg).toBe('☕ NANDINI RAO WANTS TO TALK BOOKS OVER COFFEE · PRESS C')
     expect(whatsNew([], [ask('a'), ask('b')], true)?.msg).toBe('2 NEW CONNECT REQUESTS · PRESS C')
   })
 

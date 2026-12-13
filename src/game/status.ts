@@ -29,12 +29,12 @@ export const CLEAR_OPTIONS: { id: ClearAfter; label: string }[] = [
 
 /** Tapping a suggestion fills both the emoji and the text. Nothing is ever picked for you. */
 export const SUGGESTIONS: { emoji: string; text: string }[] = [
-  { emoji: '☕', text: 'Up for a coffee chat' },
-  { emoji: '👀', text: 'Looking for collaborators' },
-  { emoji: '💼', text: 'Hiring — ask me about it' },
-  { emoji: '🎧', text: 'Heads down — catch me later' },
-  { emoji: '🙋', text: 'New here, say hi!' },
-  { emoji: '🧪', text: 'Looking for beta testers' },
+  { emoji: '📚', text: 'Ask me what I’m reading' },
+  { emoji: '🙋', text: 'Looking for a reading buddy' },
+  { emoji: '🤝', text: 'Starting a book club, join me' },
+  { emoji: '🔁', text: 'Have books to swap' },
+  { emoji: '🎧', text: 'Deep in a chapter, catch me later' },
+  { emoji: '💡', text: 'Need my next book, recommend one?' },
 ]
 
 /** Quick picks for desktop. Any emoji can also be typed or pasted into the slot. */

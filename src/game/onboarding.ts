@@ -40,7 +40,7 @@ export type Draft = {
   pendingApply: boolean
 }
 
-export const STEPS = ['PICK YOUR LOOK', 'WHO ARE YOU?', 'WHAT ARE YOU BUILDING?', 'WHERE CAN PEOPLE FIND YOU?', 'WHERE DO YOU HANG OUT?', 'GO LIVE'] as const
+export const STEPS = ['PICK YOUR LOOK', 'WHO ARE YOU?', 'WHAT ARE YOU READING?', 'WHERE CAN PEOPLE FIND YOU?', 'WHERE DO YOU HANG OUT?', 'GO LIVE'] as const
 
 /** The numbered steps, by key. Which ones you get depends on how you're getting in. */
 export type StepKey = 'email' | 'look' | 'who' | 'building' | 'links' | 'hangout' | 'golive' | 'why' | 'pay'
@@ -48,11 +48,11 @@ export const STEP_TITLE: Record<StepKey, string> = {
   email: 'WHERE DO WE REACH YOU?',
   look: 'PICK YOUR LOOK',
   who: 'WHO ARE YOU?',
-  building: 'WHAT ARE YOU BUILDING?',
+  building: 'WHAT ARE YOU READING?',
   links: 'WHERE CAN PEOPLE FIND YOU?',
   hangout: 'WHERE DO YOU HANG OUT?',
   golive: 'GO LIVE',
-  why: 'WHY DO YOU WANT TO BE IN THIS CITY OF FOUNDERS, DESIGNERS AND BUILDERS?',
+  why: 'WHY DO YOU WANT TO BE IN THIS CITY OF READERS?',
   pay: 'SEND YOUR APPLICATION',
 }
 /** The application: one question now — WHY HERE? — after the profile (CLAUDE.md 5E). */
@@ -85,7 +85,7 @@ const EMPTY: Draft = {
   portfolio: '',
   linkedin: '',
   x: '',
-  location: 'Koramangala',
+  location: 'Cubbon Park',
   spot: '',
   pendingSubmit: false,
   pendingInvite: '',
@@ -216,10 +216,10 @@ export function validateKey(key: StepKey, d: Draft): string | null {
 export function validateStep(step: number, d: Draft): string | null {
   if (step === 1) {
     if (d.name.trim().length < 2) return 'Add your name so people know who you are.'
-    if (d.role.trim().length < 2) return 'Add your role — e.g. Product Designer.'
+    if (d.role.trim().length < 2) return 'Say what kind of reader you are, e.g. Kannada classics reader.'
   }
   if (step === 3) {
-    if (normPortfolio(d.portfolio) === INVALID) return 'That portfolio link doesn’t look like a URL.'
+    if (normPortfolio(d.portfolio) === INVALID) return 'That link doesn’t look like a web address.'
     if (normLinkedIn(d.linkedin) === INVALID) return 'Paste your LinkedIn URL or profile handle.'
     if (normX(d.x) === INVALID) return 'X handles are letters, numbers and _ (max 15).'
   }

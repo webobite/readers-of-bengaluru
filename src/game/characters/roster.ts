@@ -47,7 +47,7 @@ export const CLIPS: Record<Rig, { idle: string; walk: string; run: string; wave:
 export const ROSTER: CharacterDef[] = [
   {
     id: 'designer',
-    name: 'THE DESIGNER',
+    name: 'THE BOOKWORM',
     tagline: 'Pixels with attitude.',
     file: '/models/characters/designer.glb',
     rig: 'modular',
@@ -61,7 +61,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'developer',
-    name: 'THE DEVELOPER',
+    name: 'THE NIGHT READER',
     tagline: 'Ships at 2 AM.',
     file: '/models/characters/developer.glb',
     rig: 'modular',
@@ -75,7 +75,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'founder',
-    name: 'THE FOUNDER',
+    name: 'THE BOOK CLUB HOST',
     tagline: 'Pitch deck always loaded.',
     file: '/models/characters/founder.glb',
     rig: 'modular',
@@ -89,7 +89,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'maker',
-    name: 'THE MAKER',
+    name: 'THE ZINE MAKER',
     tagline: 'Builds in public.',
     file: '/models/characters/maker.glb',
     rig: 'modular',
@@ -125,7 +125,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'creative',
-    name: 'THE CREATIVE',
+    name: 'THE POET',
     tagline: 'Brand, motion, magic.',
     file: '/models/characters/creative.glb',
     rig: 'modular',
@@ -139,7 +139,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'pm',
-    name: 'THE PRODUCT LEAD',
+    name: 'THE HISTORIAN',
     tagline: 'Roadmaps & filter coffee.',
     file: '/models/characters/pm.glb',
     rig: 'modular',
@@ -163,7 +163,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'rockstar',
-    name: 'THE MOTION ARTIST',
+    name: 'THE THRILLER FAN',
     tagline: 'Loud colours, louder ideas.',
     file: '/models/characters/rockstar.glb',
     rig: 'modular',
@@ -187,7 +187,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'investor',
-    name: 'THE INVESTOR',
+    name: 'THE COLLECTOR',
     tagline: 'Looking for the next unicorn.',
     file: '/models/characters/investor.glb',
     rig: 'modular',
@@ -201,7 +201,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'hero',
-    name: 'THE HERO',
+    name: 'THE STORYTELLER',
     tagline: 'Saves the sprint.',
     file: '/models/characters/hero.glb',
     rig: 'modular',
@@ -226,7 +226,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'moonshot',
-    name: 'THE MOONSHOT',
+    name: 'THE SCI-FI DREAMER',
     tagline: 'Building for orbit.',
     file: '/models/characters/moonshot.glb',
     rig: 'modular',
@@ -235,7 +235,7 @@ export const ROSTER: CharacterDef[] = [
   },
   {
     id: 'bot',
-    name: 'THE BOT',
+    name: 'THE LIBRARY BOT',
     tagline: 'Beep. Ship it.',
     file: '/models/robot.glb',
     rig: 'robot',

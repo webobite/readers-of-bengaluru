@@ -163,10 +163,10 @@ export function ProfilePanel() {
     { label: 'LOOK', value: getCharacter(me.character).name, step: 0 },
     {
       label: 'WHO YOU ARE',
-      value: [me.role, me.company].filter(Boolean).join(' · ') + (me.open_to_work ? ' · Open to work' : ''),
+      value: [me.role, me.company].filter(Boolean).join(' · ') + (me.open_to_work ? ' · Open to book chats' : ''),
       step: 1,
     },
-    { label: 'BUILDING', value: me.building || null, step: 2 },
+    { label: 'READING', value: me.building || null, step: 2 },
     { label: 'LINKS', value: links.length ? links.join(' · ') : null, step: 3 },
     { label: 'HANGS OUT IN', value: me.location || null, step: 4 },
   ]

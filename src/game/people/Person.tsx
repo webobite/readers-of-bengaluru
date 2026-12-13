@@ -45,7 +45,7 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
     <div ref={plate} className="np" data-lod="off">
       {p.openToWork && (
         <div className="np-open">
-          <span className="np-dot" /> OPEN TO WORK
+          <span className="np-dot" /> OPEN TO BOOK CHATS
         </div>
       )}
       <div className="np-name">

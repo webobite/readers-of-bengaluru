@@ -11,12 +11,12 @@ export function DraftPlate() {
     <div className="np np--draft" data-lod="near">
       {d.openToWork && (
         <div className="np-open">
-          <span className="np-dot" /> OPEN TO WORK
+          <span className="np-dot" /> OPEN TO BOOK CHATS
         </div>
       )}
       <div className="np-name">{d.name.trim().toUpperCase() || 'YOUR NAME'}</div>
       <div className="np-role">
-        {d.role.trim() || 'Your role'}
+        {d.role.trim() || 'What kind of reader'}
         {d.company.trim() ? ` · ${d.company.trim()}` : ''}
       </div>
       <div className="np-caret" />

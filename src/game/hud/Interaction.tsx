@@ -147,20 +147,20 @@ function Panel({ p, onClose }: { p: Profile; onClose: () => void }) {
         {p.openToWork && (
           <div className="pp-status slant pp-status--open">
             <span className="unslant">
-              <span className="np-dot" /> OPEN TO WORK
+              <span className="np-dot" /> OPEN TO BOOK CHATS
             </span>
           </div>
         )}
 
         {p.building && (
           <section className="pp-section">
-            <h3>CURRENTLY BUILDING</h3>
+            <h3>CURRENTLY READING</h3>
             <p>{p.building}</p>
           </section>
         )}
         {p.previously && (
           <section className="pp-section">
-            <h3>PREVIOUSLY</h3>
+            <h3>LAST FINISHED</h3>
             <p>{p.previously}</p>
           </section>
         )}

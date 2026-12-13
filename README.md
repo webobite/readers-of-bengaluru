@@ -1,6 +1,8 @@
 # Readers of Bengaluru
 
-A walkable 3D Bengaluru where every character is a real reader. Walk up to someone, see what they're reading, and talk books. A reading district around Cubbon Park is planned as the first home.
+A walkable 3D Bengaluru where every character is a real reader. Walk up to someone, see what they're reading, and talk books. Everyone starts in **Cubbon Park**, the reading district: the State Central Library, the Children's Library, book stalls, the bandstand, a reading lawn and the bamboo grove (`src/game/districts/cubbon/`). Koramangala and HSR Layout from the foundation are still there, a portal away.
+
+Profiles are about reading: what kind of reader you are, where you read, what you're reading now, the last book you finished, your favourite genres, and whether you're open to book chats. The database columns keep the foundation's names (`role`, `company`, `building`, `previously`, `skills`, `open_to_work`); only the labels changed. The sample people in `src/game/people/profiles.ts` are fictional.
 
 **Status:** early work in progress, not deployed. "Readers of Bengaluru" is a working name.
 

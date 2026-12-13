@@ -113,7 +113,7 @@ function QuestionStep({ d, patch }: { d: Draft; patch: (p: Partial<Draft>) => vo
         label="YOUR ANSWER"
         value={d.appWhy}
         onChange={(appWhy) => patch({ appWhy })}
-        placeholder="I’ve been designing in Bengaluru for six years and…"
+        placeholder="I read every weekend in Cubbon Park and I’d love to…"
         max={ANSWER_MAX}
       />
       <span className="cr-q-private">ONLY THE REVIEWERS SEE THIS · NEVER SHOWN IN THE CITY</span>
@@ -232,7 +232,7 @@ function GoLiveStep({ d }: { d: Draft }) {
             <input
               type="email"
               value={addr}
-              placeholder="you@studio.com"
+              placeholder="you@example.com"
               autoFocus
               onChange={(e) => setAddr(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendEmailCode(addr)}
@@ -357,7 +357,7 @@ function SigninScreen({ email, setEmail }: { email: string; setEmail: (e: string
               type="email"
               inputMode="email"
               value={email}
-              placeholder="you@studio.com"
+              placeholder="you@example.com"
               autoComplete="email"
               spellCheck={false}
               onChange={(e) => {
@@ -529,14 +529,14 @@ function HangoutStep({ d, patch }: { d: Draft; patch: (p: Partial<Draft>) => voi
       )}
       {district && !district.built && (
         <span className="cr-gender-note" style={{ margin: "8px 0 0" }}>
-          {district.title} isn’t built yet. You’ll be visiting Koramangala until it is.
+          {district.title} isn’t built yet. You’ll be visiting Cubbon Park until it is.
         </span>
       )}
       {other && (
         <span className="cr-gender-note" style={{ margin: "8px 0 0" }}>
           {kind === "city"
-            ? "You’ll be visiting Bengaluru: you’ll hang out in Koramangala."
-            : "Your area isn’t built yet. You’ll be visiting Koramangala until it is."}
+            ? "You’ll be visiting Bengaluru: you’ll hang out in Cubbon Park."
+            : "Your area isn’t built yet. You’ll be visiting Cubbon Park until it is."}
         </span>
       )}
     </div>
@@ -863,7 +863,7 @@ export function Create() {
                 type="email"
                 inputMode="email"
                 value={d.email}
-                placeholder="you@studio.com"
+                placeholder="you@example.com"
                 autoComplete="email"
                 spellCheck={false}
                 onChange={(e) => patch({ email: e.target.value })}
@@ -907,18 +907,18 @@ export function Create() {
               max={40}
             />
             <Field
-              label="ROLE"
+              label="WHAT KIND OF READER"
               value={d.role}
               onChange={(role) => patch({ role })}
-              placeholder="Product Designer"
+              placeholder="Kannada classics reader"
               max={60}
             />
             <Field
-              label="COMPANY"
+              label="WHERE YOU READ"
               hint="optional"
               value={d.company}
               onChange={(company) => patch({ company })}
-              placeholder="Where you work"
+              placeholder="State Central Library, your balcony…"
               max={60}
             />
           </div>
@@ -927,27 +927,27 @@ export function Create() {
         {!gated && key === "building" && (
           <div className="cr-fields">
             <Field
-              label="CURRENTLY BUILDING"
+              label="CURRENTLY READING"
               hint="optional"
               value={d.building}
               onChange={(building) => patch({ building })}
-              placeholder="A side project, a startup, a design system…"
+              placeholder="Title and author"
               max={80}
             />
             <Field
-              label="PREVIOUSLY"
+              label="LAST FINISHED"
               hint="optional"
               value={d.previously}
               onChange={(previously) => patch({ previously })}
-              placeholder="Past teams or studios"
+              placeholder="The last book you finished"
               max={80}
             />
             <Field
-              label="SKILLS"
+              label="FAVOURITE GENRES"
               hint="comma separated"
               value={d.skills}
               onChange={(skills) => patch({ skills })}
-              placeholder="Figma, Motion, Design systems"
+              placeholder="Fiction, History, Poetry"
               max={120}
             />
             <button
@@ -956,8 +956,8 @@ export function Create() {
             >
               <span className="cr-switch" />
               <span>
-                <b>OPEN TO WORK</b>
-                <em>Shows a green tag on your nameplate</em>
+                <b>OPEN TO BOOK CHATS</b>
+                <em>Shows a green tag, so people know they can talk books with you</em>
               </span>
             </button>
           </div>
@@ -966,11 +966,11 @@ export function Create() {
         {!gated && key === "links" && (
           <div className="cr-fields">
             <Field
-              label="PORTFOLIO"
+              label="GOODREADS OR BLOG"
               hint="optional"
               value={d.portfolio}
               onChange={(portfolio) => patch({ portfolio })}
-              placeholder="yourname.design"
+              placeholder="your Goodreads or blog"
               max={200}
             />
             <Field

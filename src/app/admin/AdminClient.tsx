@@ -450,19 +450,19 @@ function Card({ a, member, onDone, onError }: { a: App; member: boolean; onDone:
           <dd>{p.location ? placeLabel(p.location) : '—'}</dd>
           {p.building && (
             <>
-              <dt>BUILDING</dt>
+              <dt>READING</dt>
               <dd>{p.building}</dd>
             </>
           )}
           {p.previously && (
             <>
-              <dt>PREVIOUSLY</dt>
+              <dt>LAST FINISHED</dt>
               <dd>{p.previously}</dd>
             </>
           )}
           {!!p.skills?.length && (
             <>
-              <dt>SKILLS</dt>
+              <dt>GENRES</dt>
               <dd>{p.skills.join(', ')}</dd>
             </>
           )}

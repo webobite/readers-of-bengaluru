@@ -5,28 +5,29 @@ import { getPeople } from './people/directory'
 
 // "Find a person in the city" — not "search a database" (CLAUDE.md Phase 5).
 
-export type Category = 'all' | 'open' | 'design' | 'engineering' | 'product' | 'investors'
+export type Category = 'all' | 'open' | 'fiction' | 'nonfiction' | 'poetry' | 'kids'
 
 export const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'all', label: 'EVERYONE' },
-  { id: 'open', label: 'OPEN TO WORK' },
-  { id: 'design', label: 'DESIGN' },
-  { id: 'engineering', label: 'ENGINEERING' },
-  { id: 'product', label: 'FOUNDERS & PRODUCT' },
-  { id: 'investors', label: 'INVESTORS' },
+  { id: 'open', label: 'OPEN TO BOOK CHATS' },
+  { id: 'fiction', label: 'FICTION' },
+  { id: 'nonfiction', label: 'NON-FICTION' },
+  { id: 'poetry', label: 'POETRY' },
+  { id: 'kids', label: 'KIDS & FAMILY' },
 ]
 
+// A reader fits a shelf if their kind of reader or any favourite genre mentions it.
 const IN: Record<Exclude<Category, 'all' | 'open'>, RegExp> = {
-  design: /design|brand|motion|interaction|creative|ux|research/i,
-  engineering: /engineer|technolog|developer|hacker|code/i,
-  product: /founder|product|head of/i,
-  investors: /partner|investor|venture|vc/i,
+  fiction: /fiction|novel|classic|thriller|crime|mystery|sci-?fi|fantasy|graphic|comic|manga|short stor|literary/i,
+  nonfiction: /non-?fiction|history|science|business|memoir|biograph|essay|self-help|econom|travel|audiobook/i,
+  poetry: /poet|verse|rumi/i,
+  kids: /child|kid|parent|picture|young adult|\bya\b/i,
 }
 
 export function inCategory(p: Profile, c: Category) {
   if (c === 'all') return true
   if (c === 'open') return p.openToWork
-  return IN[c].test(p.role)
+  return IN[c].test([p.role, ...p.skills].join(' · '))
 }
 
 /** Where someone is right now, as the city knows it. */

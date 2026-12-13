@@ -207,7 +207,7 @@ export function Search() {
                       {p.name}
                       {p.openToWork && (
                         <span className="find-open">
-                          <span className="np-dot" /> OPEN TO WORK
+                          <span className="np-dot" /> OPEN TO BOOK CHATS
                         </span>
                       )}
                     </span>
