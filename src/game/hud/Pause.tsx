@@ -15,6 +15,7 @@ import { useCanSetStatus } from './StatusEditor'
 import { isTouch } from '../device'
 import { useMissions } from '../missionsStore'
 import { fullscreenMode, iphoneBrowser, isFullscreen, toggleFullscreen, type FullscreenMode } from '../fullscreen'
+import { FOUNDATION_URL, SOURCE_URL } from '@/lib/site'
 
 /** The keys that apply to you right now (keyboard only: phones have no CONTROLS section). */
 function controlsFor(o: { member: boolean; hasProfile: boolean; signedIn: boolean; canStatus: boolean }): [string[], string][] {
@@ -293,6 +294,15 @@ export function Pause() {
 
         <footer className="pause-foot">
           <span className="keycap">ESC</span> BACK TO THE CITY
+          <span className="pause-source">
+            <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+              SOURCE CODE
+            </a>
+            {' · '}
+            <a href={FOUNDATION_URL} target="_blank" rel="noreferrer">
+              BUILT ON PEOPLE OF CITY
+            </a>
+          </span>
         </footer>
       </div>
     </div>

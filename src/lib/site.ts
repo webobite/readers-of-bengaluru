@@ -19,6 +19,12 @@ export const PUBLIC_HOSTS = ['readers-of-bengaluru.vercel.app']
 
 export const SITE_NAME = 'Readers of Bengaluru'
 
+/** Where anyone using the site can get its source, as the AGPL-3.0 asks (shown in the pause menu). */
+export const SOURCE_URL = 'https://github.com/webobite/readers-of-bengaluru'
+
+/** The open foundation this city is built on. */
+export const FOUNDATION_URL = 'https://github.com/peopleofcity/peopleofcity'
+
 export const SITE_TITLE = 'Readers of Bengaluru — walk the city, meet its readers'
 
 export const SITE_DESCRIPTION =

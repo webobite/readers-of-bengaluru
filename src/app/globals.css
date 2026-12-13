@@ -2346,6 +2346,21 @@ textarea {
   flex: none;
 }
 
+/* AGPL source link and credit, quiet at the far end of the footer */
+.pause-source {
+  margin-left: auto;
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+.pause-source a {
+  color: inherit;
+}
+.pause-source a:hover,
+.pause-source a:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+}
+
 /* CONTROLS: a two-column key grid, half the height of a list */
 .pause-controls.pause-keygrid {
   display: grid;
