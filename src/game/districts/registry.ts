@@ -3,7 +3,7 @@ import { C } from '@/lib/palette'
 // The districts of the city (CLAUDE.md Phase 6). Built one at a time —
 // unbuilt districts show as "coming soon" at the portal.
 
-export type DistrictId = 'koramangala' | 'hsr' | 'bellandur' | 'whitefield' | 'domlur'
+export type DistrictId = 'cubbon' | 'koramangala' | 'hsr' | 'bellandur' | 'whitefield' | 'domlur'
 
 export type DistrictInfo = {
   id: DistrictId
@@ -17,6 +17,8 @@ export type DistrictInfo = {
 }
 
 export const DISTRICTS: DistrictInfo[] = [
+  // Cubbon Park comes first: it's the launch district, where everyone starts and where visitors go.
+  { id: 'cubbon', name: 'Cubbon Park', title: 'CUBBON PARK', kn: 'ಕಬ್ಬನ್ ಪಾರ್ಕ್', identity: 'Readers · Libraries district', accent: '#A2402E', built: true },
   { id: 'koramangala', name: 'Koramangala', title: 'KORAMANGALA', kn: 'ಕೋರಮಂಗಲ', identity: 'Startup · Design · Founder district', accent: C.FLAME, built: true },
   { id: 'hsr', name: 'HSR Layout', title: 'HSR LAYOUT', kn: 'ಎಚ್‌ಎಸ್‌ಆರ್ ಲೇಔಟ್', identity: 'Builder · Indie district', accent: '#1F8A70', built: true },
   { id: 'bellandur', name: 'Bellandur', title: 'BELLANDUR', kn: 'ಬೆಳ್ಳಂದೂರು', identity: 'Tech corridor district', accent: C.BMTC_BLUE, built: false },
@@ -26,7 +28,7 @@ export const DISTRICTS: DistrictInfo[] = [
 
 export const districtInfo = (id: DistrictId) => DISTRICTS.find((d) => d.id === id)!
 
-/** Where a person lives in the game. Unknown / legacy locations count as Koramangala. */
+/** Where a person lives in the game. Unknown / legacy locations count as Cubbon Park. */
 export function districtOfLocation(location: string): DistrictInfo {
   return DISTRICTS.find((d) => d.name.toLowerCase() === location.toLowerCase()) ?? DISTRICTS[0]
 }
@@ -34,7 +36,7 @@ export function districtOfLocation(location: string): DistrictInfo {
 /**
  * Where someone says they are. profiles.location is one text field (≤ 40): a district's name, another
  * area of Bengaluru as typed ("Jayanagar"), or another city with a leading "@" ("@Pune"). Anything that
- * isn't a built district visits Koramangala.
+ * isn't a built district visits Cubbon Park.
  */
 export type PlaceKind = 'district' | 'blr' | 'city'
 export const CITY_MARK = '@'
@@ -51,8 +53,8 @@ export const placeName = (location: string) => (location.startsWith(CITY_MARK) ?
 export const placeLabel = (location: string) =>
   placeKind(location) === 'city' ? placeName(location) : `${placeName(location)}, Bengaluru`
 
-/** The district a person actually appears in right now (visitors stay in Koramangala). */
+/** The district a person actually appears in right now (visitors stay in Cubbon Park). */
 export function homeDistrict(location: string): DistrictId {
   const d = districtOfLocation(location)
-  return d.built ? d.id : 'koramangala'
+  return d.built ? d.id : 'cubbon'
 }

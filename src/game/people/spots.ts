@@ -85,6 +85,7 @@ export const SPOTS: Record<SpotId, { label: string; blurb: string; slots: [numbe
 export const SPOT_IDS = Object.keys(SPOTS) as SpotId[]
 
 export const NEIGHBOURHOODS = [
+  'Cubbon Park',
   'Koramangala',
   'Indiranagar',
   'HSR Layout',
