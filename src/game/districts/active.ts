@@ -13,7 +13,8 @@ export type DistrictDef = {
   colliders: AABB[]
   ground: (x: number, z: number) => number
   surface: (x: number, z: number) => Surface
-  landmarks: { x: number; z: number; r: number; label: string }[]
+  /** `library` links a landmark to a real library (game/libraries/data.ts): walking up shows its card. */
+  landmarks: { x: number; z: number; r: number; label: string; library?: string }[]
   /** Fallback HUD sub-label when you're not near a landmark. */
   area: string
   /** Where you appear when you enter the game in this district. */

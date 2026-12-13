@@ -5,6 +5,7 @@ import { districtInfo } from '../districts/registry'
 import { ConnectHud } from './Connections'
 import { InvitesHud } from './Invites'
 import { Missions } from './Missions'
+import { LibraryCard } from './LibraryCard'
 import { useClock } from '../scene/time'
 import { clockText, phaseAt } from '../scene/daylight'
 
@@ -38,6 +39,7 @@ export function HUD() {
           <span className="unslant">{landmark}</span>
         </div>
         <Missions />
+        <LibraryCard />
       </div>
 
       <div className="hud-status">

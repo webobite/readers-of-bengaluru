@@ -22,8 +22,8 @@ registerDistrict({
   surface,
   landmarks: [
     { x: CUBBON_PORTAL.x, z: CUBBON_PORTAL.z, r: 6, label: 'PORTAL PLAZA' },
-    { x: LIBRARY.x, z: LIBRARY.z + 4, r: 14, label: 'STATE CENTRAL LIBRARY' },
-    { x: CHILDRENS.x, z: CHILDRENS.z + 3, r: 9, label: 'CHILDREN’S LIBRARY' },
+    { x: LIBRARY.x, z: LIBRARY.z + 4, r: 14, label: 'STATE CENTRAL LIBRARY', library: 'state-central-library' },
+    { x: CHILDRENS.x, z: CHILDRENS.z + 3, r: 9, label: 'CHILDREN’S LIBRARY', library: 'indira-priyadarshini-childrens-library' },
     { x: 33, z: -26, r: 13, label: 'BAMBOO GROVE' },
     { x: BANDSTAND.x, z: BANDSTAND.z, r: 9, label: 'THE BANDSTAND' },
     { x: 19, z: STALL_Z - 1, r: 9, label: 'BOOK STALLS' },

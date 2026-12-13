@@ -184,7 +184,7 @@ function ChildrensLibrary() {
         p={[0, H - 0.75, d / 2 + 0.1]}
         w={5.6}
         h={0.9}
-        spec={{ title: 'CHILDREN’S LIBRARY', kn: 'ಮಕ್ಕಳ ಗ್ರಂಥಾಲಯ', sub: 'PICTURE BOOKS · COMICS · KANNADA STORIES', bg: C.BMTC_BLUE, fg: C.WALL_BUTTER }}
+        spec={{ title: 'CHILDREN’S LIBRARY', kn: 'ಮಕ್ಕಳ ಗ್ರಂಥಾಲಯ', sub: 'INDIRA PRIYADARSHINI STATE CHILDREN’S LIBRARY', bg: C.BMTC_BLUE, fg: C.WALL_BUTTER }}
         frame={C.WALL_WHITE}
       />
       <Pot p={[-1.6, 0, d / 2 + 0.6]} s={1.1} />

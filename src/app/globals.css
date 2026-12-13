@@ -7296,3 +7296,102 @@ html.touch .pause-row--primary:focus-visible {
   background: var(--saffron);
   border-left-color: var(--saffron);
 }
+
+/* --- Library card (Readers of Bengaluru): shown while you stand at a real library --- */
+
+.lib-card {
+  pointer-events: auto;
+  max-width: min(380px, calc(100vw - 60px));
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+  background: var(--ink);
+  color: var(--cream);
+  border-left: 6px solid #a2402e;
+  box-shadow: var(--hard);
+  padding: 12px 16px 14px;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  animation: pop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.lib-kicker,
+.lib-sub {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--saffron);
+}
+.lib-sub {
+  margin-top: 10px;
+}
+.lib-name {
+  font-size: 20px;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.1;
+  margin: 2px 0 6px;
+}
+.lib-desc {
+  margin: 4px 0 8px;
+}
+.lib-facts {
+  margin: 0;
+}
+.lib-facts div {
+  display: flex;
+  gap: 8px;
+}
+.lib-facts dt {
+  flex: 0 0 56px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  opacity: 0.7;
+  padding-top: 2px;
+}
+.lib-facts dd {
+  margin: 0;
+}
+.lib-card ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.lib-card li {
+  margin-bottom: 3px;
+}
+.lib-card a {
+  color: var(--cream);
+}
+.lib-map {
+  display: inline-block;
+  margin-top: 12px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--ink) !important;
+  background: var(--saffron);
+  padding: 5px 12px;
+  text-decoration: none;
+}
+.lib-credit {
+  font-size: 11px;
+  opacity: 0.6;
+  margin: 10px 0 6px;
+}
+.lib-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
