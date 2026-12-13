@@ -10,6 +10,7 @@ import { isTyping } from '../player/input'
 import { ConnectBlock, ConnectFlow } from './Connections'
 import { useNet } from '../net/useNet'
 import { districtInfo, placeLabel, type DistrictId } from '../districts/registry'
+import { ShelfSection } from './Shelf'
 
 const byId = (id: string | null) => (id ? getPeople().find((p) => p.id === id) : undefined)
 
@@ -164,6 +165,7 @@ function Panel({ p, onClose }: { p: Profile; onClose: () => void }) {
             <p>{p.previously}</p>
           </section>
         )}
+        <ShelfSection shelf={p.shelf} />
         <section className="pp-section">
           <h3>PLAYS AS</h3>
           <p>

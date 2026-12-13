@@ -32,5 +32,7 @@ export type ProfileRow = {
   note_text?: string | null
   note_emoji?: string | null
   note_expires_at?: string | null
+  /** Books they show on their profile (supabase/migrations/20261213120000_shelf.sql). */
+  shelf?: unknown
   created_at: string
 }

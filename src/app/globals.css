@@ -7395,3 +7395,69 @@ html.touch .pause-row--primary:focus-visible {
   letter-spacing: 0.1em;
   cursor: pointer;
 }
+
+/* SHELF — books a reader shows, imported from their book library (src/game/hud/Shelf.tsx) */
+.shelf-group {
+  margin-top: 8px;
+}
+
+.shelf-k {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: rgba(255, 246, 229, 0.55);
+}
+
+.shelf ul {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.shelf li {
+  font-family: var(--font-body), sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.shelf-t {
+  font-weight: 700;
+}
+
+.shelf-a,
+.shelf-more {
+  color: rgba(255, 246, 229, 0.6);
+}
+
+.shelf-more {
+  font-size: 13px;
+}
+
+.you-shelf-note,
+.you-shelf-err {
+  margin: 4px 2px 0;
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(255, 246, 229, 0.55);
+}
+
+.you-shelf-note a,
+.you-shelf-remove {
+  color: var(--saffron);
+}
+
+.you-shelf-remove {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: var(--cur-link);
+}
+
+.you-shelf-err {
+  color: #ff8a7a;
+}

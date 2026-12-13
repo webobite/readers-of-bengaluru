@@ -281,3 +281,5 @@ Please be kind: [Code of Conduct](CODE_OF_CONDUCT.md).
 [GNU AGPL-3.0](LICENSE). Use it, change it and run it. If you run a modified version for others, including as a website, publish your source under the same license.
 
 Copyright © 2026 People of City.
+
+**Shelves.** Readers can import a shelf from a [Personal Book Library](https://webobite.github.io/personal-book-library/) backup in the YOU panel (V). Only titles, first authors and reading, finished or want-to-read are kept; notes, ratings and progress stay on the reader's device. Anyone who walks up to them sees ON THEIR SHELF. The database side is `supabase/migrations/20261213120000_shelf.sql`.

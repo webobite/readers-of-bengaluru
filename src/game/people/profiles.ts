@@ -1,4 +1,5 @@
 import type { Status } from '../status'
+import type { ShelfBook } from '../shelf'
 // SAMPLE READERS — fictional people, for prototyping only. The books are real; the people are not.
 // Replace with real, consented reader profiles before sharing publicly.
 //
@@ -29,6 +30,8 @@ export type Profile = {
   sample?: boolean
   /** Their status above the nameplate (Phase 5F): a short line + emoji. */
   status?: Status
+  /** Books they show, imported from the book app (title, author, state only). */
+  shelf?: ShelfBook[]
 }
 
 const PI = Math.PI
@@ -37,6 +40,12 @@ export const PEOPLE: Profile[] = [
   // --- Cubbon Park -------------------------------------------------------------------
   {
     id: 'ananya',
+    shelf: [
+      { title: 'Parva', author: 'S. L. Bhyrappa', state: 'reading' },
+      { title: 'Malgudi Days', author: 'R. K. Narayan', state: 'finished' },
+      { title: 'Samskara', author: 'U. R. Ananthamurthy', state: 'finished' },
+      { title: 'The Palace of Illusions', author: 'Chitra Banerjee Divakaruni', state: 'want' },
+    ],
     status: { emoji: '📚', text: 'Halfway through Parva. Ask me anything except the ending', expiresAt: null },
     name: 'ANANYA RAO',
     role: 'Kannada classics reader',
@@ -66,6 +75,12 @@ export const PEOPLE: Profile[] = [
   },
   {
     id: 'nikhil',
+    shelf: [
+      { title: 'The Anarchy', author: 'William Dalrymple', state: 'reading' },
+      { title: 'India After Gandhi', author: 'Ramachandra Guha', state: 'finished' },
+      { title: 'The Last Mughal', author: 'William Dalrymple', state: 'finished' },
+      { title: 'Early Indians', author: 'Tony Joseph', state: 'want' },
+    ],
     name: 'NIKHIL JOSHI',
     role: 'History buff',
     company: 'State Central Library',
@@ -80,6 +95,10 @@ export const PEOPLE: Profile[] = [
   },
   {
     id: 'vikram',
+    shelf: [
+      { title: 'Sapiens', author: 'Yuval Noah Harari', state: 'finished' },
+      { title: 'Thinking, Fast and Slow', author: 'Daniel Kahneman', state: 'want' },
+    ],
     status: { emoji: '🎧', text: 'Audiobook on, walking laps. Wave if you like', expiresAt: null },
     name: 'VIKRAM REDDY',
     role: 'Audiobook walker',

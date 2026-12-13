@@ -8,6 +8,7 @@ import { getCharacter } from '../characters/roster'
 import { isTyping, requestLook } from '../player/input'
 import { useGame } from '../store'
 import { useCanSetStatus } from './StatusEditor'
+import { ShelfImport } from './Shelf'
 
 // THE YOU PANEL — one panel, three tabs: PROFILE (V) · STATUS (N) · INVITES (I).
 // Opened from your tag bottom-right, the keys, the pause menu or the missions. design.md §10.6: the same
@@ -187,6 +188,7 @@ export function ProfilePanel() {
             <span className="you-row-go">EDIT ▸</span>
           </button>
         ))}
+        <ShelfImport />
       </div>
     </YouShell>
   )
