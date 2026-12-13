@@ -7518,3 +7518,30 @@ html.touch .pause-row--primary:focus-visible {
 .toast {
   box-shadow: var(--shadow-lift);
 }
+
+/* One focus style and one selection colour everywhere, as in the book app. */
+:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--cream);
+}
+
+/* Every animation and transition stops when the system asks for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}

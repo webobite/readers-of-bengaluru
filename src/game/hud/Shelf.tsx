@@ -5,9 +5,8 @@ import { supabase } from '@/lib/supabase'
 import { refreshDirectory, useDirectory } from '../people/directory'
 import { cleanShelf, readShelfFile, shelfGroups, SHELF_HEADING, type ShelfBook } from '../shelf'
 import { useGame } from '../store'
+import { BOOK_APP_URL } from '@/lib/site'
 
-/** The book app, where a reader exports the backup this reads. */
-export const BOOK_APP_URL = 'https://webobite.github.io/personal-book-library/'
 
 /** How many books each group shows before "+N more". */
 const PER_GROUP = 5

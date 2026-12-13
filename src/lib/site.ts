@@ -23,6 +23,9 @@ export const SITE_NAME = 'Readers of Bengaluru'
 export const SOURCE_URL = 'https://github.com/webobite/readers-of-bengaluru'
 
 /** The open foundation this city is built on. */
+/** The companion book library app, which shares this app's look and its libraries data. */
+export const BOOK_APP_URL = 'https://webobite.github.io/personal-book-library/'
+
 export const FOUNDATION_URL = 'https://github.com/peopleofcity/peopleofcity'
 
 export const SITE_TITLE = 'Readers of Bengaluru — walk the city, meet its readers'
