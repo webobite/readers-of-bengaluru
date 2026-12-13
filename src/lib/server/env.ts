@@ -9,13 +9,9 @@ export function isProduction() {
 }
 
 /** Our own site addresses. Not secrets — Vercel sets the VERCEL_* ones itself. */
-const PRODUCTION_URL = 'https://peopleofbengaluru.com'
+const PRODUCTION_URL = 'https://readers-of-bengaluru.vercel.app'
 const KNOWN = [
   PRODUCTION_URL,
-  'https://www.peopleofbengaluru.com',
-  'https://dev.peopleofbengaluru.com',
-  'https://peopleofbengaluru.vercel.app',
-  'https://peopleofbengaluru-dev.vercel.app',
   'http://localhost:3000',
   process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`,
   process.env.VERCEL_BRANCH_URL && `https://${process.env.VERCEL_BRANCH_URL}`,
@@ -30,8 +26,6 @@ export function siteOrigin(req: Request) {
   const o = req.headers.get('origin')
   if (o && KNOWN.includes(o)) return o
   // sent from the admin page: link to that database's game, never the admin
-  if (o === 'https://admin.peopleofbengaluru.com') return PRODUCTION_URL
-  if (o === 'https://dev.admin.peopleofbengaluru.com') return 'https://dev.peopleofbengaluru.com'
   if (o === 'http://admin.localhost:3000') return 'http://localhost:3000'
   if (process.env.VERCEL_BRANCH_URL && !isProduction()) return `https://${process.env.VERCEL_BRANCH_URL}`
   return PRODUCTION_URL

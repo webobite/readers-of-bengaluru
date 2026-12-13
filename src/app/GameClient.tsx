@@ -9,9 +9,9 @@ const Game = dynamic(() => import('@/game/Game'), {
   loading: () => (
     <div className="boot">
       <div className="intro-title">
-        <div className="intro-kicker">PEOPLE OF</div>
+        <div className="intro-kicker">READERS OF</div>
         <h1>BENGALURU</h1>
-        <p>Walk the city. Meet the people who design it.</p>
+        <p>Walk the city. Meet the people who read it.</p>
       </div>
     </div>
   ),

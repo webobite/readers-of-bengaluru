@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   // added to the iPhone home screen, the city opens full screen without Safari's bars (Phase 6B)
-  appleWebApp: { capable: true, title: 'Bengaluru', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'Readers', statusBarStyle: 'black-translucent' },
   // every ?invite= / ?connections / preview link is the same page
   alternates: { canonical: '/' },
   openGraph: {

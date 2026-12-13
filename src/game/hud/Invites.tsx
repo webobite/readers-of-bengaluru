@@ -32,8 +32,8 @@ async function hand(s: Slot) {
   if (canShare()) {
     try {
       await navigator.share({
-        title: 'People of Bengaluru',
-        text: 'You’re invited to the city of designers and builders.',
+        title: 'Readers of Bengaluru',
+        text: 'You’re invited to the city of readers.',
         url,
       })
       return sent()

@@ -1,3 +1,20 @@
+# Readers of Bengaluru
+
+A walkable 3D Bengaluru where every character is a real reader. Walk up to someone, see what they're reading, and talk books. A reading district around Cubbon Park is planned as the first home.
+
+**Status:** early work in progress, not deployed. "Readers of Bengaluru" is a working name.
+
+**Built on [People of City](https://github.com/peopleofcity/peopleofcity)**, the open foundation behind People of Bengaluru, by Shai Krish and Aaqif Shafi. This is an independent project and is not affiliated with or endorsed by People of City or People of Bengaluru.
+
+- Forked from the People of City foundation at commit `1ec143b` (23 Nov 2026), via the public copy at https://github.com/sureshkrishnan-ai/people-of-shrewsbury.
+- Licence: [GNU AGPL-3.0](LICENSE), same as the foundation. If you run a modified version for others, publish its source.
+- The plan for this project: [docs/3d-world-plan.md on the plan/3d-world branch of personal-book-library](https://github.com/webobite/personal-book-library/blob/plan/3d-world/docs/3d-world-plan.md).
+- Companion app: [Personal Book Library](https://github.com/webobite/personal-book-library) (MIT), a separate project that shares library data and reading shelves with this one.
+
+The foundation's own README follows.
+
+---
+
 <div align="center">
 
 <img src="docs/banner.webp" alt="People of City: a crew of residents standing on a city street at sunset, beside the portal" width="100%">
