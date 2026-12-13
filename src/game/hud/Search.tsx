@@ -36,7 +36,7 @@ function direction(x: number, z: number, dist: number) {
 function badgeInk(hex: string) {
   const n = parseInt(hex.slice(1), 16)
   const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
-  return lum > 0.5 ? '#14261F' : '#FFF6E5'
+  return lum > 0.5 ? '#231B17' : '#F9F5EF'
 }
 
 const initials = (name: string) =>

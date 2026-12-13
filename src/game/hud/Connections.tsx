@@ -513,7 +513,7 @@ function Portrait({ who, size = 'm' }: { who: Conn['other']; size?: 's' | 'm' })
     .slice(0, 2)
     .toUpperCase()
   return (
-    <span className={`cn-face cn-face--${size}`} style={{ ['--accent' as string]: accent, color: light ? '#14261F' : '#FFF6E5' }}>
+    <span className={`cn-face cn-face--${size}`} style={{ ['--accent' as string]: accent, color: light ? '#231B17' : '#F9F5EF' }}>
       {ini}
     </span>
   )

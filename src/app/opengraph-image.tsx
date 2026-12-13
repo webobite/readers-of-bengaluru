@@ -2,8 +2,7 @@ import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-// The share card (Open Graph + X): the game's title card, design.md §10 — ink, saffron, Barlow Condensed
-// 800 italic caps. Built once at build time. A real in-game screenshot can replace it later:
+// The share card (Open Graph + X): the game's title card, design.md §10 — paper, ink and laterite, as in the book app's reading-room theme. Built once at build time. A real in-game screenshot can replace it later:
 // drop an opengraph-image.png here and delete this file.
 
 export const alt = 'Readers of Bengaluru: walk the city, meet its readers'
@@ -13,7 +12,7 @@ export const contentType = 'image/png'
 const font = (file: string) => readFile(join(process.cwd(), 'node_modules/@fontsource/barlow-condensed/files', file))
 
 export default async function Image() {
-  const [bold, semi] = await Promise.all([font('barlow-condensed-latin-800-italic.woff'), font('barlow-condensed-latin-600-normal.woff')])
+  const [bold, semi] = await Promise.all([font('barlow-condensed-latin-800-normal.woff'), font('barlow-condensed-latin-600-normal.woff')])
   return new ImageResponse(
     (
       <div
@@ -24,9 +23,9 @@ export default async function Image() {
           flexDirection: 'column',
           justifyContent: 'flex-end',
           padding: '0 80px 84px',
-          background: '#14261F',
-          borderTop: '14px solid #E8B85A',
-          color: '#FFF6E5',
+          background: '#F9F5EF',
+          borderTop: '14px solid #A14122',
+          color: '#1B1511',
           fontFamily: 'Barlow Condensed',
         }}
       >
@@ -35,25 +34,23 @@ export default async function Image() {
             style={{
               display: 'flex',
               padding: '6px 22px',
-              background: '#E8B85A',
-              color: '#14261F',
+              background: '#A14122',
+              color: '#FEFCF9',
               fontSize: 40,
               fontWeight: 800,
-              fontStyle: 'italic',
               letterSpacing: 3,
-              transform: 'skewX(-8deg)',
             }}
           >
             READERS OF
           </div>
         </div>
-        <div style={{ display: 'flex', marginTop: 8, fontSize: 210, fontWeight: 800, fontStyle: 'italic', lineHeight: 0.9, textShadow: '0 10px 0 #07100C' }}>
+        <div style={{ display: 'flex', marginTop: 8, fontSize: 210, fontWeight: 800, lineHeight: 0.9 }}>
           BENGALURU
         </div>
-        <div style={{ display: 'flex', marginTop: 26, fontSize: 44, fontWeight: 600, color: 'rgba(255, 246, 229, 0.82)' }}>
+        <div style={{ display: 'flex', marginTop: 26, fontSize: 44, fontWeight: 600, color: '#645C55' }}>
           Walk the city. Meet the readers who live in it.
         </div>
-        <div style={{ display: 'flex', marginTop: 34, fontSize: 30, fontWeight: 600, letterSpacing: 4, color: '#3DDC84' }}>
+        <div style={{ display: 'flex', marginTop: 34, fontSize: 30, fontWeight: 600, letterSpacing: 4, color: '#A14122' }}>
           BUILT ON PEOPLE OF CITY
         </div>
       </div>
@@ -61,7 +58,7 @@ export default async function Image() {
     {
       ...size,
       fonts: [
-        { name: 'Barlow Condensed', data: bold, weight: 800, style: 'italic' },
+        { name: 'Barlow Condensed', data: bold, weight: 800, style: 'normal' },
         { name: 'Barlow Condensed', data: semi, weight: 600, style: 'normal' },
       ],
     },

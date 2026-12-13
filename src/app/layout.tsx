@@ -1,20 +1,28 @@
 import type { Metadata, Viewport } from 'next'
-import { Barlow, Barlow_Condensed, Noto_Sans_Kannada } from 'next/font/google'
+import { Instrument_Sans, Newsreader, Noto_Sans_Kannada } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { ANALYTICS_ON, GA_ID, IS_PRODUCTION, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site'
 import './globals.css'
 
-const display = Barlow_Condensed({
+// The same type as the Personal Book Library app ("reading room", its docs/design.md):
+// Instrument Sans for the interface and labels, Newsreader for titles and names. Both are self-hosted by Next at build time.
+const display = Instrument_Sans({
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  style: ['normal', 'italic'],
+  weight: ['500', '600', '700'],
   variable: '--font-display',
 })
 
-const body = Barlow({
+const body = Instrument_Sans({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-body',
+})
+
+const serif = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
 })
 
 const kannada = Noto_Sans_Kannada({
@@ -56,7 +64,7 @@ const jsonLd = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#14261F',
+  themeColor: '#F9F5EF',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -66,7 +74,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${body.variable} ${kannada.variable}`}>
+    <html lang="en-IN" className={`${display.variable} ${body.variable} ${serif.variable} ${kannada.variable}`}>
       <body>
         {IS_PRODUCTION && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
         {children}

@@ -13,7 +13,7 @@ import type { Pose } from '../districts/active'
 
 const RING_R = 2.15
 const RING_Y = 2.55
-const SAFFRON = new THREE.Color('#E8B85A')
+const SAFFRON = new THREE.Color('#E89265')
 
 /** Swirling energy membrane: saffron core → cream → powder-blue rim. Warm only (no purple/cyan). */
 function energyMaterial() {
@@ -25,7 +25,7 @@ function energyMaterial() {
     uniforms: {
       uTime: { value: 0 },
       uCore: { value: new THREE.Color('#FFF1D6') },
-      uMid: { value: new THREE.Color('#E8B85A') },
+      uMid: { value: new THREE.Color('#E89265') },
       uRim: { value: new THREE.Color('#9EC3D9') },
       uPulse: { value: 0 },
     },
@@ -91,7 +91,7 @@ export function Portal({ pose }: { pose: Pose }) {
   const moteMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#FFE2A8', toneMapped: false }), [])
   const seeds = useMemo(() => Array.from({ length: N_MOTES }, () => ({ a: Math.random() * Math.PI * 2, r: Math.random(), s: 0.35 + Math.random() * 0.6, z: (Math.random() - 0.5) * 0.5 })), [])
   const m = useMemo(() => new THREE.Matrix4(), [])
-  const stripMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#E8B85A', emissive: SAFFRON, emissiveIntensity: 2.2, toneMapped: false }), [])
+  const stripMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#E89265', emissive: SAFFRON, emissiveIntensity: 2.2, toneMapped: false }), [])
 
   useFrame((state) => {
     const t = state.clock.elapsedTime
@@ -130,7 +130,7 @@ export function Portal({ pose }: { pose: Pose }) {
         <group key={s} position={[s * 2.45, 0, 0]}>
           <Box s={[0.9, 0.35, 1.3]} p={[0, 0.33, 0]} c={C.INTERIOR} radius={0.08} />
           <Box s={[0.62, 4.6, 0.8]} p={[0, 2.5, 0]} c={C.WALL_WHITE} radius={0.12} />
-          <Box s={[0.66, 0.5, 0.84]} p={[0, 4.35, 0]} c="#1F3A2F" radius={0.08} />
+          <Box s={[0.66, 0.5, 0.84]} p={[0, 4.35, 0]} c="#231B17" radius={0.08} />
           <Box s={[0.08, 3.2, 0.06]} p={[s * -0.33, 2.4, 0.38]} material={stripMat} radius={0.02} />
           <Box s={[0.08, 3.2, 0.06]} p={[s * -0.33, 2.4, -0.38]} material={stripMat} radius={0.02} />
         </group>
@@ -143,7 +143,7 @@ export function Portal({ pose }: { pose: Pose }) {
       </mesh>
       <mesh position={[0, RING_Y, 0]}>
         <torusGeometry args={[RING_R - 0.12, 0.12, 14, 72]} />
-        <meshStandardMaterial color="#1F3A2F" roughness={0.4} metalness={0.3} />
+        <meshStandardMaterial color="#231B17" roughness={0.4} metalness={0.3} />
       </mesh>
       <mesh ref={ringLight} position={[0, RING_Y, 0]}>
         <torusGeometry args={[RING_R + 0.1, 0.06, 10, 96]} />
@@ -153,7 +153,7 @@ export function Portal({ pose }: { pose: Pose }) {
         const a = Math.PI / 4 + (i * Math.PI) / 2
         return (
           <group key={i} position={[Math.cos(a) * (RING_R + 0.1), RING_Y + Math.sin(a) * (RING_R + 0.1), 0]} rotation={[0, 0, a]}>
-            <Box s={[0.7, 0.42, 0.85]} c="#1F3A2F" radius={0.08} />
+            <Box s={[0.7, 0.42, 0.85]} c="#231B17" radius={0.08} />
             <Box s={[0.12, 0.44, 0.88]} p={[0.18, 0, 0]} material={stripMat} radius={0.03} />
           </group>
         )
@@ -174,7 +174,7 @@ export function Portal({ pose }: { pose: Pose }) {
         p={[0, RING_Y + RING_R + 0.95, 0]}
         w={3.6}
         h={0.95}
-        spec={{ title: 'TRAVEL', kn: 'ಪ್ರಯಾಣ', sub: 'CUBBON PARK · KORAMANGALA · HSR · MORE SOON', bg: '#1F3A2F', fg: '#E8B85A' }}
+        spec={{ title: 'TRAVEL', kn: 'ಪ್ರಯಾಣ', sub: 'CUBBON PARK · KORAMANGALA · HSR · MORE SOON', bg: '#231B17', fg: '#E89265' }}
         frame={C.WALL_WHITE}
       />
     </group>

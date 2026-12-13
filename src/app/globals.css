@@ -26,18 +26,50 @@
     url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cg%20transform%3D%22translate%282%202%29%22%3E%3Cpath%20d%3D%22M9.8%2010.4%20L9.8%2030.4%20L15.3%2025.6%20L19.1%2034.4%20L23.2%2032.6%20L19.4%2024.0%20L26.8%2023.6%20Z%22%20fill%3D%22rgba%2812%2C14%2C22%2C0.5%29%22%2F%3E%3Cpath%20d%3D%22M8.0%208.0%20L8.0%2028.0%20L13.5%2023.2%20L17.3%2032.0%20L21.4%2030.2%20L17.6%2021.6%20L25.0%2021.2%20Z%22%20fill%3D%22%23FFF6E5%22%20stroke%3D%22%231C1F2B%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2221%22%20cy%3D%2230%22%20r%3D%222.1%22%20fill%3D%22%23FFF6E5%22%20stroke%3D%22%231C1F2B%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2230%22%20r%3D%222.1%22%20fill%3D%22%23FFB020%22%20stroke%3D%22%231C1F2B%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2230%22%20r%3D%222.1%22%20fill%3D%22%23FFF6E5%22%20stroke%3D%22%231C1F2B%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")
       10 10,
     progress;
-  --ink: #14261f;
-  --ink-soft: #1f3a2f;
-  --cream: #fff6e5;
-  --saffron: #e8b85a;
-  --action: #ff5a36;
-  --open: #3ddc84;
-  --skew: -8deg;
-  --hard: 0 4px 0 rgba(7, 16, 12, 0.55);
-  /* form fields: a dark well inside the ink panel, cream text, saffron underline on focus */
-  --field: #0d1a15;
-  --field-line: rgba(255, 246, 229, 0.16);
-  --field-hint: rgba(255, 246, 229, 0.32);
+  /*
+   * "Reading room" theme, shared with the Personal Book Library app (its src/index.css and docs/design.md):
+   * warm paper, ink, and one laterite accent from the State Central Library's red stone.
+   * The variable names are roles kept from the foundation: --ink is the panel surface, --cream is text on it,
+   * --saffron is the accent. Light by default; the book app's dark values follow the system setting.
+   */
+  --ink: oklch(0.992 0.004 80);
+  --ink-soft: oklch(0.94 0.01 80);
+  --cream: oklch(0.2 0.012 50);
+  --muted: oklch(0.48 0.015 60);
+  --saffron: oklch(0.5 0.135 38);
+  --brand-soft: oklch(0.93 0.035 45);
+  --action: oklch(0.5 0.135 38);
+  --open: oklch(0.47 0.1 155);
+  --border: oklch(0.885 0.012 75);
+  --danger: oklch(0.52 0.19 25);
+  --skew: 0deg;
+  --radius: 0.375rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-paper: 0 1px 1px oklch(0.2 0.02 50 / 6%), 0 2px 6px -1px oklch(0.2 0.02 50 / 10%);
+  --shadow-lift: 0 2px 4px oklch(0.2 0.02 50 / 12%), 0 12px 24px -10px oklch(0.2 0.02 50 / 30%);
+  --hard: var(--shadow-paper);
+  /* form fields: a quiet well in the panel, ink text, laterite underline on focus */
+  --field: oklch(0.955 0.011 78);
+  --field-line: color-mix(in oklch, var(--cream) 16%, transparent);
+  --field-hint: color-mix(in oklch, var(--cream) 40%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: oklch(0.205 0.008 55);
+    --ink-soft: oklch(0.25 0.008 55);
+    --cream: oklch(0.93 0.012 80);
+    --muted: oklch(0.72 0.014 70);
+    --saffron: oklch(0.74 0.12 48);
+    --brand-soft: oklch(0.3 0.05 45);
+    --action: oklch(0.74 0.12 48);
+    --open: oklch(0.78 0.11 155);
+    --border: oklch(1 0 0 / 10%);
+    --danger: oklch(0.68 0.18 25);
+    --shadow-paper: 0 1px 0 oklch(1 0 0 / 4%) inset, 0 2px 8px -2px oklch(0 0 0 / 40%);
+    --shadow-lift: 0 2px 4px oklch(0 0 0 / 50%), 0 16px 28px -10px oklch(0 0 0 / 70%);
+    --field: oklch(0.165 0.008 55);
+  }
 }
 
 .cr input:-webkit-autofill {
@@ -95,6 +127,7 @@ html.standalone .game-root {
 
 .slant {
   transform: skewX(var(--skew));
+  border-radius: var(--radius);
 }
 
 .unslant {
@@ -143,13 +176,13 @@ html.standalone .game-root {
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.22em;
-  color: rgba(255, 246, 229, 0.62);
+  color: color-mix(in oklch, var(--cream) 62%, transparent);
 }
 
 .hud-district {
   font-size: 34px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 0.95;
   letter-spacing: 0.02em;
 }
@@ -158,7 +191,7 @@ html.standalone .game-root {
   background: var(--saffron);
   color: var(--ink);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 15px;
   letter-spacing: 0.06em;
   padding: 4px 14px;
@@ -186,7 +219,7 @@ html.standalone .game-root {
 
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 6px rgba(61, 220, 132, 0);
+    box-shadow: 0 0 0 6px color-mix(in oklch, var(--open) 0%, transparent);
   }
 }
 
@@ -197,7 +230,7 @@ html.standalone .game-root {
   font-weight: 700;
   letter-spacing: 0.06em;
   box-shadow: var(--hard);
-  color: rgba(255, 246, 229, 0.85);
+  color: color-mix(in oklch, var(--cream) 85%, transparent);
 }
 
 .hud-keys {
@@ -216,7 +249,7 @@ html.standalone .game-root {
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--cream);
-  text-shadow: 0 2px 0 rgba(7, 16, 12, 0.6);
+  text-shadow: 0 2px 0 oklch(0.2 0.02 50 / 27%);
 }
 
 .keycap {
@@ -232,8 +265,8 @@ html.standalone .game-root {
   font-weight: 800;
   border-radius: 6px;
   box-shadow:
-    0 4px 0 #b9ab92,
-    0 6px 0 rgba(7, 16, 12, 0.45);
+    0 1px 0 var(--border),
+    0 6px 0 oklch(0.2 0.02 50 / 20%);
   text-shadow: none;
 }
 
@@ -283,9 +316,9 @@ html.standalone .game-root {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(20, 38, 31, 0.92) 0%,
-    rgba(20, 38, 31, 0.55) 30%,
-    rgba(20, 38, 31, 0) 58%
+    color-mix(in oklch, var(--ink) 92%, transparent) 0%,
+    color-mix(in oklch, var(--ink) 55%, transparent) 30%,
+    color-mix(in oklch, var(--ink) 0%, transparent) 58%
   );
   pointer-events: none;
 }
@@ -312,10 +345,10 @@ html.standalone .game-root {
 .intro-kicker {
   font-size: 30px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.08em;
   color: var(--saffron);
-  text-shadow: 0 3px 0 rgba(7, 16, 12, 0.6);
+  text-shadow: 0 3px 0 oklch(0.2 0.02 50 / 27%);
   margin-bottom: -10px;
   margin-left: 6px;
 }
@@ -323,13 +356,13 @@ html.standalone .game-root {
 .intro-title h1 {
   font-size: clamp(72px, 12vw, 168px);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 0.9;
   letter-spacing: 0.005em;
   color: var(--cream);
   text-shadow:
     0 7px 0 var(--ink),
-    0 14px 30px rgba(7, 16, 12, 0.35);
+    0 14px 30px oklch(0.2 0.02 50 / 16%);
 }
 
 .intro-title p {
@@ -338,7 +371,7 @@ html.standalone .game-root {
   font-family: var(--font-body), sans-serif;
   font-weight: 600;
   font-size: 19px;
-  color: rgba(255, 246, 229, 0.86);
+  color: color-mix(in oklch, var(--cream) 86%, transparent);
 }
 
 .intro-cta {
@@ -354,13 +387,13 @@ html.standalone .game-root {
   color: var(--ink);
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 26px;
   letter-spacing: 0.04em;
   padding: 14px 34px;
   box-shadow:
-    0 6px 0 #9a7128,
-    0 9px 0 rgba(7, 16, 12, 0.5);
+    0 1px 2px color-mix(in oklch, var(--saffron) 55%, black),
+    0 9px 0 oklch(0.2 0.02 50 / 22%);
   transition:
     transform 0.15s cubic-bezier(0.2, 1.5, 0.4, 1),
     box-shadow 0.15s;
@@ -370,15 +403,15 @@ html.standalone .game-root {
 .btn-primary:hover {
   transform: skewX(var(--skew)) translateY(-3px);
   box-shadow:
-    0 9px 0 #9a7128,
-    0 12px 0 rgba(7, 16, 12, 0.5);
+    0 1px 2px color-mix(in oklch, var(--saffron) 55%, black),
+    0 12px 0 oklch(0.2 0.02 50 / 22%);
 }
 
 .btn-primary:active {
   transform: skewX(var(--skew)) translateY(4px);
   box-shadow:
-    0 2px 0 #9a7128,
-    0 4px 0 rgba(7, 16, 12, 0.5);
+    0 1px 2px color-mix(in oklch, var(--saffron) 55%, black),
+    0 4px 0 oklch(0.2 0.02 50 / 22%);
 }
 
 .loader {
@@ -424,11 +457,11 @@ html.standalone .game-root {
   background:
     linear-gradient(
       90deg,
-      rgba(20, 38, 31, 0.82) 0%,
-      rgba(20, 38, 31, 0.35) 34%,
-      rgba(20, 38, 31, 0) 55%
+      color-mix(in oklch, var(--ink) 82%, transparent) 0%,
+      color-mix(in oklch, var(--ink) 35%, transparent) 34%,
+      color-mix(in oklch, var(--ink) 0%, transparent) 55%
     ),
-    linear-gradient(to top, rgba(20, 38, 31, 0.7) 0%, rgba(20, 38, 31, 0) 26%);
+    linear-gradient(to top, color-mix(in oklch, var(--ink) 70%, transparent) 0%, color-mix(in oklch, var(--ink) 0%, transparent) 26%);
 }
 
 .select-head {
@@ -438,7 +471,7 @@ html.standalone .game-root {
   background: var(--saffron);
   color: var(--ink);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 18px;
   letter-spacing: 0.1em;
   padding: 7px 18px;
@@ -463,7 +496,7 @@ html.standalone .game-root {
 .select-info h2 {
   font-size: clamp(54px, 7vw, 104px);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 0.92;
   color: var(--cream);
   text-shadow: 0 6px 0 var(--ink);
@@ -475,7 +508,7 @@ html.standalone .game-root {
   font-family: var(--font-body), sans-serif;
   font-weight: 600;
   font-size: 21px;
-  color: rgba(255, 246, 229, 0.88);
+  color: color-mix(in oklch, var(--cream) 88%, transparent);
 }
 
 .select-arrows {
@@ -522,7 +555,7 @@ html.standalone .game-root {
   border: 0;
   cursor: var(--cur-link);
   background: var(--ink);
-  color: rgba(255, 246, 229, 0.72);
+  color: color-mix(in oklch, var(--cream) 72%, transparent);
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
   font-size: 15px;
@@ -546,7 +579,7 @@ html.standalone .game-root {
   transform: skewX(var(--skew)) translateY(-4px);
   box-shadow:
     0 4px 0 var(--saffron),
-    0 7px 0 rgba(7, 16, 12, 0.5);
+    0 7px 0 oklch(0.2 0.02 50 / 22%);
 }
 
 .chip-swatch {
@@ -592,7 +625,7 @@ html.standalone .game-root {
 .np-name {
   font-size: 22px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.03em;
   line-height: 1;
   text-shadow:
@@ -600,7 +633,7 @@ html.standalone .game-root {
     0 -1px 0 var(--ink),
     2px 0 0 var(--ink),
     -2px 0 0 var(--ink),
-    0 4px 0 rgba(7, 16, 12, 0.45);
+    0 4px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .np-role {
@@ -614,7 +647,7 @@ html.standalone .game-root {
     0 -1px 0 var(--ink),
     1px 0 0 var(--ink),
     -1px 0 0 var(--ink),
-    0 2px 4px rgba(7, 16, 12, 0.5);
+    0 2px 4px oklch(0.2 0.02 50 / 22%);
 }
 
 .np-open {
@@ -629,7 +662,7 @@ html.standalone .game-root {
   font-weight: 800;
   letter-spacing: 0.12em;
   transform: skewX(var(--skew));
-  box-shadow: 0 2px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 2px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .np-dot {
@@ -648,7 +681,7 @@ html.standalone .game-root {
   font-weight: 700;
   letter-spacing: 0.03em;
   transform: skewX(var(--skew));
-  box-shadow: 0 2px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 2px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .np-building b {
@@ -664,7 +697,7 @@ html.standalone .game-root {
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
   border-top: 7px solid var(--saffron);
-  filter: drop-shadow(0 2px 0 rgba(7, 16, 12, 0.5));
+  filter: drop-shadow(0 2px 0 oklch(0.2 0.02 50 / 22%));
 }
 
 /* distance detail: near = everything · mid = name + role · far = name only */
@@ -697,7 +730,7 @@ html.standalone .game-root {
   font-family: var(--font-display), sans-serif;
   padding: 12px 26px 14px 22px;
   border-left: 6px solid var(--saffron);
-  box-shadow: 0 5px 0 rgba(7, 16, 12, 0.55);
+  box-shadow: 0 5px 0 oklch(0.2 0.02 50 / 25%);
   animation: prompt-in 0.28s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
@@ -728,7 +761,7 @@ html.standalone .game-root {
 .prompt-name {
   font-size: 30px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.05;
 }
 
@@ -736,7 +769,7 @@ html.standalone .game-root {
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.78);
+  color: color-mix(in oklch, var(--cream) 78%, transparent);
 }
 
 .prompt-action {
@@ -763,8 +796,8 @@ html.standalone .game-root {
   80% {
     transform: translateY(3px);
     box-shadow:
-      0 1px 0 #b9ab92,
-      0 3px 0 rgba(7, 16, 12, 0.45);
+      0 1px 0 var(--border),
+      0 3px 0 oklch(0.2 0.02 50 / 20%);
   }
 }
 
@@ -779,7 +812,7 @@ html.standalone .game-root {
   min-width: 380px;
   color: var(--cream);
   font-family: var(--font-display), sans-serif;
-  filter: drop-shadow(-8px 0 0 rgba(7, 16, 12, 0.35));
+  filter: drop-shadow(-8px 0 0 oklch(0.2 0.02 50 / 16%));
   animation: pp-in 0.45s cubic-bezier(0.2, 1.1, 0.3, 1);
 }
 
@@ -894,7 +927,7 @@ html.standalone .game-root {
   margin-top: 26px;
   font-size: clamp(40px, 3.6vw, 58px);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 0.95;
   text-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
 }
@@ -918,7 +951,7 @@ html.standalone .game-root {
   font-family: var(--font-body), sans-serif;
   font-size: 15px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
 }
 
 .pp-pin {
@@ -933,7 +966,7 @@ html.standalone .game-root {
   align-self: flex-start;
   margin-top: 20px;
   background: var(--ink-soft);
-  color: rgba(255, 246, 229, 0.65);
+  color: color-mix(in oklch, var(--cream) 65%, transparent);
   font-weight: 800;
   font-size: 15px;
   letter-spacing: 0.12em;
@@ -947,9 +980,9 @@ html.standalone .game-root {
 }
 
 .pp-status--open {
-  background: rgba(61, 220, 132, 0.14);
+  background: color-mix(in oklch, var(--open) 14%, transparent);
   color: var(--open);
-  box-shadow: inset 0 0 0 2px rgba(61, 220, 132, 0.45);
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--open) 45%, transparent);
 }
 
 .pp-section {
@@ -1011,7 +1044,7 @@ html.standalone .game-root {
   letter-spacing: 0.06em;
   text-decoration: none;
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
-  border-bottom: 3px solid rgba(255, 246, 229, 0.25);
+  border-bottom: 3px solid color-mix(in oklch, var(--cream) 25%, transparent);
   transition: transform 0.14s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
@@ -1021,7 +1054,7 @@ html.standalone .game-root {
   min-height: 62px;
   font-size: 24px;
   box-shadow:
-    0 6px 0 #9a7128,
+    0 1px 2px color-mix(in oklch, var(--saffron) 55%, black),
     0 9px 0 rgba(0, 0, 0, 0.45);
   border-bottom: 0;
 }
@@ -1071,13 +1104,13 @@ a.pp-btn:active {
   color: var(--ink);
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 16px;
   letter-spacing: 0.06em;
   padding: 7px 12px 7px 14px;
   box-shadow:
-    0 4px 0 #9a7128,
-    0 6px 0 rgba(7, 16, 12, 0.45);
+    0 1px 2px color-mix(in oklch, var(--saffron) 55%, black),
+    0 6px 0 oklch(0.2 0.02 50 / 20%);
   transition: transform 0.12s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
@@ -1126,7 +1159,7 @@ a.pp-btn:active {
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(13, 26, 21, 0.72);
+  background: color-mix(in oklch, var(--ink) 72%, transparent);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -1167,7 +1200,7 @@ a.pp-btn:active {
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 22px;
   letter-spacing: 0.06em;
 }
@@ -1212,14 +1245,14 @@ a.pp-btn:active {
   font-family: var(--font-display), sans-serif;
   font-size: 28px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   color: var(--ink);
   caret-color: var(--action);
   user-select: text;
 }
 
 .find-input input::placeholder {
-  color: rgba(20, 38, 31, 0.36);
+  color: color-mix(in oklch, var(--ink) 36%, transparent);
   font-weight: 700;
 }
 
@@ -1261,7 +1294,7 @@ a.pp-btn:active {
 }
 
 .find-label span {
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 .find-results {
@@ -1295,7 +1328,7 @@ a.pp-btn:active {
 }
 
 .find-row--sel {
-  background: #2a4a3e;
+  background: color-mix(in oklch, var(--ink-soft) 80%, var(--cream));
   transform: translateX(6px);
   box-shadow: inset 0 0 0 2px var(--saffron);
 }
@@ -1309,7 +1342,7 @@ a.pp-btn:active {
   background: var(--accent);
   color: var(--badge-ink, var(--ink));
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 20px;
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -1328,7 +1361,7 @@ a.pp-btn:active {
   gap: 10px;
   font-size: 24px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.05;
 }
 
@@ -1346,7 +1379,7 @@ a.pp-btn:active {
   font-family: var(--font-body), sans-serif;
   font-size: 15px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.72);
+  color: color-mix(in oklch, var(--cream) 72%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1371,12 +1404,12 @@ a.pp-btn:active {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
 }
 
 .find-dir b {
   font-size: 17px;
-  font-style: italic;
+  font-style: normal;
   color: var(--cream);
 }
 
@@ -1388,7 +1421,7 @@ a.pp-btn:active {
   background: var(--saffron);
   color: var(--ink);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 17px;
   letter-spacing: 0.04em;
   padding: 10px 0;
@@ -1416,7 +1449,7 @@ a.pp-btn:active {
 .find-empty strong {
   font-family: var(--font-display), sans-serif;
   font-size: 20px;
-  font-style: italic;
+  font-style: normal;
 }
 
 .find-empty button {
@@ -1426,7 +1459,7 @@ a.pp-btn:active {
   background: transparent;
   color: var(--saffron);
   font: inherit;
-  box-shadow: inset 0 -2px 0 rgba(232, 184, 90, 0.5);
+  box-shadow: inset 0 -2px 0 color-mix(in oklch, var(--saffron) 50%, transparent);
 }
 
 .find-foot {
@@ -1437,7 +1470,7 @@ a.pp-btn:active {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: rgba(255, 246, 229, 0.75);
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
 }
 
 .find-foot > span {
@@ -1488,7 +1521,7 @@ a.pp-btn:active {
   font-family: var(--font-display), sans-serif;
   padding: 9px 22px;
   border-bottom: 4px solid var(--saffron);
-  box-shadow: 0 5px 0 rgba(7, 16, 12, 0.5);
+  box-shadow: 0 5px 0 oklch(0.2 0.02 50 / 22%);
   animation: prompt-in 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
@@ -1518,13 +1551,13 @@ a.pp-btn:active {
 .tracker-name {
   font-size: 24px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
 }
 
 .tracker-dist {
   font-size: 22px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   color: var(--saffron);
   min-width: 48px;
 }
@@ -1536,7 +1569,7 @@ a.pp-btn:active {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
 }
 
 .tracker-stop {
@@ -1567,7 +1600,7 @@ a.pp-btn:active {
 .intro-title p.intro-note {
   margin-top: 6px;
   font-size: 15px;
-  color: rgba(255, 246, 229, 0.62);
+  color: color-mix(in oklch, var(--cream) 62%, transparent);
 }
 
 /* --- Become visible (character creation) ---------------------------------- */
@@ -1609,7 +1642,7 @@ a.pp-btn:active {
   background: var(--saffron);
   color: var(--ink);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 15px;
   letter-spacing: 0.1em;
   padding: 4px 12px;
@@ -1620,7 +1653,7 @@ a.pp-btn:active {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
   white-space: nowrap;
 }
 
@@ -1645,7 +1678,7 @@ a.pp-btn:active {
   margin-top: 16px;
   font-size: clamp(36px, 3.4vw, 50px);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 0.95;
   text-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
 }
@@ -1674,7 +1707,7 @@ a.pp-btn:active {
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: rgba(255, 246, 229, 0.45);
+  color: color-mix(in oklch, var(--cream) 45%, transparent);
   margin-left: 6px;
 }
 
@@ -1689,7 +1722,7 @@ a.pp-btn:active {
   font-family: var(--font-display), sans-serif;
   font-size: 22px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   box-shadow: inset 0 -3px 0 var(--field-line);
   user-select: text;
 }
@@ -1742,7 +1775,7 @@ a.pp-btn:active {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: rgba(255, 246, 229, 0.42);
+  color: color-mix(in oklch, var(--cream) 42%, transparent);
 }
 
 @media (max-width: 820px), (max-height: 520px) {
@@ -1776,7 +1809,7 @@ a.pp-btn:active {
   font-style: normal;
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 .cr-switch {
@@ -1784,7 +1817,7 @@ a.pp-btn:active {
   width: 46px;
   height: 26px;
   border-radius: 13px;
-  background: #3f6153;
+  background: color-mix(in oklch, var(--ink-soft) 65%, var(--cream));
   position: relative;
   transition: background 0.15s;
 }
@@ -1820,7 +1853,7 @@ a.pp-btn:active {
 .cr-look h3 {
   font-size: 34px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   margin-top: 2px;
   animation: pop 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
@@ -1829,7 +1862,7 @@ a.pp-btn:active {
   font-family: var(--font-body), sans-serif;
   font-weight: 600;
   font-size: 17px;
-  color: rgba(255, 246, 229, 0.8);
+  color: color-mix(in oklch, var(--cream) 80%, transparent);
 }
 
 .cr-look .select-arrows {
@@ -1882,14 +1915,14 @@ a.pp-btn:active {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
   align-self: center;
 }
 
 .cr-summary-v {
   font-size: 17px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
 }
 
 .cr-copy {
@@ -1897,7 +1930,7 @@ a.pp-btn:active {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.45;
-  color: rgba(255, 246, 229, 0.8);
+  color: color-mix(in oklch, var(--cream) 80%, transparent);
 }
 
 .cr-email {
@@ -1926,8 +1959,8 @@ a.pp-btn:active {
 }
 
 .cr-sent {
-  background: rgba(61, 220, 132, 0.12);
-  box-shadow: inset 0 0 0 2px rgba(61, 220, 132, 0.45);
+  background: color-mix(in oklch, var(--open) 12%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--open) 45%, transparent);
   padding: 14px 16px;
 }
 
@@ -1946,9 +1979,9 @@ a.pp-btn:active {
 
 .cr-error {
   margin-top: 14px;
-  background: rgba(255, 90, 54, 0.15);
+  background: color-mix(in oklch, var(--action) 15%, transparent);
   box-shadow: inset 4px 0 0 var(--action);
-  color: #ffb4a3;
+  color: var(--danger);
   font-family: var(--font-body), sans-serif;
   font-weight: 700;
   font-size: 14px;
@@ -2027,7 +2060,7 @@ a.pp-btn:active {
   font-size: 10px;
   font-style: normal;
   border-radius: 4px;
-  box-shadow: 0 2px 0 #b9ab92;
+  box-shadow: 0 1px 0 var(--border);
 }
 
 /* one line: dot · NAME · (state, only when not live) */
@@ -2056,7 +2089,7 @@ a.pp-btn:active {
 .you-name {
   font-size: 17px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.05;
 }
 
@@ -2075,11 +2108,11 @@ a.pp-btn:active {
   z-index: 70;
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 19px;
   letter-spacing: 0.06em;
   padding: 10px 22px;
-  box-shadow: 0 5px 0 rgba(7, 16, 12, 0.5);
+  box-shadow: 0 5px 0 oklch(0.2 0.02 50 / 22%);
   animation: prompt-in 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
@@ -2114,7 +2147,7 @@ a.pp-btn:active {
   color: var(--cream);
   font-family: var(--font-display), sans-serif;
   white-space: nowrap;
-  box-shadow: 0 5px 0 rgba(7, 16, 12, 0.5);
+  box-shadow: 0 5px 0 oklch(0.2 0.02 50 / 22%);
   animation: ghost-in 0.6s 0.8s both cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 
@@ -2190,7 +2223,7 @@ a.pp-btn:active {
 .ghostbar-text b {
   font-size: 20px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.05em;
   color: #dcebfa;
   text-shadow: 0 0 12px rgba(200, 225, 255, 0.35);
@@ -2200,7 +2233,7 @@ a.pp-btn:active {
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
 }
 
 .ghostbar-cta {
@@ -2228,14 +2261,14 @@ a.pp-btn:active {
   0%,
   100% {
     box-shadow:
-      0 5px 0 #9a7128,
-      0 8px 0 rgba(7, 16, 12, 0.5);
+      0 1px 2px color-mix(in oklch, var(--saffron) 55%, black),
+      0 8px 0 oklch(0.2 0.02 50 / 22%);
   }
   50% {
     box-shadow:
-      0 5px 0 #9a7128,
-      0 8px 0 rgba(7, 16, 12, 0.5),
-      0 0 0 5px rgba(232, 184, 90, 0.28);
+      0 1px 2px color-mix(in oklch, var(--saffron) 55%, black),
+      0 8px 0 oklch(0.2 0.02 50 / 22%),
+      0 0 0 5px color-mix(in oklch, var(--saffron) 28%, transparent);
   }
 }
 
@@ -2276,8 +2309,8 @@ textarea {
   justify-content: center;
   background: radial-gradient(
     ellipse at center,
-    rgba(13, 26, 21, 0.55),
-    rgba(13, 26, 21, 0.82)
+    color-mix(in oklch, var(--ink) 55%, transparent),
+    color-mix(in oklch, var(--ink) 82%, transparent)
   );
   font-family: var(--font-display), sans-serif;
   animation: fade-in 0.18s ease;
@@ -2307,7 +2340,7 @@ textarea {
 .pause-title {
   font-size: 34px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
   letter-spacing: 0.04em;
 }
@@ -2333,7 +2366,7 @@ textarea {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 246, 229, 0.25) transparent;
+  scrollbar-color: color-mix(in oklch, var(--cream) 25%, transparent) transparent;
   padding: 22px 40px 8px 44px;
 }
 
@@ -2402,7 +2435,7 @@ textarea {
 
 .pause-row:hover,
 .pause-row:focus-visible {
-  background: #2a4a3e;
+  background: color-mix(in oklch, var(--ink-soft) 80%, var(--cream));
   border-left-color: var(--saffron);
   transform: translateX(6px);
   outline: 0;
@@ -2411,7 +2444,7 @@ textarea {
 .pause-label {
   font-size: 22px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.05em;
 }
 
@@ -2423,7 +2456,7 @@ textarea {
 
 .pause-row--primary:hover,
 .pause-row--primary:focus-visible {
-  background: #f0c878;
+  background: color-mix(in oklch, var(--saffron) 85%, var(--ink));
   border-left-color: var(--ink);
 }
 
@@ -2447,7 +2480,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  background: rgba(255, 246, 229, 0.05);
+  background: color-mix(in oklch, var(--cream) 5%, transparent);
   padding: 10px 16px 12px 22px;
   margin-top: -2px;
 }
@@ -2460,7 +2493,7 @@ textarea {
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgba(255, 246, 229, 0.82);
+  color: color-mix(in oklch, var(--cream) 82%, transparent);
 }
 
 .pause-keys {
@@ -2486,7 +2519,7 @@ textarea {
   font-family: var(--font-body), sans-serif;
   font-size: 15px;
   line-height: 1.45;
-  color: rgba(255, 246, 229, 0.82);
+  color: color-mix(in oklch, var(--cream) 82%, transparent);
 }
 
 .pause-fs b {
@@ -2498,7 +2531,7 @@ textarea {
   font-family: var(--font-body), sans-serif;
   font-size: 15px;
   line-height: 1.45;
-  color: rgba(255, 246, 229, 0.82);
+  color: color-mix(in oklch, var(--cream) 82%, transparent);
 }
 
 .pause-fs li + li {
@@ -2511,16 +2544,16 @@ textarea {
   background: transparent;
   border-left-width: 0;
   padding-left: 23px;
-  box-shadow: inset 0 0 0 2px rgba(255, 90, 54, 0.5);
-  color: #ffb4a3;
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--action) 50%, transparent);
+  color: var(--danger);
 }
 
 .pause-row--danger:hover,
 .pause-row--danger:focus-visible {
-  background: rgba(255, 90, 54, 0.14);
+  background: color-mix(in oklch, var(--action) 14%, transparent);
   box-shadow:
     inset 5px 0 0 var(--action),
-    inset 0 0 0 2px rgba(255, 90, 54, 0.5);
+    inset 0 0 0 2px color-mix(in oklch, var(--action) 50%, transparent);
 }
 
 .pause-row--confirm {
@@ -2531,7 +2564,7 @@ textarea {
 }
 
 .pause-row--confirm:hover {
-  background: #ff6f4f;
+  background: var(--danger);
 }
 
 .pause-foot {
@@ -2542,7 +2575,7 @@ textarea {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
 }
 
 /* --- Sound settings (pause menu) ------------------------------------------ */
@@ -2559,12 +2592,12 @@ textarea {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: rgba(255, 246, 229, 0.82);
+  color: color-mix(in oklch, var(--cream) 82%, transparent);
 }
 
 .snd-row b {
   text-align: right;
-  font-style: italic;
+  font-style: normal;
   color: var(--saffron);
 }
 
@@ -2575,7 +2608,7 @@ textarea {
   background: linear-gradient(
     90deg,
     var(--saffron) var(--fill),
-    #3f6153 var(--fill)
+    color-mix(in oklch, var(--ink-soft) 65%, var(--cream)) var(--fill)
   );
   transform: skewX(var(--skew));
   cursor: var(--cur-link);
@@ -2624,7 +2657,7 @@ textarea {
 .cr-gender .chip--on {
   background: var(--saffron);
   color: var(--ink);
-  box-shadow: 0 3px 0 #9a7128;
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--saffron) 55%, black);
 }
 
 .cr-gender .chip:disabled {
@@ -2637,7 +2670,7 @@ textarea {
   font-family: var(--font-body), sans-serif;
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 /* --- Portal: "WHERE TO?" picker ------------------------------------------- */
@@ -2648,7 +2681,7 @@ textarea {
   height: 16px;
   border-radius: 50%;
   border: 3px solid currentColor;
-  box-shadow: inset 0 0 0 3px rgba(255, 246, 229, 0.6);
+  box-shadow: inset 0 0 0 3px color-mix(in oklch, var(--cream) 60%, transparent);
 }
 
 .warp-list {
@@ -2668,17 +2701,17 @@ textarea {
   font-style: normal;
   font-size: 16px;
   font-weight: 700;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 .warp-row--off {
   opacity: 0.5;
   cursor: var(--cur-no);
-  border-left-color: rgba(255, 246, 229, 0.2);
+  border-left-color: color-mix(in oklch, var(--cream) 20%, transparent);
 }
 
 .warp-row--off .find-place {
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
 }
 
 .warp-soon {
@@ -2796,7 +2829,7 @@ textarea {
 .warp-card-title {
   font-size: clamp(64px, 10vw, 140px);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 0.95;
   text-shadow: 0 7px 0 rgba(0, 0, 0, 0.4);
 }
@@ -2805,7 +2838,7 @@ textarea {
   font-family: var(--font-kannada), sans-serif;
   font-size: 26px;
   font-weight: 700;
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
   margin-top: 6px;
 }
 
@@ -2816,7 +2849,7 @@ textarea {
   color: var(--ink);
   font-size: 18px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.08em;
   padding: 6px 16px;
   transform: skewX(var(--skew));
@@ -2831,7 +2864,7 @@ textarea {
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: rgba(255, 246, 229, 0.85);
+  color: color-mix(in oklch, var(--cream) 85%, transparent);
 }
 
 /* Loading stripe: a slanted accent sweep under the card. Transform-only, so it runs on
@@ -2842,7 +2875,7 @@ textarea {
   height: 6px;
   margin: 22px auto 0;
   overflow: hidden;
-  background: rgba(255, 246, 229, 0.12);
+  background: color-mix(in oklch, var(--cream) 12%, transparent);
   transform: skewX(var(--skew));
 }
 
@@ -2909,8 +2942,8 @@ html.touch .find-chips {
   height: 112px;
   margin: -56px 0 0 -56px;
   border-radius: 50%;
-  background: rgba(20, 38, 31, 0.32);
-  box-shadow: inset 0 0 0 3px rgba(255, 246, 229, 0.55);
+  background: color-mix(in oklch, var(--ink) 32%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in oklch, var(--cream) 55%, transparent);
   pointer-events: none;
 }
 
@@ -2923,7 +2956,7 @@ html.touch .find-chips {
   margin: -26px;
   border-radius: 50%;
   background: var(--cream);
-  box-shadow: 0 4px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 4px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .joy--run {
@@ -2941,7 +2974,7 @@ html.touch .find-chips {
   translate: -50% 0;
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 15px;
   letter-spacing: 0.12em;
   color: var(--saffron);
@@ -2991,8 +3024,8 @@ html.touch .find-chips {
   font-weight: 800;
   font-size: 12px;
   letter-spacing: 0.14em;
-  color: rgba(255, 246, 229, 0.75);
-  text-shadow: 0 2px 0 rgba(7, 16, 12, 0.6);
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
+  text-shadow: 0 2px 0 oklch(0.2 0.02 50 / 27%);
   pointer-events: none;
   animation:
     fade-in 0.4s ease,
@@ -3362,7 +3395,7 @@ html.touch .find-chips {
     width: 100%;
     min-width: 0;
     max-height: 64dvh;
-    filter: drop-shadow(0 -6px 0 rgba(7, 16, 12, 0.35));
+    filter: drop-shadow(0 -6px 0 oklch(0.2 0.02 50 / 16%));
     animation: sheet-in 0.4s cubic-bezier(0.2, 1.1, 0.3, 1);
   }
 
@@ -3549,8 +3582,8 @@ html.touch .find-chips {
   transform: translateX(-50%);
   z-index: 999;
   padding: 4px 10px;
-  background: rgba(20, 38, 31, 0.85);
-  color: #fff;
+  background: color-mix(in oklch, var(--ink) 85%, transparent);
+  color: var(--cream);
   font:
     600 12px/1.2 var(--font-body),
     sans-serif;
@@ -3579,8 +3612,8 @@ html.touch .find-chips {
   text-decoration: line-through;
 }
 .qd-toggles button.on {
-  background: #e8b85a;
-  color: #14261f;
+  background: var(--saffron);
+  color: var(--ink);
   text-decoration: none;
 }
 
@@ -3615,7 +3648,7 @@ html.touch .find-chips {
 .gate-aside {
   margin-top: 8px;
   font-size: 14px;
-  color: rgba(255, 246, 229, 0.62);
+  color: color-mix(in oklch, var(--cream) 62%, transparent);
 }
 
 /* the two ways in — a mode select, not a form */
@@ -3642,7 +3675,7 @@ html.touch .find-chips {
 }
 
 .gate-opt--on {
-  background: #2a4a3d;
+  background: color-mix(in oklch, var(--ink-soft) 80%, var(--cream));
   border-left-color: var(--saffron);
   transform: skewX(var(--skew)) translateX(6px);
 }
@@ -3656,8 +3689,8 @@ html.touch .find-chips {
 .gate-opt-n {
   font-size: 30px;
   font-weight: 800;
-  font-style: italic;
-  color: rgba(255, 246, 229, 0.22);
+  font-style: normal;
+  color: color-mix(in oklch, var(--cream) 22%, transparent);
   line-height: 1;
 }
 
@@ -3679,7 +3712,7 @@ html.touch .find-chips {
   gap: 10px;
   font-size: 24px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.02em;
   line-height: 1;
 }
@@ -3689,12 +3722,12 @@ html.touch .find-chips {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
-  color: rgba(255, 246, 229, 0.72);
+  color: color-mix(in oklch, var(--cream) 72%, transparent);
 }
 
 .gate-opt-go {
   font-size: 22px;
-  color: rgba(255, 246, 229, 0.3);
+  color: color-mix(in oklch, var(--cream) 30%, transparent);
   transition:
     color 0.15s,
     transform 0.15s;
@@ -3724,8 +3757,8 @@ html.touch .find-chips {
 }
 
 .gate-badge--soon {
-  background: rgba(255, 246, 229, 0.14);
-  color: rgba(255, 246, 229, 0.75);
+  background: color-mix(in oklch, var(--cream) 14%, transparent);
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
 }
 
 /* an option that isn't open yet stays visible, clearly not clickable */
@@ -3746,7 +3779,7 @@ html.touch .find-chips {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 /* invite code entry */
@@ -3766,7 +3799,7 @@ html.touch .find-chips {
   font-family: var(--font-display), sans-serif;
   font-size: 34px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 10px 16px;
@@ -3821,7 +3854,7 @@ html.touch .find-chips {
   font-family: var(--font-display), sans-serif;
   font-size: 15px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.08em;
   color: var(--saffron);
 }
@@ -3855,7 +3888,7 @@ html.touch .find-chips {
   font-family: var(--font-display), sans-serif;
   font-size: clamp(28px, 7vw, 40px);
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   color: var(--cream);
   transition:
     box-shadow 0.12s,
@@ -3866,7 +3899,7 @@ html.touch .find-chips {
 .code-tile--full {
   background: var(--ink-soft);
   box-shadow:
-    inset 0 -3px 0 rgba(255, 246, 229, 0.5),
+    inset 0 -3px 0 color-mix(in oklch, var(--cream) 50%, transparent),
     0 4px 0 rgba(0, 0, 0, 0.45);
 }
 
@@ -3939,13 +3972,13 @@ html.touch .find-chips {
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.65);
+  color: color-mix(in oklch, var(--cream) 65%, transparent);
 }
 
 .code-status--checking {
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.08em;
   color: var(--saffron);
 }
@@ -3954,14 +3987,14 @@ html.touch .find-chips {
   font-family: var(--font-display), sans-serif;
   font-size: 16px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.08em;
   color: var(--open);
 }
 
 .code-status--wrong,
 .code-status--error {
-  color: #ffb4a3;
+  color: var(--danger);
 }
 
 @keyframes code-digit-in {
@@ -4018,11 +4051,11 @@ html.touch .find-chips {
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.65);
+  color: color-mix(in oklch, var(--cream) 65%, transparent);
 }
 
 .gate-switch:disabled {
-  color: rgba(255, 246, 229, 0.45);
+  color: color-mix(in oklch, var(--cream) 45%, transparent);
   cursor: default;
 }
 
@@ -4031,7 +4064,7 @@ html.touch .find-chips {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: rgba(255, 246, 229, 0.38);
+  color: color-mix(in oklch, var(--cream) 38%, transparent);
 }
 
 /* payment placeholder (Dodo Payments in 5E) */
@@ -4052,13 +4085,13 @@ html.touch .find-chips {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 .gate-pay-v {
   font-size: 40px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
 }
 
@@ -4080,7 +4113,7 @@ html.touch .find-chips {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
-  color: rgba(255, 246, 229, 0.78);
+  color: color-mix(in oklch, var(--cream) 78%, transparent);
 }
 
 .gate-next li {
@@ -4102,14 +4135,14 @@ html.touch .find-chips {
   color: var(--saffron);
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   transform: skewX(var(--skew));
 }
 
 .gate-next b {
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.06em;
   color: var(--cream);
 }
@@ -4128,23 +4161,23 @@ html.touch .find-chips {
 }
 
 .gate-chip--open {
-  background: rgba(61, 220, 132, 0.16);
+  background: color-mix(in oklch, var(--open) 16%, transparent);
   color: var(--open);
 }
 
 .gate-chip--wait {
-  background: rgba(232, 184, 90, 0.16);
+  background: color-mix(in oklch, var(--saffron) 16%, transparent);
   color: var(--saffron);
 }
 
 .gate-chip--wait .np-dot {
   background: var(--saffron);
-  box-shadow: 0 0 0 3px rgba(232, 184, 90, 0.25);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--saffron) 25%, transparent);
 }
 
 .gate-chip--bad {
-  background: rgba(255, 90, 54, 0.16);
-  color: #ffb4a3;
+  background: color-mix(in oklch, var(--action) 16%, transparent);
+  color: var(--danger);
 }
 
 .gate-chip--bad .np-dot {
@@ -4156,7 +4189,7 @@ html.touch .find-chips {
   margin-top: 14px;
   background: var(--ink-soft);
   padding: 10px 14px;
-  box-shadow: inset 4px 0 0 rgba(255, 246, 229, 0.25);
+  box-shadow: inset 4px 0 0 color-mix(in oklch, var(--cream) 25%, transparent);
 }
 
 .gate-note p {
@@ -4164,8 +4197,8 @@ html.touch .find-chips {
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 600;
-  font-style: italic;
-  color: rgba(255, 246, 229, 0.7);
+  font-style: normal;
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
 }
 
 .cr-summary-v--plain {
@@ -4177,8 +4210,8 @@ html.touch .find-chips {
 .ghostbar-cta--quiet {
   background: var(--cream);
   box-shadow:
-    0 6px 0 #c9bfa9,
-    0 9px 0 rgba(7, 16, 12, 0.5);
+    0 1px 0 var(--border),
+    0 9px 0 oklch(0.2 0.02 50 / 22%);
 }
 
 @media (max-width: 820px), (max-height: 520px) {
@@ -4261,7 +4294,7 @@ html.touch .find-chips {
   font-size: 22px;
   line-height: 1;
   transform: skewX(var(--skew));
-  box-shadow: 0 3px 0 #9a7128;
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--saffron) 55%, black);
 }
 
 .pp-note-body {
@@ -4292,7 +4325,7 @@ html.touch .find-chips {
   font-family: var(--font-body), sans-serif;
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.62);
+  color: color-mix(in oklch, var(--cream) 62%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4308,7 +4341,7 @@ html.touch .find-chips {
   font-family: var(--font-body), sans-serif;
   font-size: 12px;
   font-weight: 700;
-  color: rgba(255, 246, 229, 0.85);
+  color: color-mix(in oklch, var(--cream) 85%, transparent);
 }
 
 .you-note-t {
@@ -4321,7 +4354,7 @@ html.touch .find-chips {
   flex: none;
   font-style: normal;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 /* the editor */
@@ -4364,7 +4397,7 @@ html.touch .find-chips {
 }
 
 .st-emoji-add {
-  color: rgba(255, 246, 229, 0.45);
+  color: color-mix(in oklch, var(--cream) 45%, transparent);
   font-size: 30px;
 }
 
@@ -4407,7 +4440,7 @@ html.touch .find-chips {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgba(255, 246, 229, 0.4);
+  color: color-mix(in oklch, var(--cream) 40%, transparent);
   pointer-events: none;
 }
 
@@ -4439,7 +4472,7 @@ html.touch .find-chips {
 
 .st-grid > button:hover,
 .st-grid > button.on {
-  background: rgba(255, 246, 229, 0.12);
+  background: color-mix(in oklch, var(--cream) 12%, transparent);
   transform: translateY(-1px);
 }
 
@@ -4452,7 +4485,7 @@ html.touch .find-chips {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 .st-grid-any input {
@@ -4474,7 +4507,7 @@ html.touch .find-chips {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
 }
 
 .st-label {
@@ -4498,7 +4531,7 @@ html.touch .find-chips {
   text-align: left;
   padding: 8px 10px;
   background: var(--ink-soft);
-  color: rgba(255, 246, 229, 0.85);
+  color: color-mix(in oklch, var(--cream) 85%, transparent);
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -4510,12 +4543,12 @@ html.touch .find-chips {
 }
 
 .st-sug:hover {
-  background: #2a4a3d;
+  background: color-mix(in oklch, var(--ink-soft) 80%, var(--cream));
 }
 
 .st-sug--on {
   box-shadow: inset 3px 0 0 var(--saffron);
-  background: #2a4a3d;
+  background: color-mix(in oklch, var(--ink-soft) 80%, var(--cream));
   color: var(--cream);
 }
 
@@ -4553,7 +4586,7 @@ html.touch .find-chips {
   font-family: var(--font-body), sans-serif;
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
 }
 
 @media (max-width: 820px), (max-height: 520px) {
@@ -4595,7 +4628,7 @@ button.cn-btn {
   border: 0;
   cursor: var(--cur-link);
   font-family: var(--font-display), sans-serif;
-  font-style: italic;
+  font-style: normal;
   width: 100%;
 }
 
@@ -4619,7 +4652,7 @@ button.cn-btn:disabled {
   font-size: 13px;
   font-weight: 600;
   line-height: 1.45;
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
 }
 
 .cn-fine b {
@@ -4637,7 +4670,7 @@ button.cn-btn:disabled {
   justify-content: flex-start;
   padding: 11px 14px;
   font-size: 17px;
-  font-style: italic;
+  font-style: normal;
 }
 
 .cn-intent:last-child {
@@ -4661,9 +4694,9 @@ button.cn-btn:disabled {
   padding: 12px 16px;
   font-size: 17px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.06em;
-  color: rgba(255, 246, 229, 0.75);
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
   border-left: 5px solid var(--saffron);
 }
 
@@ -4689,7 +4722,7 @@ button.cn-btn:disabled {
   display: block;
   font-size: 22px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.05;
 }
 
@@ -4698,7 +4731,7 @@ button.cn-btn:disabled {
   font-style: normal;
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
 }
 
 
@@ -4741,18 +4774,18 @@ button.cn-btn:disabled {
 }
 
 .cn-tabs .chip {
-  font-style: italic;
+  font-style: normal;
 }
 
 .cn-count {
   margin-left: 8px;
   padding: 0 6px;
   font-style: normal;
-  background: rgba(232, 184, 90, 0.25);
+  background: color-mix(in oklch, var(--saffron) 25%, transparent);
 }
 
 .chip--on .cn-count {
-  background: rgba(20, 38, 31, 0.14);
+  background: color-mix(in oklch, var(--ink) 14%, transparent);
 }
 
 .cn-list {
@@ -4768,7 +4801,7 @@ button.cn-btn:disabled {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.45;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 .cn-you {
@@ -4777,7 +4810,7 @@ button.cn-btn:disabled {
   gap: 10px;
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 2px solid rgba(255, 246, 229, 0.08);
+  border-top: 2px solid color-mix(in oklch, var(--cream) 8%, transparent);
 }
 
 /* CHATS: a match in the list (the whole row opens the chat) */
@@ -4795,7 +4828,7 @@ button.cn-btn:disabled {
 
 .cn-chat-row:hover,
 .cn-chat-row:focus-visible {
-  background: #2a4a3d;
+  background: color-mix(in oklch, var(--ink-soft) 80%, var(--cream));
 }
 
 .cn-chat-last {
@@ -4806,7 +4839,7 @@ button.cn-btn:disabled {
   font-family: var(--font-body), sans-serif;
   font-size: 15px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.62);
+  color: color-mix(in oklch, var(--cream) 62%, transparent);
 }
 
 .cn-chat-last--unread {
@@ -4834,7 +4867,7 @@ button.cn-btn:disabled {
 .cn-chat-meta small {
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: rgba(255, 246, 229, 0.4);
+  color: color-mix(in oklch, var(--cream) 40%, transparent);
 }
 
 .cn-unread {
@@ -4863,7 +4896,7 @@ button.cn-btn:disabled {
   align-items: center;
   gap: 12px;
   padding-bottom: 12px;
-  border-bottom: 2px solid rgba(255, 246, 229, 0.08);
+  border-bottom: 2px solid color-mix(in oklch, var(--cream) 8%, transparent);
 }
 
 .ch-back {
@@ -4883,7 +4916,7 @@ button.cn-btn:disabled {
   display: block;
   font-size: 24px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.05;
   overflow: hidden;
   white-space: nowrap;
@@ -4896,7 +4929,7 @@ button.cn-btn:disabled {
   font-style: normal;
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.62);
+  color: color-mix(in oklch, var(--cream) 62%, transparent);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -4943,12 +4976,12 @@ button.cn-btn:disabled {
 }
 
 .ch-menu-item + .ch-menu-item {
-  border-top: 2px solid rgba(255, 246, 229, 0.06);
+  border-top: 2px solid color-mix(in oklch, var(--cream) 6%, transparent);
 }
 
 .ch-menu-item:hover,
 .ch-menu-item:focus-visible {
-  background: rgba(255, 246, 229, 0.06);
+  background: color-mix(in oklch, var(--cream) 6%, transparent);
 }
 
 .ch-menu-item--bad {
@@ -4969,7 +5002,7 @@ button.cn-btn:disabled {
 .ch-confirm b {
   font-size: 20px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
 }
 
 .ch-confirm p {
@@ -4978,7 +5011,7 @@ button.cn-btn:disabled {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.45;
-  color: rgba(255, 246, 229, 0.75);
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
 }
 
 .ch-reason {
@@ -5020,12 +5053,12 @@ button.cn-btn:disabled {
   gap: 12px;
   margin-bottom: 10px;
   padding: 10px 14px;
-  background: rgba(255, 246, 229, 0.04);
+  background: color-mix(in oklch, var(--cream) 4%, transparent);
   border-left: 4px solid var(--saffron);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
 }
 
 .ch-start span:last-child {
@@ -5045,7 +5078,7 @@ button.cn-btn:disabled {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.45;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 .ch-msg {
@@ -5075,7 +5108,7 @@ button.cn-btn:disabled {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
-  box-shadow: 0 3px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 3px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .ch-msg--me .ch-bubble {
@@ -5098,7 +5131,7 @@ button.cn-btn:disabled {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: rgba(255, 246, 229, 0.4);
+  color: color-mix(in oklch, var(--cream) 40%, transparent);
 }
 
 .ch-retry {
@@ -5126,7 +5159,7 @@ button.cn-btn:disabled {
   align-items: flex-end;
   gap: 10px;
   padding-top: 10px;
-  border-top: 2px solid rgba(255, 246, 229, 0.08);
+  border-top: 2px solid color-mix(in oklch, var(--cream) 8%, transparent);
 }
 
 .ch-input {
@@ -5142,7 +5175,7 @@ button.cn-btn:disabled {
   height: 48px;
   padding: 0 20px;
   font-size: 18px;
-  font-style: italic;
+  font-style: normal;
 }
 
 .ch-send:disabled {
@@ -5201,9 +5234,9 @@ html.touch .ch-list {
   gap: 14px;
   font-size: 22px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.04em;
-  color: rgba(255, 246, 229, 0.75);
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
 }
 
 .cn-pair-e {
@@ -5248,9 +5281,9 @@ html.touch .ch-list {
   margin-top: 16px;
   font-size: 15px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.12em;
-  color: rgba(255, 246, 229, 0.62);
+  color: color-mix(in oklch, var(--cream) 62%, transparent);
 }
 
 .iv-tally b {
@@ -5292,7 +5325,7 @@ html.touch .ch-list {
   align-items: start;
   padding: 14px 16px 14px 14px;
   background: var(--ink-soft);
-  box-shadow: 0 4px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 4px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .iv-num {
@@ -5301,9 +5334,9 @@ html.touch .ch-list {
   height: 58px;
   font-size: 34px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
-  box-shadow: 0 4px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 4px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .iv-num--ready {
@@ -5332,7 +5365,7 @@ html.touch .ch-list {
 .iv-pass-title {
   font-size: 24px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
@@ -5361,9 +5394,9 @@ html.touch .ch-list {
   flex-shrink: 0;
   font-size: 13px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.14em;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 .iv-pass-sub {
@@ -5371,7 +5404,7 @@ html.touch .ch-list {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
-  color: rgba(255, 246, 229, 0.66);
+  color: color-mix(in oklch, var(--cream) 66%, transparent);
 }
 
 .iv-act {
@@ -5385,11 +5418,11 @@ html.touch .ch-list {
   font-family: var(--font-display), sans-serif;
   font-size: 18px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.06em;
   box-shadow:
-    0 4px 0 #9a7128,
-    0 7px 0 rgba(7, 16, 12, 0.45);
+    0 1px 2px color-mix(in oklch, var(--saffron) 55%, black),
+    0 7px 0 oklch(0.2 0.02 50 / 20%);
   transition: transform 0.14s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 
@@ -5435,11 +5468,11 @@ html.touch .ch-list {
   font-family: var(--font-display), sans-serif;
   font-size: 24px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--saffron);
-  text-shadow: 0 3px 0 rgba(7, 16, 12, 0.6);
+  text-shadow: 0 3px 0 oklch(0.2 0.02 50 / 27%);
 }
 
 .intro-cta:has(.intro-later) {
@@ -5457,10 +5490,10 @@ html.touch .ch-list {
   font-family: var(--font-display), sans-serif;
   font-size: 18px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.1em;
-  color: rgba(255, 246, 229, 0.75);
-  text-shadow: 0 2px 0 rgba(7, 16, 12, 0.6);
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
+  text-shadow: 0 2px 0 oklch(0.2 0.02 50 / 27%);
 }
 
 .intro-later:hover {
@@ -5487,15 +5520,15 @@ html.touch .ch-list {
   background: var(--cream);
   animation: none;
   box-shadow:
-    0 5px 0 #c9bfa9,
-    0 8px 0 rgba(7, 16, 12, 0.5);
+    0 1px 0 var(--border),
+    0 8px 0 oklch(0.2 0.02 50 / 22%);
 }
 
 /* on the cream button the cream keycap disappears — ink it */
 .ghostbar-signin .keycap {
   background: var(--ink);
   color: var(--cream);
-  box-shadow: 0 2px 0 rgba(7, 16, 12, 0.5);
+  box-shadow: 0 2px 0 oklch(0.2 0.02 50 / 22%);
 }
 
 /* narrow phones: with SIGN IN in the bar, the ghost icon says "invisible" on its own */
@@ -5527,7 +5560,7 @@ html.touch .ch-list {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 .cf-swatch {
@@ -5540,7 +5573,7 @@ html.touch .ch-list {
 .cf-to b {
   font-size: 19px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
@@ -5550,7 +5583,7 @@ html.touch .ch-list {
   font-style: normal;
   font-size: 14px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5578,7 +5611,7 @@ html.touch .ch-list {
 
 .cf-preview-k {
   margin: 18px 0 8px;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 .cf .cn-fine {
@@ -5606,10 +5639,10 @@ html.touch .ch-list {
   padding: 12px 18px;
   font-size: 20px;
   background: var(--ink-soft);
-  color: rgba(255, 246, 229, 0.85);
+  color: color-mix(in oklch, var(--cream) 85%, transparent);
   box-shadow:
     inset 4px 0 0 transparent,
-    0 4px 0 rgba(7, 16, 12, 0.55);
+    0 4px 0 oklch(0.2 0.02 50 / 25%);
   transition:
     transform 0.15s,
     box-shadow 0.15s,
@@ -5621,7 +5654,7 @@ html.touch .ch-list {
   color: var(--cream);
   box-shadow:
     inset 4px 0 0 var(--saffron),
-    0 6px 0 rgba(7, 16, 12, 0.55);
+    0 6px 0 oklch(0.2 0.02 50 / 25%);
 }
 
 /* the picked one: cream slab on a saffron edge, raised */
@@ -5631,7 +5664,7 @@ html.touch .ch-list {
   color: var(--ink);
   box-shadow:
     0 4px 0 var(--saffron),
-    0 7px 0 rgba(7, 16, 12, 0.5);
+    0 7px 0 oklch(0.2 0.02 50 / 22%);
 }
 
 .cf .cn-intent .unslant {
@@ -5656,7 +5689,7 @@ html.touch .ch-list {
   font-family: var(--font-body), sans-serif;
   font-size: 15px;
   font-weight: 600;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.4;
   color: var(--saffron);
   overflow-wrap: anywhere;
@@ -5707,7 +5740,7 @@ html.touch .ch-list {
   letter-spacing: 0.14em;
   padding: 3px 8px;
   transform: skewX(var(--skew));
-  box-shadow: 0 2px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 2px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .pp-presence-dot {
@@ -5720,7 +5753,7 @@ html.touch .ch-list {
 
 .pp-presence--off {
   background: none;
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
   box-shadow: none;
 }
 
@@ -5757,7 +5790,7 @@ html.touch .ch-list {
   font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
-  color: rgba(255, 246, 229, 0.78);
+  color: color-mix(in oklch, var(--cream) 78%, transparent);
 }
 
 .elsewhere-icon {
@@ -5818,9 +5851,9 @@ html.touch .ch-list {
    its own colour, so it never merges with FIND SOMEONE's saffron */
 .hud-bell--news {
   /* UI_ACTION, toned down a touch so it signals without shouting */
-  background: #de5a3e;
+  background: var(--danger);
   color: var(--cream);
-  box-shadow: 0 4px 0 #a33a24, 0 6px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 4px 0 #a33a24, 0 6px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 .hud-bell--news .keycap {
@@ -5933,7 +5966,7 @@ html.touch .ch-list {
   bottom: -20%;
   left: 0;
   width: 38%;
-  background: linear-gradient(100deg, rgba(255, 246, 229, 0) 0%, rgba(255, 246, 229, 0.38) 50%, rgba(255, 246, 229, 0) 100%);
+  background: linear-gradient(100deg, color-mix(in oklch, var(--cream) 0%, transparent) 0%, color-mix(in oklch, var(--cream) 38%, transparent) 50%, color-mix(in oklch, var(--cream) 0%, transparent) 100%);
   transform: translateX(-140%) skewX(-18deg);
   animation: bell-shine 3.2s cubic-bezier(0.45, 0, 0.25, 1) 0.6s infinite;
 }
@@ -5967,7 +6000,7 @@ html.touch .ch-list {
 .hud-bell--news.hud-bell--match {
   background: var(--open);
   color: var(--ink);
-  box-shadow: 0 4px 0 #1f9a57, 0 6px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 4px 0 #1f9a57, 0 6px 0 oklch(0.2 0.02 50 / 20%);
 }
 
 /* who it is at a glance (rendered portraits: 5G-D) */
@@ -5978,7 +6011,7 @@ html.touch .ch-list {
   background: var(--accent);
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
 }
@@ -6003,7 +6036,7 @@ html.touch .ch-list {
   min-height: 40px;
   padding: 0 16px;
   font-size: 15px;
-  font-style: italic;
+  font-style: normal;
 }
 
 /* the arrival card: slides in from the right, under the HUD */
@@ -6068,7 +6101,7 @@ html.touch .ch-list {
 .cn-arrive-who b {
   font-size: 21px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.05;
   white-space: nowrap;
   overflow: hidden;
@@ -6079,7 +6112,7 @@ html.touch .ch-list {
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 700;
-  color: rgba(255, 246, 229, 0.85);
+  color: color-mix(in oklch, var(--cream) 85%, transparent);
 }
 
 .cn-arrive-e {
@@ -6091,7 +6124,7 @@ html.touch .ch-list {
   border: 0;
   background: none;
   cursor: var(--cur-link);
-  color: rgba(255, 246, 229, 0.45);
+  color: color-mix(in oklch, var(--cream) 45%, transparent);
   font-size: 22px;
   line-height: 1;
   padding: 0 2px;
@@ -6107,13 +6140,13 @@ html.touch .ch-list {
   -webkit-box-orient: vertical;
   overflow: hidden;
   padding-left: 10px;
-  box-shadow: inset 3px 0 0 rgba(232, 184, 90, 0.6);
+  box-shadow: inset 3px 0 0 color-mix(in oklch, var(--saffron) 60%, transparent);
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 600;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.35;
-  color: rgba(255, 246, 229, 0.85);
+  color: color-mix(in oklch, var(--cream) 85%, transparent);
 }
 
 .cn-arrive-actions {
@@ -6132,7 +6165,7 @@ html.touch .ch-list {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 /* the tray: a pane from the right; the city stays in view */
@@ -6140,7 +6173,7 @@ html.touch .ch-list {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: linear-gradient(to left, rgba(7, 16, 12, 0.5), rgba(7, 16, 12, 0) 58%);
+  background: linear-gradient(to left, oklch(0.2 0.02 50 / 22%), oklch(0.2 0.02 50 / 0%) 58%);
   animation: fade-in 0.2s ease both;
 }
 
@@ -6162,7 +6195,7 @@ html.touch .ch-list {
   color: var(--cream);
   border-top: 8px solid var(--saffron);
   clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%);
-  filter: drop-shadow(-6px 0 0 rgba(7, 16, 12, 0.35));
+  filter: drop-shadow(-6px 0 0 oklch(0.2 0.02 50 / 16%));
   font-family: var(--font-display), sans-serif;
   animation: tray-in 0.28s cubic-bezier(0.2, 1.2, 0.4, 1) both;
 }
@@ -6190,7 +6223,7 @@ html.touch .ch-list {
   color: var(--ink);
   font-size: 14px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.1em;
   padding: 4px 12px;
   transform: skewX(var(--skew));
@@ -6203,7 +6236,7 @@ html.touch .ch-list {
   border: 0;
   cursor: var(--cur-link);
   background: var(--ink-soft);
-  color: rgba(255, 246, 229, 0.75);
+  color: color-mix(in oklch, var(--cream) 75%, transparent);
   font-size: 18px;
   transform: skewX(var(--skew));
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
@@ -6231,7 +6264,7 @@ html.touch .ch-list {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 .cn-sec-k em {
@@ -6247,7 +6280,7 @@ html.touch .ch-list {
 }
 
 .cn-sec-k--hot em {
-  background: #de5a3e;
+  background: var(--danger);
 }
 
 .cn-sec-toggle {
@@ -6278,7 +6311,7 @@ html.touch .ch-list {
   min-width: 20px;
   padding: 1px 6px;
   text-align: center;
-  background: #de5a3e;
+  background: var(--danger);
   color: var(--cream);
 }
 
@@ -6301,7 +6334,7 @@ html.touch .ch-list {
   width: 100%;
   padding: 11px 10px;
   border: 0;
-  border-bottom: 1px solid rgba(255, 246, 229, 0.07);
+  border-bottom: 1px solid color-mix(in oklch, var(--cream) 7%, transparent);
   background: none;
   color: var(--cream);
   text-align: left;
@@ -6314,12 +6347,12 @@ html.touch .ch-list {
 
 .cn-row:hover,
 .cn-row:focus-visible {
-  background: #1f3a2f;
+  background: var(--ink-soft);
   outline: none;
 }
 
 .cn-row--focus {
-  background: #1f3a2f;
+  background: var(--ink-soft);
   box-shadow: inset 3px 0 0 var(--cream);
 }
 
@@ -6359,12 +6392,12 @@ html.touch .ch-list {
   min-width: 0;
   font-size: 18px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.05;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: rgba(255, 246, 229, 0.86);
+  color: color-mix(in oklch, var(--cream) 86%, transparent);
 }
 
 .cn-row-top small {
@@ -6372,7 +6405,7 @@ html.touch .ch-list {
   font-family: var(--font-body), sans-serif;
   font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.42);
+  color: color-mix(in oklch, var(--cream) 42%, transparent);
 }
 
 .cn-row-line {
@@ -6381,7 +6414,7 @@ html.touch .ch-list {
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 246, 229, 0.52);
+  color: color-mix(in oklch, var(--cream) 52%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6394,9 +6427,9 @@ html.touch .ch-list {
 .cn-row-you {
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.04em;
-  color: rgba(255, 246, 229, 0.4);
+  color: color-mix(in oklch, var(--cream) 40%, transparent);
 }
 
 .cn-row-n {
@@ -6428,14 +6461,14 @@ html.touch .ch-list {
 }
 
 .cn-row--unread .cn-row-line {
-  color: rgba(255, 246, 229, 0.88);
+  color: color-mix(in oklch, var(--cream) 88%, transparent);
   font-weight: 600;
 }
 
 /* a card: a lifted slab on the darker tray — header, intent chip, their words, one decision */
 .cn-card {
   margin-top: 12px;
-  background: #1f3a2f;
+  background: var(--ink-soft);
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
   overflow: hidden;
   animation: card-in 0.34s cubic-bezier(0.2, 1.3, 0.4, 1) both;
@@ -6499,7 +6532,7 @@ html.touch .ch-list {
 .cn-card-who b {
   font-size: 20px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -6511,7 +6544,7 @@ html.touch .ch-list {
   font-size: 13px;
   font-weight: 600;
   font-style: normal;
-  color: rgba(255, 246, 229, 0.58);
+  color: color-mix(in oklch, var(--cream) 58%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -6522,7 +6555,7 @@ html.touch .ch-list {
   font-family: var(--font-body), sans-serif;
   font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 246, 229, 0.42);
+  color: color-mix(in oklch, var(--cream) 42%, transparent);
 }
 
 .cn-card-more {
@@ -6530,7 +6563,7 @@ html.touch .ch-list {
   border: 0;
   background: none;
   cursor: var(--cur-link);
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
   font-size: 22px;
   line-height: 0.8;
 }
@@ -6541,7 +6574,7 @@ html.touch .ch-list {
   align-items: center;
   gap: 7px;
   padding: 5px 12px 5px 10px;
-  background: rgba(255, 246, 229, 0.1);
+  background: color-mix(in oklch, var(--cream) 10%, transparent);
   color: var(--cream);
   font-size: 13px;
   font-weight: 800;
@@ -6555,7 +6588,7 @@ html.touch .ch-list {
 }
 
 .cn-chip--match {
-  background: rgba(61, 220, 132, 0.14);
+  background: color-mix(in oklch, var(--open) 14%, transparent);
   color: var(--open);
 }
 
@@ -6565,7 +6598,7 @@ html.touch .ch-list {
   align-self: stretch;
   margin-top: 4px;
   padding: 11px 14px;
-  background: #182e25;
+  background: var(--ink-soft);
   color: var(--cream);
   font-family: var(--font-body), sans-serif;
   font-size: 15px;
@@ -6581,7 +6614,7 @@ html.touch .ch-list {
   left: 18px;
   border-left: 8px solid transparent;
   border-right: 8px solid transparent;
-  border-bottom: 8px solid #182e25;
+  border-bottom: 8px solid var(--ink-soft);
 }
 
 /* how to reach them (matches only) */
@@ -6591,7 +6624,7 @@ html.touch .ch-list {
   align-items: baseline;
   gap: 10px;
   padding: 10px 14px;
-  background: #182e25;
+  background: var(--ink-soft);
 }
 
 .cn-reach-k {
@@ -6625,18 +6658,18 @@ html.touch .ch-list {
   border: 0;
   cursor: var(--cur-link);
   background: #232737;
-  color: rgba(255, 246, 229, 0.85);
+  color: color-mix(in oklch, var(--cream) 85%, transparent);
   font-family: var(--font-display), sans-serif;
   font-size: 15px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.08em;
   text-decoration: none;
   transition: background 0.14s, color 0.14s;
 }
 
 .cn-foot-btn:not(:disabled):hover {
-  /* clearly lighter than the card (#1f3a2f), so the hover never melts into it */
+  /* clearly lighter than the card (var(--ink-soft)), so the hover never melts into it */
   background: #3d4359;
   color: var(--cream);
 }
@@ -6647,7 +6680,7 @@ html.touch .ch-list {
 }
 
 .cn-foot-btn--go:not(:disabled):hover {
-  background: #f0c878;
+  background: color-mix(in oklch, var(--saffron) 85%, var(--ink));
   color: var(--ink);
 }
 
@@ -6664,7 +6697,7 @@ html.touch .ch-list {
 .cn-foot-btn--off {
   cursor: default;
   font-size: 12px;
-  color: rgba(255, 246, 229, 0.4);
+  color: color-mix(in oklch, var(--cream) 40%, transparent);
 }
 
 .cn-foot-btn:disabled {
@@ -6690,7 +6723,7 @@ html.touch .ch-list {
 .cn-sent-who b {
   font-size: 15px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
 }
 
 .cn-sent-who em {
@@ -6698,7 +6731,7 @@ html.touch .ch-list {
   font-size: 12px;
   font-weight: 600;
   font-style: normal;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 .cn-empty-tray {
@@ -6708,7 +6741,7 @@ html.touch .ch-list {
 .cn-empty-tray b {
   font-size: 24px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
 }
 
 .cn-empty-tray p {
@@ -6717,7 +6750,7 @@ html.touch .ch-list {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.45;
-  color: rgba(255, 246, 229, 0.65);
+  color: color-mix(in oklch, var(--cream) 65%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6760,7 +6793,7 @@ html.touch .ch-list {
   }
 
   .cn-tray-wrap {
-    background: rgba(7, 16, 12, 0.35);
+    background: oklch(0.2 0.02 50 / 16%);
   }
 
   .cn-tray {
@@ -6843,7 +6876,7 @@ html.touch .ch-list {
 
 /* the last line of the chat, in the same bubble as a request's note */
 .cn-bubble--last {
-  color: rgba(255, 246, 229, 0.72);
+  color: color-mix(in oklch, var(--cream) 72%, transparent);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -6857,9 +6890,9 @@ html.touch .ch-list {
 .cn-bubble-you {
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.06em;
-  color: rgba(255, 246, 229, 0.5);
+  color: color-mix(in oklch, var(--cream) 50%, transparent);
 }
 
 /* the chat fills the tray under its header */
@@ -6936,14 +6969,14 @@ html.touch .ch-list {
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.22em;
-  color: rgba(255, 246, 229, 0.62);
+  color: color-mix(in oklch, var(--cream) 62%, transparent);
 }
 
 .ms-count {
   color: var(--saffron);
   font-size: 16px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
 }
 
 .ms-head .ms-count {
@@ -6965,7 +6998,7 @@ html.touch .ch-list {
   padding: 4px 0;
   border: 0;
   background: none;
-  color: rgba(255, 246, 229, 0.72);
+  color: color-mix(in oklch, var(--cream) 72%, transparent);
   font: inherit;
   text-align: left;
   cursor: var(--cur-link);
@@ -6991,7 +7024,7 @@ html.touch .ch-list {
   width: 20px;
   height: 20px;
   margin-top: 1px;
-  box-shadow: inset 0 0 0 2px rgba(255, 246, 229, 0.32);
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--cream) 32%, transparent);
   font-size: 12px;
   font-weight: 800;
 }
@@ -6999,7 +7032,7 @@ html.touch .ch-list {
 .ms-row--on .ms-box {
   background: var(--saffron);
   color: var(--ink);
-  box-shadow: 0 2px 0 #9a7128;
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--saffron) 55%, black);
 }
 
 .ms-row--done .ms-box {
@@ -7017,7 +7050,7 @@ html.touch .ch-list {
 .ms-title {
   font-size: 16px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.04em;
   line-height: 1.15;
   transition: color 0.15s;
@@ -7049,7 +7082,7 @@ html.touch .ch-list {
   font-weight: 600;
   font-style: normal;
   line-height: 1.35;
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
 }
 
 /* done just now: the check stamps in */
@@ -7072,7 +7105,7 @@ html.touch .ch-list {
   color: var(--cream);
   font-size: 14px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.1em;
   box-shadow: var(--hard);
   cursor: var(--cur-link);
@@ -7091,9 +7124,9 @@ html.touch .ch-list {
   color: var(--ink);
   font-size: 16px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.06em;
-  box-shadow: 0 4px 0 #1f9a57, 0 6px 0 rgba(7, 16, 12, 0.45);
+  box-shadow: 0 4px 0 #1f9a57, 0 6px 0 oklch(0.2 0.02 50 / 20%);
   animation: ms-in 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
 
@@ -7140,10 +7173,10 @@ html.touch .ch-list {
   border: 0;
   cursor: var(--cur-link);
   background: var(--ink-soft);
-  color: rgba(255, 246, 229, 0.7);
+  color: color-mix(in oklch, var(--cream) 70%, transparent);
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   font-size: 15px;
   letter-spacing: 0.1em;
   padding: 4px 12px;
@@ -7175,7 +7208,7 @@ html.touch .ch-list {
   font-size: 10px;
   font-style: normal;
   border-radius: 4px;
-  box-shadow: 0 2px 0 #b9ab92;
+  box-shadow: 0 1px 0 var(--border);
 }
 
 .you-p-state {
@@ -7245,8 +7278,8 @@ html.touch .ch-list {
 }
 
 .you-row-v--empty {
-  color: rgba(255, 246, 229, 0.4);
-  font-style: italic;
+  color: color-mix(in oklch, var(--cream) 40%, transparent);
+  font-style: normal;
 }
 
 .you-row-go {
@@ -7254,7 +7287,7 @@ html.touch .ch-list {
   font-weight: 800;
   font-size: 13px;
   letter-spacing: 0.12em;
-  color: rgba(255, 246, 229, 0.45);
+  color: color-mix(in oklch, var(--cream) 45%, transparent);
   transition: color 0.15s;
 }
 
@@ -7329,7 +7362,7 @@ html.touch .pause-row--primary:focus-visible {
 .lib-name {
   font-size: 20px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   line-height: 1.1;
   margin: 2px 0 6px;
 }
@@ -7368,7 +7401,7 @@ html.touch .pause-row--primary:focus-visible {
   display: inline-block;
   margin-top: 12px;
   font-weight: 800;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.04em;
   color: var(--ink) !important;
   background: var(--saffron);
@@ -7407,7 +7440,7 @@ html.touch .pause-row--primary:focus-visible {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 .shelf ul {
@@ -7428,7 +7461,7 @@ html.touch .pause-row--primary:focus-visible {
 
 .shelf-a,
 .shelf-more {
-  color: rgba(255, 246, 229, 0.6);
+  color: color-mix(in oklch, var(--cream) 60%, transparent);
 }
 
 .shelf-more {
@@ -7441,7 +7474,7 @@ html.touch .pause-row--primary:focus-visible {
   font-family: var(--font-body), sans-serif;
   font-size: 13px;
   line-height: 1.4;
-  color: rgba(255, 246, 229, 0.55);
+  color: color-mix(in oklch, var(--cream) 55%, transparent);
 }
 
 .you-shelf-note a,
@@ -7459,5 +7492,29 @@ html.touch .pause-row--primary:focus-visible {
 }
 
 .you-shelf-err {
-  color: #ff8a7a;
+  color: var(--danger);
+}
+
+/* READING ROOM type, as in the Personal Book Library app: titles and names in Newsreader, light and large. */
+.intro-title h1,
+.pp-name,
+.cr-title,
+.lib-name {
+  font-family: var(--font-serif), 'Iowan Old Style', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  text-shadow: none;
+}
+
+.intro-title h1 {
+  line-height: 0.95;
+}
+
+/* panels sit on paper with a soft shadow, not a hard game drop */
+.pp,
+.cr,
+.ms-card,
+.lib-card,
+.toast {
+  box-shadow: var(--shadow-lift);
 }

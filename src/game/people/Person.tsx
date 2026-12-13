@@ -96,15 +96,15 @@ export function Person({ p }: { p: Profile }) {
   const ring = useRef<THREE.Mesh>(null!)
   const marker = useRef<THREE.Group>(null!)
   const markerMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: '#E8B85A', depthTest: false, transparent: true, toneMapped: false }),
+    () => new THREE.MeshBasicMaterial({ color: '#A14122', depthTest: false, transparent: true, toneMapped: false }),
     [],
   )
   const markerEdge = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: '#14261F', depthTest: false, transparent: true, toneMapped: false, side: THREE.BackSide }),
+    () => new THREE.MeshBasicMaterial({ color: '#231B17', depthTest: false, transparent: true, toneMapped: false, side: THREE.BackSide }),
     [],
   )
   const ringMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: '#E8B85A', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+    () => new THREE.MeshBasicMaterial({ color: '#A14122', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
     [],
   )
   const tmp = useMemo(() => ({ head: new THREE.Vector3(), dir: new THREE.Vector3(), scr: new THREE.Vector3(), side: new THREE.Vector3(), pt: new THREE.Vector3() }), [])
