@@ -53,10 +53,10 @@ export const C = {
 } as const
 
 export const UI = {
-  INK: '#1C1F2B',
-  INK_SOFT: '#2A2F40',
+  INK: '#14261F',
+  INK_SOFT: '#1F3A2F',
   CREAM: '#FFF6E5',
-  SAFFRON: '#FFB020',
+  SAFFRON: '#E8B85A',
   ACTION: '#FF5A36',
   OPEN: '#3DDC84',
 } as const

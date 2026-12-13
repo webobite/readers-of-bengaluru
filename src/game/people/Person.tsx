@@ -53,8 +53,14 @@ function Nameplate({ p, plate }: { p: Profile; plate: React.RefObject<HTMLDivEle
         {p.name}
       </div>
       <div className="np-role">
-        {p.role}
-        {p.company && p.company !== 'Freelance' && p.company !== 'Solo' ? ` · ${p.company}` : ''}
+        {p.building ? (
+          <>📖 {short(p.building)}</>
+        ) : (
+          <>
+            {p.role}
+            {p.company && p.company !== 'Freelance' && p.company !== 'Solo' ? ` · ${p.company}` : ''}
+          </>
+        )}
       </div>
       {status && <StatusBubble s={status} />}
       <div className="np-caret" />
@@ -90,15 +96,15 @@ export function Person({ p }: { p: Profile }) {
   const ring = useRef<THREE.Mesh>(null!)
   const marker = useRef<THREE.Group>(null!)
   const markerMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: '#FFB020', depthTest: false, transparent: true, toneMapped: false }),
+    () => new THREE.MeshBasicMaterial({ color: '#E8B85A', depthTest: false, transparent: true, toneMapped: false }),
     [],
   )
   const markerEdge = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: '#1C1F2B', depthTest: false, transparent: true, toneMapped: false, side: THREE.BackSide }),
+    () => new THREE.MeshBasicMaterial({ color: '#14261F', depthTest: false, transparent: true, toneMapped: false, side: THREE.BackSide }),
     [],
   )
   const ringMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: '#FFB020', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+    () => new THREE.MeshBasicMaterial({ color: '#E8B85A', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
     [],
   )
   const tmp = useMemo(() => ({ head: new THREE.Vector3(), dir: new THREE.Vector3(), scr: new THREE.Vector3(), side: new THREE.Vector3(), pt: new THREE.Vector3() }), [])
@@ -249,4 +255,9 @@ export function Person({ p }: { p: Profile }) {
       </Html>
     </group>
   )
+}
+
+/** A current book short enough for a name plate. */
+function short(book: string) {
+  return book.length > 42 ? book.slice(0, 41).trimEnd() + '…' : book
 }

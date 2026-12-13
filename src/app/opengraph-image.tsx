@@ -24,8 +24,8 @@ export default async function Image() {
           flexDirection: 'column',
           justifyContent: 'flex-end',
           padding: '0 80px 84px',
-          background: '#1C1F2B',
-          borderTop: '14px solid #FFB020',
+          background: '#14261F',
+          borderTop: '14px solid #E8B85A',
           color: '#FFF6E5',
           fontFamily: 'Barlow Condensed',
         }}
@@ -35,8 +35,8 @@ export default async function Image() {
             style={{
               display: 'flex',
               padding: '6px 22px',
-              background: '#FFB020',
-              color: '#1C1F2B',
+              background: '#E8B85A',
+              color: '#14261F',
               fontSize: 40,
               fontWeight: 800,
               fontStyle: 'italic',
@@ -47,7 +47,7 @@ export default async function Image() {
             READERS OF
           </div>
         </div>
-        <div style={{ display: 'flex', marginTop: 8, fontSize: 210, fontWeight: 800, fontStyle: 'italic', lineHeight: 0.9, textShadow: '0 10px 0 #0C0E16' }}>
+        <div style={{ display: 'flex', marginTop: 8, fontSize: 210, fontWeight: 800, fontStyle: 'italic', lineHeight: 0.9, textShadow: '0 10px 0 #07100C' }}>
           BENGALURU
         </div>
         <div style={{ display: 'flex', marginTop: 26, fontSize: 44, fontWeight: 600, color: 'rgba(255, 246, 229, 0.82)' }}>

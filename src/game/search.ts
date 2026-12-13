@@ -40,9 +40,9 @@ export type Result = { p: Profile; score: number }
 export function searchPeople(query: string, cat: Category, live: (id: string) => { x: number; z: number } | undefined): Result[] {
   let q = query.toLowerCase().trim()
   let wantOpen = cat === 'open'
-  if (/open to work|looking for work|available/.test(q)) {
+  if (/open to (?:work|book chats?)|book chats?|looking for work|available/.test(q)) {
     wantOpen = true
-    q = q.replace(/open to work|looking for work|available/g, ' ')
+    q = q.replace(/open to (?:work|book chats?)|book chats?|looking for work|available/g, ' ')
   }
   const tokens = q.split(/[\s,]+/).filter((t) => t.length > 1)
 
@@ -58,6 +58,7 @@ export function searchPeople(query: string, cat: Category, live: (id: string) =>
       [p.building ?? '', 2],
       [p.location, 2],
       [p.previously ?? '', 1],
+      [p.shelf?.map((b) => `${b.title} ${b.author}`).join(' · ') ?? '', 1.5],
       [getCharacter(p.character).name, 1],
       [pos ? whereIs(pos.x, pos.z) : '', 1.5],
     ]

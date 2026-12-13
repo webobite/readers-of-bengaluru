@@ -19,13 +19,13 @@ describe('latch', () => {
 describe('currentMission', () => {
   it('is the first one not done, even if a later one is', () => {
     expect(currentMission([])).toBe('note')
-    expect(currentMission(['note', 'invite'])).toBe('reach')
+    expect(currentMission(['note', 'invite'])).toBe('shelf')
   })
 
-  it('is null when all four are done', () => {
-    const done = latch([], { note: true, reach: true, cross: true, invite: true })
+  it('is null when all of them are done', () => {
+    const done = latch([], { note: true, shelf: true, library: true, reach: true, cross: true, invite: true })
     expect(currentMission(done)).toBeNull()
     expect(allDone(done)).toBe(true)
-    expect(allDone(['note', 'reach', 'cross'])).toBe(false)
+    expect(allDone(['note', 'reach', 'cross', 'invite'])).toBe(false)
   })
 })

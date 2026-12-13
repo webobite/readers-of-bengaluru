@@ -5,6 +5,7 @@ import { useGame } from '../store'
 import { active } from '../districts/active'
 import { isTyping } from '../player/input'
 import { LIBRARY_ATTRIBUTION, getLibrary, mapUrl, typeLabel } from '../libraries/data'
+import { useMissions } from '../missionsStore'
 
 /** The library at a landmark you're standing in, if that landmark is a real library. */
 export function libraryAt(landmark: string) {
@@ -25,6 +26,10 @@ export function LibraryCard() {
 
   // fold it again whenever you walk to another library
   useEffect(() => setOpen(false), [lib?.id])
+  // FIRST CHAPTER: opening a library's details counts as visiting it
+  useEffect(() => {
+    if (open && lib) useMissions.getState().complete('library')
+  }, [open, lib])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

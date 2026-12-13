@@ -8,8 +8,9 @@ import { bodies, player } from '../people/bodies'
 import { activeStatus } from '../status'
 import { isTyping } from '../player/input'
 import { useGame } from '../store'
+import { openYou } from './YouPanel'
 
-// DAY ZERO — the mission tracker, top-left under the location badge (CLAUDE.md "Day Zero missions").
+// FIRST CHAPTER (the foundation's Day Zero) — the mission tracker, top-left under the location badge (CLAUDE.md "Day Zero missions").
 // design.md §10: a slanted ink panel; the current mission in saffron with its hint, done ones in green.
 
 /** Each line does its mission's first step. */
@@ -18,6 +19,11 @@ function go(id: MissionId) {
   if (PREVIEW) return useMissions.getState().complete(id)
   if (id === 'note') return g.setStatusOpen(true)
   if (id === 'invite') return g.setInvitesOpen(true)
+  if (id === 'shelf') return openYou('profile')
+  if (id === 'library')
+    return g.showToast(
+      g.district === 'cubbon' ? 'The State Central Library is the red building at the top of the park. Walk up to its steps.' : 'Take the portal to Cubbon Park to find the State Central Library.',
+    )
   if (id === 'cross') {
     g.setPortalFor(null)
     return g.track('portal')
@@ -64,7 +70,7 @@ export function Missions() {
     return () => window.removeEventListener('keydown', onKey)
   }, [live])
 
-  // all four: the complete tab shows for a moment, then the tracker retires for good
+  // all of them: the complete tab shows for a moment, then the tracker retires for good
   useEffect(() => {
     if (!live || !finished) return
     const id = setTimeout(() => useMissions.getState().retire(), 6000)
@@ -77,7 +83,7 @@ export function Missions() {
   if (finished)
     return (
       <div className={`${cls} ms-done slant`}>
-        <span className="unslant">✓ DAY ZERO COMPLETE</span>
+        <span className="unslant">✓ FIRST CHAPTER DONE</span>
       </div>
     )
 
@@ -92,7 +98,7 @@ export function Missions() {
     return (
       <button className={`${cls} ms-chip slant`} onClick={() => useMissions.getState().toggle()} aria-label="Show missions">
         <span className="unslant">
-          DAY ZERO {count} <span className="keycap">J</span>
+          FIRST CHAPTER {count} <span className="keycap">J</span>
         </span>
       </button>
     )
@@ -101,7 +107,7 @@ export function Missions() {
     <div className={`${cls} ms-card slant`}>
       <div className="unslant ms-body">
         <button className="ms-head" onClick={() => useMissions.getState().toggle()} aria-label="Fold missions">
-          <span className="ms-k">DAY ZERO</span>
+          <span className="ms-k">FIRST CHAPTER</span>
           {count}
           <span className="keycap">J</span>
         </button>

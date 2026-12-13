@@ -16,8 +16,14 @@ export function DraftPlate() {
       )}
       <div className="np-name">{d.name.trim().toUpperCase() || 'YOUR NAME'}</div>
       <div className="np-role">
-        {d.role.trim() || 'What kind of reader'}
-        {d.company.trim() ? ` · ${d.company.trim()}` : ''}
+        {d.building?.trim() ? (
+          <>📖 {d.building.trim().length > 42 ? d.building.trim().slice(0, 41).trimEnd() + '…' : d.building.trim()}</>
+        ) : (
+          <>
+            {d.role.trim() || 'What kind of reader'}
+            {d.company.trim() ? ` · ${d.company.trim()}` : ''}
+          </>
+        )}
       </div>
       <div className="np-caret" />
     </div>

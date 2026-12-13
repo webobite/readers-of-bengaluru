@@ -283,3 +283,5 @@ Please be kind: [Code of Conduct](CODE_OF_CONDUCT.md).
 Copyright © 2026 People of City.
 
 **Shelves.** Readers can import a shelf from a [Personal Book Library](https://webobite.github.io/personal-book-library/) backup in the YOU panel (V). Only titles, first authors and reading, finished or want-to-read are kept; notes, ratings and progress stay on the reader's device. Anyone who walks up to them sees ON THEIR SHELF. The database side is `supabase/migrations/20261213120000_shelf.sql`.
+
+**Look and missions.** Readers of Bengaluru uses its own deep green and brass colours and an open-book icon, so it doesn't look like People of Bengaluru. Name plates show the book someone is reading. The first missions (FIRST CHAPTER) are reading ones: put your book up, stock your shelf, visit the State Central Library, say hi to a reader, cross over, and bring a reader. Find (F) also searches shelves.

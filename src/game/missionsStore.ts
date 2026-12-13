@@ -6,8 +6,9 @@ import { useInvites } from './invites'
 import { useGame } from './store'
 import { isPhone } from './device'
 import { MISSIONS, latch, type MissionId } from './missions'
+import { cleanShelf } from './shelf'
 
-// DAY ZERO missions, following the game. No table of their own: each is worked out from data the game
+// FIRST CHAPTER missions, following the game. No table of their own: each is worked out from data the game
 // already has, then remembered in this browser so it never un-completes (a note that expires still counts).
 // `?missionspreview` shows them to anyone, on mock progress (tap a line to complete it).
 
@@ -82,6 +83,7 @@ export const useMissions = create<Missions>((set, get) => ({
 function facts(): Partial<Record<MissionId, boolean>> {
   return {
     note: !!useMyStatus.getState().status,
+    shelf: !!cleanShelf(useDirectory.getState().me?.shelf),
     reach: useConnect.getState().items.some((c) => c.dir === 'out'),
     invite: useInvites.getState().slots.some((s) => s.state !== 'available'),
   }
@@ -101,7 +103,10 @@ if (typeof window !== 'undefined') {
     if (uid && !PREVIEW) check()
   }
   follow()
-  useDirectory.subscribe(follow)
+  useDirectory.subscribe(() => {
+    follow()
+    if (!PREVIEW) check()
+  })
   if (!PREVIEW) {
     useMyStatus.subscribe(check)
     useConnect.subscribe((s, p) => s.items !== p.items && check())
