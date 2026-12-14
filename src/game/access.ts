@@ -5,6 +5,7 @@ import { getPeople, useDirectory } from './people/directory'
 import { redeemInvite, sendApplication, sendEmailCode, submitApplication, useOnboarding } from './onboarding'
 import { APPLICATIONS_FREE } from '@/lib/apply'
 import { useGame } from './store'
+import { looksLikeSignInCode } from './codes'
 
 // THE GATE (CLAUDE.md Phase 5D). Being visible is earned: an invite code (instant) or
 // an application that is paid for and reviewed.
@@ -46,7 +47,7 @@ export const SIGNIN_KEY = 'pob.signin'
 /** inbox: invite path, code sent · confirm: applicant confirms email · saved: application in, unpaid */
 export type Result = 'inbox' | 'confirm' | 'saved' | 'review' | 'rejected' | 'approved'
 
-export type CodeState = 'idle' | 'checking' | 'ok' | 'invalid' | 'used' | 'expired' | 'own' | 'error'
+export type CodeState = 'idle' | 'checking' | 'ok' | 'invalid' | 'signin' | 'used' | 'expired' | 'own' | 'error'
 export type Inviter = { name: string; role: string }
 
 export const CODE_PREFIX = 'BLR-'
@@ -62,6 +63,7 @@ export const MOCK_CODES: Record<string, Exclude<CodeState, 'idle' | 'checking' |
 
 export const CODE_ERRORS: Partial<Record<CodeState, string>> = {
   invalid: 'That code doesn’t exist. Check for typos — codes look like BLR-4K7Q9M.',
+  signin: 'That looks like the six-digit code from a sign-in email, not an invite. Invite codes look like BLR-4K7Q9M: ask a reader who’s already in for one of theirs, or apply instead.',
   used: 'Someone has already used this code. Ask your inviter for a fresh one.',
   expired: 'This invite expired (they last 30 days once sent). Ask for a new one.',
   own: 'That’s one of your own codes — share it with someone you’d vouch for.',
@@ -165,7 +167,8 @@ export const useAccess = create<Access>((set, get) => ({
     set({ codeState: 'checking' })
     if (GATE_MOCK || !supabase) {
       await new Promise((r) => setTimeout(r, 650))
-      const state = GATE_MOCK ? (MOCK_CODES[code] ?? 'invalid') : 'error'
+      const found = GATE_MOCK ? (MOCK_CODES[code] ?? 'invalid') : 'error'
+      const state = found === 'invalid' && looksLikeSignInCode(code) ? 'signin' : found
       return set({ codeState: state, inviter: state === 'ok' ? previewInviter() : null })
     }
     const { data, error } = await supabase.rpc('check_invite', { p_code: code })
@@ -173,7 +176,8 @@ export const useAccess = create<Access>((set, get) => ({
     if (error) return set({ codeState: 'error', inviter: null })
     const r = data as { state: CodeState; inviter_name?: string; inviter_role?: string }
     set({
-      codeState: r.state,
+      // a sign-in email's code typed here by mistake: say so, and where invite codes come from
+      codeState: r.state === 'invalid' && looksLikeSignInCode(code) ? 'signin' : r.state,
       inviter: r.state === 'ok' ? { name: r.inviter_name ?? 'A member', role: r.inviter_role ?? '' } : null,
     })
   },
