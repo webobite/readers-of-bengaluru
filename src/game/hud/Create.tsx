@@ -396,7 +396,7 @@ function CodeScreen() {
   return (
     <>
       <h2 className="cr-title">ENTER YOUR CODE</h2>
-      <p className="cr-copy gate-lede">Codes come from members. Each one works once.</p>
+      <p className="cr-copy gate-lede">Invite codes come from readers who are already in. Each one works once.</p>
       <div className={`gate-code${state === "ok" ? " gate-code--ok" : err ? " gate-code--bad" : ""}`}>
         <input
           value={code}
