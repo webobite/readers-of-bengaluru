@@ -306,6 +306,10 @@ export function Pause() {
             <a href={FOUNDATION_URL} target="_blank" rel="noreferrer">
               BUILT ON PEOPLE OF CITY
             </a>
+            {' · '}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+              MAP DATA © OPENSTREETMAP CONTRIBUTORS
+            </a>
           </span>
         </footer>
       </div>

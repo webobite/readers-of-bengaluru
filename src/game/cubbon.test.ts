@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import './districts/cubbon'
 import { activateDistrict, getDistrict } from './districts/active'
 import { CITED, ORIGIN, toGame } from './districts/cubbon/geo'
-import { HIGH_COURT, VIDHANA, onRoad } from './districts/cubbon/layout'
+import { BUILDINGS, ENTRANCES, VIDHANA, onRoad } from './districts/cubbon/layout'
+import { HC_OUTLINE, PARK, centroid, inRing } from './districts/cubbon/map'
 import { findPath } from './nav'
 import { boundsOf } from '@shared/net/config'
 import { DISTRICTS, homeDistrict } from './districts/registry'
@@ -52,11 +53,25 @@ describe('Cubbon Park', () => {
     expect(scl.z - vs.z).toBeGreaterThan(90)
     expect(scl.z - vs.z).toBeLessThan(105)
     expect(Math.abs(scl.x - vs.x)).toBeLessThan(2)
-    // the High Court faces Vidhana Soudha across the road with the metro under it
+    // the High Court faces Vidhana Soudha across Ambedkar Veedhi, with the metro under the road
     const metro = toGame(CITED.ambedkarStation.lat, CITED.ambedkarStation.lng)
     expect(onRoad(metro.x, metro.z)).toBe(true)
-    expect(VIDHANA.x + VIDHANA.w / 2).toBeLessThan(metro.x)
-    expect(HIGH_COURT.x - HIGH_COURT.w / 2).toBeGreaterThan(metro.x)
+    const [hcX, hcZ] = centroid(HC_OUTLINE.ring)
+    expect(VIDHANA.x).toBeLessThan(hcX)
+    expect(VIDHANA.z).toBeLessThan(hcZ)
+    expect(inRing(VIDHANA.x, VIDHANA.z, PARK.ring)).toBe(false)
+  })
+
+  it('draws the whole traced park: its buildings, the exits of both stations and the park itself', () => {
+    expect(BUILDINGS.length).toBeGreaterThan(300)
+    expect(ENTRANCES.filter((e) => e.station === 'ambedkar').length).toBeGreaterThan(1)
+    expect(ENTRANCES.filter((e) => e.station === 'cubbon').length).toBeGreaterThan(1)
+    for (const e of ENTRANCES) expect(onRoad(e.x, e.z), `exit ${e.station} ${e.ref}`).toBe(false)
+    // you can walk from one end of the park to the other
+    activateDistrict('cubbon')
+    const b = PARK.ring.reduce((a, [x, z]) => ({ x0: Math.min(a.x0, x), x1: Math.max(a.x1, x), z0: Math.min(a.z0, z), z1: Math.max(a.z1, z) }), { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 })
+    expect(b.z1 - b.z0).toBeGreaterThan(150)
+    expect(findPath(cubbon.spawn.x, cubbon.spawn.z, cubbon.spots['cubbon-library'].slots[0][0], cubbon.spots['cubbon-library'].slots[0][1])).not.toBeNull()
   })
 
   it('fits inside its own world size, and every spot can be walked to from where you arrive', () => {

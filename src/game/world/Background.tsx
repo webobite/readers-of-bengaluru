@@ -61,8 +61,9 @@ function farBlocks(): Far[] {
 }
 
 let SPREAD = 1
+let CLEAR = 118
 /** With a spread, anything that would land inside the playable square is left out. */
-const insidePlay = (x: number, z: number) => SPREAD > 1 && Math.abs(x * SPREAD) < 118 && Math.abs(z * SPREAD) < 118
+const insidePlay = (x: number, z: number) => SPREAD > 1 && Math.abs(x * SPREAD) < CLEAR && Math.abs(z * SPREAD) < CLEAR
 
 function FarBlock({ b: [x, z, w, d, h, wall] }: { b: Far }) {
   const m = texMat(`far|${wall}|${w}|${h}`, () => repeated(farFacadeTex(wall), w / 6, h / 6.4), { rough: 0.9, grade: true })
@@ -124,9 +125,10 @@ function TreeMasses() {
  * Distant city. `seed` varies the far blocks; `metro` places the viaduct (z) or omits it;
  * `spread` pushes the far blocks and tree masses out for a district larger than the usual square.
  */
-export function Background({ seed = 77, metro = METRO_Z as number | null, spread = 1 }: { seed?: number; metro?: number | null; spread?: number } = {}) {
+export function Background({ seed = 77, metro = METRO_Z as number | null, spread = 1, clear = 118 }: { seed?: number; metro?: number | null; spread?: number; clear?: number } = {}) {
   SEED = seed
   SPREAD = spread
+  CLEAR = clear
   metroZ = metro ?? 9999
   return (
     <>

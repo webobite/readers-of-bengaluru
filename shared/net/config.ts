@@ -25,7 +25,7 @@ export const BOUNDS = 46
  * Each district's own half-size. Cubbon Park follows the real map at 1:6 (docs/cubbon-park-map-plan.md),
  * so it is larger than the street districts.
  */
-export const DISTRICT_BOUNDS: Record<RoomDistrict, number> = { cubbon: 110, koramangala: BOUNDS, hsr: BOUNDS }
+export const DISTRICT_BOUNDS: Record<RoomDistrict, number> = { cubbon: 150, koramangala: BOUNDS, hsr: BOUNDS }
 /** A district's half-size; an unknown one gets the largest, so the server never refuses a real position. */
 export const boundsOf = (district: string): number => (DISTRICT_BOUNDS as Record<string, number>)[district] ?? MAX_BOUNDS
 export const MAX_BOUNDS = Math.max(...Object.values(DISTRICT_BOUNDS))

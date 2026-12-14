@@ -27,6 +27,8 @@ const sample: OsmTrace = {
     { type: 'node', id: 5, tags: { historic: 'memorial', name: 'Queen Victoria statue' }, at: [12.9745, 77.597] },
     { type: 'node', id: 6, tags: { tourism: 'information' }, at: [12.9745, 77.597] },
     { type: 'node', id: 7, tags: { railway: 'subway_entrance', ref: 'A' }, at: [12.9799, 77.5925] },
+    { type: 'node', id: 8, tags: { amenity: 'fountain' }, at: [12.975, 77.594] },
+    { type: 'node', id: 9, tags: { natural: 'tree', species: 'Roystonea regia' }, at: [12.975, 77.594] },
   ],
 }
 
@@ -36,9 +38,11 @@ describe('Cubbon Park map trace', () => {
     expect(m.buildings.map((b) => b.name)).toEqual(['Vidhana Soudha'])
     expect(m.buildings[0].ring).toHaveLength(4)
     expect(m.buildings[0].levels).toBe(4)
-    expect(m.lines.map((l) => [l.kind, l.width])).toEqual([['footway', 2.5]])
+    expect(m.lines.map((l) => [l.kind, l.width])).toEqual([['footway', 1.5]])
     expect(m.areas.map((a) => a.kind)).toEqual(['leisure:park'])
-    expect(m.points.map((p) => p.name)).toEqual(['Queen Victoria statue', 'Exit A'])
+    expect(m.points.map((p) => p.name ?? p.kind)).toEqual(['Queen Victoria statue', 'Exit A', 'fountain'])
+    expect(m.points[1].ref).toBe('A')
+    expect(m.trees).toEqual([{ id: 9, ...toGame(12.975, 77.594), species: 'Roystonea regia' }].map((t) => ({ ...t, x: Math.round(t.x * 10) / 10, z: Math.round(t.z * 10) / 10 })))
   })
 
   it('puts a traced building where the projection says', () => {

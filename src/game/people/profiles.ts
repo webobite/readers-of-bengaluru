@@ -57,7 +57,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'designer',
-    spot: { x: -75.6, z: 33.8, face: 0.2 },
+    spot: { x: -72, z: 33.2, face: 0.2 },
   },
   {
     id: 'priya',
@@ -71,7 +71,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'founder',
-    spot: { x: -87.8, z: 58.4, face: 0.6 },
+    spot: { x: -103, z: 56, face: 0.6 },
   },
   {
     id: 'nikhil',
@@ -91,7 +91,7 @@ export const PEOPLE: Profile[] = [
     openToWork: false,
     links: {},
     character: 'investor',
-    spot: { x: -43.4, z: 46.9, face: 0.1 },
+    spot: { x: -59, z: 41.5, face: -0.9 },
   },
   {
     id: 'vikram',
@@ -102,7 +102,7 @@ export const PEOPLE: Profile[] = [
     status: { emoji: '🎧', text: 'Audiobook on, walking laps. Wave if you like', expiresAt: null },
     name: 'VIKRAM REDDY',
     role: 'Audiobook walker',
-    company: 'The avenue',
+    company: 'The library footpath',
     location: 'Cubbon Park',
     previously: 'Sapiens by Yuval Noah Harari',
     skills: ['Non-fiction', 'Science', 'Audiobooks'],
@@ -110,8 +110,8 @@ export const PEOPLE: Profile[] = [
     links: {},
     character: 'pm',
     path: [
-      [-30, 40],
-      [30, 40],
+      [-67, 40],
+      [-45, 38],
     ],
     pause: 2,
   },
@@ -129,9 +129,9 @@ export const PEOPLE: Profile[] = [
     links: {},
     character: 'creative',
     path: [
-      [1, 16],
-      [1, 3.2],
-      [-11, 3.2],
+      [-9, -13],
+      [-17, -12],
+      [-21, -10],
     ],
     pause: 2.5,
   },
@@ -147,7 +147,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'bot',
-    spot: { x: 48.8, z: -29, face: PI },
+    spot: { x: 52, z: -39, face: PI },
   },
   {
     id: 'aishwarya',
@@ -161,7 +161,7 @@ export const PEOPLE: Profile[] = [
     openToWork: false,
     links: {},
     character: 'hero',
-    spot: { x: -43.4, z: 22.2, face: PI },
+    spot: { x: -88.5, z: 6.5, face: PI },
   },
   // --- Koramangala ---------------------------------------------------------------------
   {

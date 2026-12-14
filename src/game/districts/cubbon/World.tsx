@@ -3,9 +3,8 @@
 import * as THREE from 'three'
 import { C, UI } from '@/lib/palette'
 import { BASE } from '../../layout'
-import { mat, texMat } from '../../materials'
-import { plane, rbox } from '../../geometry'
-import { asphaltTex, grassTex, repeated, rng } from '../../textures'
+import { mat } from '../../materials'
+import { rng } from '../../textures'
 import { Awning, Box, Cyl, Door, Pot, Sign, Win, type V3 } from '../../world/kit'
 import { Bench } from '../../world/Park'
 import { Bush, Gulmohar, RainTree } from '../../world/Trees'
@@ -13,24 +12,20 @@ import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
 import { Portal } from '../../world/Portal'
 import {
-  AVENUE,
   BAMBOO,
   BANDSTAND,
   BENCHES,
   CANOPY,
   CHILDRENS,
-  CROSSINGS,
   CUBBON_PORTAL,
   CUBBON_TREES,
   ENTRANCES,
-  FORECOURT,
-  HIGH_COURT,
+  HC_SIGN,
   LIBRARY,
   MATS,
-  PATHS,
+  MODEL_SCALE,
+  READING_LAWN,
   READ_BOARD,
-  ROAD_EW,
-  ROAD_NS,
   STALL,
   STALLS,
   STALL_Z,
@@ -38,11 +33,11 @@ import {
   TEJAS,
   VIDHANA,
   VS_FORECOURT,
+  FORECOURT,
   type Entrance,
-  type Rect,
 } from './layout'
+import { CourtSign, Palm, Pine, TracedBuildings, TracedGround, TracedThings } from './Traced'
 
-const EXT = 125
 const PI = Math.PI
 /** The library's red (the State Central Library is painted a deep Pompeian red with white trim). */
 const LIB_RED = '#A2402E'
@@ -58,96 +53,15 @@ const PURPLE = '#7B3F98'
 
 // --- ground: lawns, Ambedkar Veedhi, the avenue and the paths ---------------------------
 
-function slab(x0: number, x1: number, z0: number, z1: number, m: THREE.Material, y = BASE) {
-  return <mesh geometry={rbox(x1 - x0, y, z1 - z0, 0.03)} material={m} position={[(x0 + x1) / 2, y / 2, (z0 + z1) / 2]} receiveShadow />
-}
-
-function Lawn({ r: [x0, x1, z0, z1] }: { r: Rect }) {
-  const w = x1 - x0
-  const d = z1 - z0
-  return slab(x0, x1, z0, z1, texMat(`cubbon-lawn|${Math.round(w)}|${Math.round(d)}`, () => repeated(grassTex(), w / 4, d / 4), { rough: 0.95 }))
-}
-
-function Flat({ r: [x0, x1, z0, z1], c, y = BASE + 0.07 }: { r: Rect; c: string; y?: number }) {
-  return <Box s={[x1 - x0, 0.05, z1 - z0]} p={[(x0 + x1) / 2, y, (z0 + z1) / 2]} c={c} rough={0.8} grade={false} shadow={false} />
-}
-
-function CubbonGround() {
-  const [nx0, nx1, nz0, nz1] = ROAD_NS
-  const [, , ez0, ez1] = ROAD_EW
+/** Kota-stone paving: Vidhana Soudha's forecourt and the library's. */
+function Forecourts() {
+  const kota = mat(C.KOTA, { rough: 0.85, grade: false })
+  const ring = VS_FORECOURT.map(([x, z]) => new THREE.Vector2(x, -z))
+  const geo = new THREE.ShapeGeometry(new THREE.Shape(ring))
   return (
     <>
-      <mesh geometry={plane(1400, 1400)} material={mat('#8FA765', { grade: false })} position={[0, -0.05, 0]} rotation={[-PI / 2, 0, 0]} />
-      {/* lawn everywhere the roads aren't */}
-      <Lawn r={[-EXT, nx0, -EXT, EXT]} />
-      <Lawn r={[nx1, EXT, ez1, EXT]} />
-      <Lawn r={[nx0, nx1, nz1, EXT]} />
-      <Lawn r={[nx1, EXT, -EXT, ez0]} />
-      {nz0 > -EXT && <Lawn r={[nx0, nx1, -EXT, nz0]} />}
-      <Flat r={AVENUE} c={C.PATH} />
-      {PATHS.map((r, i) => (
-        <Flat key={i} r={r} c={C.PATH} />
-      ))}
-      {/* kota-stone forecourts: Vidhana Soudha, and the library */}
-      <Flat r={VS_FORECOURT} c={C.KOTA} y={BASE + 0.06} />
-      <Flat r={[FORECOURT.x0, FORECOURT.x1, FORECOURT.z0, FORECOURT.z1]} c={C.KOTA} y={BASE + 0.06} />
-    </>
-  )
-}
-
-// --- Ambedkar Veedhi --------------------------------------------------------------------
-
-function Road({ r: [x0, x1, z0, z1] }: { r: Rect }) {
-  const w = x1 - x0
-  const d = z1 - z0
-  const m = texMat(`asphalt|${Math.round(w)}|${Math.round(d)}`, () => repeated(asphaltTex(), w / 10, d / 10), { rough: 0.92, vary: true })
-  return <mesh geometry={plane(w, d)} material={m} position={[(x0 + x1) / 2, 0, (z0 + z1) / 2]} rotation={[-PI / 2, 0, 0]} receiveShadow />
-}
-
-function Roads() {
-  const [nx0, nx1, nz0, nz1] = ROAD_NS
-  const [ex0, ex1, ez0, ez1] = ROAD_EW
-  const kerb = mat(C.CONCRETE_AGED, { rough: 0.8 })
-  const K = (key: string, cx: number, cz: number, lx: number, lz: number) => (
-    <mesh key={key} geometry={rbox(lx, 0.22, lz)} material={kerb} position={[cx, 0.11, cz]} castShadow receiveShadow />
-  )
-  const paint = { c: C.WALL_WHITE, grade: false, shadow: false, rough: 0.6 } as const
-  const crossing = (z: number, x?: number) => CROSSINGS.some(([a, b, c, d]) => (x === undefined ? z > c - 1 && z < d + 1 : x > a - 1 && x < b + 1))
-  const dashesNS: number[] = []
-  for (let z = nz0 + 3; z < nz1 - 2; z += 6) if (!crossing(z) && (z < ez0 - 1 || z > ez1 + 1)) dashesNS.push(z)
-  const dashesEW: number[] = []
-  for (let x = nx1 + 3; x < ex1 - 2; x += 6) if (!crossing(0, x)) dashesEW.push(x)
-  return (
-    <>
-      <Road r={ROAD_NS} />
-      <Road r={ROAD_EW} />
-      {/* stone kerbs */}
-      {K('nw', nx0 - 0.13, (nz0 + nz1) / 2, 0.3, nz1 - nz0)}
-      {K('ne1', nx1 + 0.13, (nz0 + ez0) / 2, 0.3, ez0 - nz0)}
-      {K('ne2', nx1 + 0.13, (ez1 + nz1) / 2, 0.3, nz1 - ez1)}
-      {K('ns', (nx0 + nx1) / 2, nz1 + 0.13, nx1 - nx0 + 0.56, 0.3)}
-      {K('en', (nx1 + ex1) / 2, ez0 - 0.13, ex1 - nx1, 0.3)}
-      {K('es', (nx1 + ex1) / 2, ez1 + 0.13, ex1 - nx1, 0.3)}
-      {/* centre line */}
-      {dashesNS.map((z) => (
-        <Box key={`n${z}`} s={[0.15, 0.02, 2.4]} p={[(nx0 + nx1) / 2, 0.012, z]} {...paint} />
-      ))}
-      {dashesEW.map((x) => (
-        <Box key={`e${x}`} s={[2.4, 0.02, 0.15]} p={[x, 0.012, (ez0 + ez1) / 2]} {...paint} />
-      ))}
-      {/* zebra crossings: the first crosses the north–south road, the second the east–west one */}
-      {CROSSINGS.map(([x0, x1, z0, z1], i) => {
-        const bars: number[] = []
-        if (i === 0) for (let x = x0 + 0.7; x < x1 - 0.4; x += 1.1) bars.push(x)
-        else for (let z = z0 + 0.7; z < z1 - 0.4; z += 1.1) bars.push(z)
-        return bars.map((v) =>
-          i === 0 ? (
-            <Box key={`z${i}${v}`} s={[0.55, 0.02, z1 - z0]} p={[v, 0.014, (z0 + z1) / 2]} {...paint} />
-          ) : (
-            <Box key={`z${i}${v}`} s={[x1 - x0, 0.02, 0.55]} p={[(x0 + x1) / 2, 0.014, v]} {...paint} />
-          ),
-        )
-      })}
+      <mesh geometry={geo} material={kota} position={[0, BASE + 0.09, 0]} rotation={[-PI / 2, 0, 0]} receiveShadow />
+      <Box s={[FORECOURT.x1 - FORECOURT.x0, 0.05, FORECOURT.z1 - FORECOURT.z0]} p={[(FORECOURT.x0 + FORECOURT.x1) / 2, BASE + 0.08, (FORECOURT.z0 + FORECOURT.z1) / 2]} c={C.KOTA} rough={0.8} grade={false} shadow={false} />
     </>
   )
 }
@@ -168,16 +82,16 @@ function Dome({ p, r }: { p: V3; r: number }) {
 }
 
 function VidhanaSoudha() {
-  // built facing local +Z, then turned to face east
-  const W = VIDHANA.d
-  const D = VIDHANA.w
+  // built facing local +Z, then turned to face the road it fronts, at the map's scale
+  const W = VIDHANA.w
+  const D = VIDHANA.d
   const H = 9
   const MID = 18
   const L = 1.2 // plinth
   const winX: number[] = []
   for (let x = MID / 2 + 1.8; x < W / 2 - 1.2; x += 3.2) winX.push(x, -x)
   return (
-    <group position={[VIDHANA.x, BASE, VIDHANA.z]} rotation={[0, PI / 2, 0]}>
+    <group position={[VIDHANA.x, BASE, VIDHANA.z]} rotation={[0, VIDHANA.rot, 0]} scale={MODEL_SCALE}>
       <Box s={[W + 1.2, L, D + 1.2]} p={[0, L / 2, 0]} c={GRANITE_DARK} />
       <Box s={[W, H, D]} p={[0, L + H / 2, 0]} c={GRANITE} />
       {[1, 2].map((k) => (
@@ -225,45 +139,6 @@ function VidhanaSoudha() {
   )
 }
 
-// --- the High Court (Attara Kacheri) ------------------------------------------------------
-
-function HighCourt() {
-  // built facing local +Z, then turned to face west, across the road
-  const W = HIGH_COURT.d
-  const D = HIGH_COURT.w
-  const H = 8
-  const winX: number[] = []
-  for (let x = -W / 2 + 2; x <= W / 2 - 2; x += 2.6) if (Math.abs(x) > 5) winX.push(x)
-  return (
-    <group position={[HIGH_COURT.x, BASE, HIGH_COURT.z]} rotation={[0, -PI / 2, 0]}>
-      <Box s={[W + 0.6, 0.6, D + 0.6]} p={[0, 0.3, 0]} c={C.CONCRETE_AGED} />
-      <Box s={[W, H, D]} p={[0, 0.6 + H / 2, 0]} c={HC_RED} />
-      <Box s={[W + 0.2, 0.3, D + 0.2]} p={[0, 0.6 + H / 2, 0]} c={OCHRE} />
-      <Box s={[W + 0.5, 0.6, D + 0.5]} p={[0, 0.9 + H, 0]} c={OCHRE} />
-      <Box s={[W - 0.4, 1, D - 0.4]} p={[0, 1.7 + H, 0]} c={HC_RED} />
-      {winX.flatMap((x) => [0, 1].map((f) => <Win key={`${x}|${f}`} p={[x, 1.4 + (f * H) / 2, D / 2]} w={1.1} h={2} frame={OCHRE} shade={false} />))}
-      {/* the portico: four ochre columns under a pediment */}
-      <group position={[0, 0, D / 2]}>
-        <Box s={[9, 0.6, 1.5]} p={[0, 0.3, 0.75]} c={C.CONCRETE_AGED} />
-        <Door p={[0, 0.6, 0]} w={2} h={3.4} c={C.WOOD} frame={OCHRE} />
-        {[-3.6, -1.2, 1.2, 3.6].map((x) => (
-          <Cyl key={x} rt={0.35} h={H - 0.6} p={[x, 0.6 + (H - 0.6) / 2, 1.1]} c={OCHRE} seg={12} />
-        ))}
-        <Box s={[9.4, 0.8, 1.8]} p={[0, H + 0.4, 0.9]} c={OCHRE} />
-        <Gable p={[0, H + 0.8, 0.9]} w={9.4} h={2} d={1.8} c={HC_RED} />
-        <Sign
-          p={[0, H + 0.4, 1.82]}
-          w={8.6}
-          h={0.75}
-          spec={{ title: 'HIGH COURT OF KARNATAKA', kn: 'ಕರ್ನಾಟಕ ಉಚ್ಚ ನ್ಯಾಯಾಲಯ', sub: 'ATTARA KACHERI', bg: OCHRE, fg: HC_RED }}
-          frame={OCHRE}
-          depth={0.05}
-        />
-      </group>
-    </group>
-  )
-}
-
 // --- metro entrances ----------------------------------------------------------------------
 
 function MetroEntrance({ e }: { e: Entrance }) {
@@ -272,6 +147,7 @@ function MetroEntrance({ e }: { e: Entrance }) {
     e.station === 'ambedkar'
       ? { title: 'DR. B.R. AMBEDKAR STATION', kn: 'ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್ ನಿಲ್ದಾಣ', sub: 'VIDHANA SOUDHA · PURPLE LINE' }
       : { title: 'CUBBON PARK', kn: 'ಕಬ್ಬನ್ ಉದ್ಯಾನವನ', sub: 'NAMMA METRO · PURPLE LINE' }
+  if (e.ref) name.sub = `EXIT ${e.ref} · ${name.sub}`
   // the open side is local +Z; you walk in looking the way `face` says
   return (
     <group position={[e.x, BASE, e.z]} rotation={[0, e.face + PI, 0]}>
@@ -549,9 +425,9 @@ function ReadingLawn() {
         ))}
         <Sign p={[0, 1.45, 0.08]} w={1.6} h={1.0} spec={{ title: 'READ HERE', kn: 'ಓದಿ', sub: 'BRING A BOOK · SIT ANYWHERE', bg: '#2F4A3A', fg: UI.CREAM }} frame={C.WOOD} depth={0.05} />
       </group>
-      <Bush p={[-99, BASE + 0.2, 52]} s={1.2} seed={951} flower={C.BOUGAIN} />
-      <Bush p={[-69, BASE + 0.2, 79]} s={1.1} seed={952} />
-      <Bush p={[-84, BASE + 0.2, 80]} s={1.0} seed={953} flower={UI.SAFFRON} />
+      <Bush p={[READING_LAWN.x0 + 0.8, BASE + 0.2, READING_LAWN.z0 + 0.8]} s={1.0} seed={951} flower={C.BOUGAIN} />
+      <Bush p={[READING_LAWN.x0 + 0.8, BASE + 0.2, READING_LAWN.z1 - 0.8]} s={0.9} seed={952} />
+      <Bush p={[READING_LAWN.x1 - 0.8, BASE + 0.2, READING_LAWN.z1 - 0.8]} s={0.9} seed={953} flower={UI.SAFFRON} />
     </>
   )
 }
@@ -580,11 +456,13 @@ function BambooClump({ x, z, rad, seed }: { x: number; z: number; rad: number; s
 export function CubbonWorld() {
   return (
     <>
+      <TracedGround />
+      <TracedBuildings />
       <StaticMerge>
-        <CubbonGround />
-        <Roads />
+        <Forecourts />
+        <TracedThings />
+        <CourtSign {...HC_SIGN} />
         <VidhanaSoudha />
-        <HighCourt />
         {ENTRANCES.map((e, i) => (
           <MetroEntrance key={i} e={e} />
         ))}
@@ -604,9 +482,17 @@ export function CubbonWorld() {
           <Bench key={i} p={b.p} rot={b.rot} />
         ))}
         {CUBBON_TREES.map((t) =>
-          t.kind === 'rain' ? <RainTree key={t.seed} p={[t.x, BASE, t.z]} s={t.s} seed={t.seed} /> : <Gulmohar key={t.seed} p={[t.x, BASE + 0.05, t.z]} s={t.s} seed={t.seed} />,
+          t.kind === 'rain' ? (
+            <RainTree key={t.seed} p={[t.x, BASE, t.z]} s={t.s} seed={t.seed} detail={t.mapped ? 4 : 3} />
+          ) : t.kind === 'gulmohar' ? (
+            <Gulmohar key={t.seed} p={[t.x, BASE + 0.05, t.z]} s={t.s} seed={t.seed} />
+          ) : t.kind === 'palm' ? (
+            <Palm key={t.seed} x={t.x} z={t.z} seed={t.seed} />
+          ) : (
+            <Pine key={t.seed} x={t.x} z={t.z} />
+          ),
         )}
-        <Background seed={157} metro={null} spread={2.4} />
+        <Background seed={157} metro={null} spread={2.6} clear={168} />
       </StaticMerge>
       <Portal pose={CUBBON_PORTAL} />
     </>
