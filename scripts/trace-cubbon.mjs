@@ -34,7 +34,7 @@ const QUERY = `[out:json][timeout:120];
 out geom;`
 
 /** Tags the game reads; everything else is dropped to keep the file small. */
-const KEEP = ['name', 'species', 'denotation', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area', 'barrier', 'entrance', 'building:part', 'building:colour', 'building:material', 'building:min_level', 'min_height', 'roof:shape', 'roof:colour', 'roof:levels', 'roof:height', 'man_made', 'waterway', 'access', 'lamp_type', 'shelter', 'route_ref', 'crossing', 'gauge', 'service', 'ele', 'material', 'oneway', 'lanes', 'junction']
+const KEEP = ['name', 'species', 'denotation', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area', 'barrier', 'entrance', 'building:part', 'building:colour', 'building:material', 'building:min_level', 'min_height', 'roof:shape', 'roof:colour', 'roof:levels', 'roof:height', 'roof:direction', 'roof:orientation', 'religion', 'denomination', 'man_made', 'waterway', 'access', 'lamp_type', 'shelter', 'route_ref', 'crossing', 'gauge', 'service', 'ele', 'material', 'oneway', 'lanes', 'junction']
 
 async function overpass(query = QUERY) {
   const errors = []
