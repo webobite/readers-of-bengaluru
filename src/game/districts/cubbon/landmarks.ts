@@ -127,8 +127,9 @@ export const LANDMARKS: Landmark[] = SPECS.flatMap((s) => {
   if (Math.abs(cx) > LIMIT || Math.abs(cz) > LIMIT) return []
   return [{ ...s, ring: b.ring, ...frontOf(b.ring) }]
 })
-// each landmark stands on a level pad, like the other hand-built ones (terrain.ts)
-for (const l of LANDMARKS) addPad(l.ring, false)
+// each landmark stands on a level pad, blended into the slope with the pitches and pools (terrain.ts)
+// (the stadiums already stand on the map's own leisure=stadium pads)
+for (const l of LANDMARKS) if (l.kind !== 'cricket' && l.kind !== 'athletics') addPad(l.ring, false)
 /** The traced buildings drawn here, so the plain building mesh leaves them out. */
 export const LANDMARK_IDS = new Set(LANDMARKS.map((l) => l.id))
 

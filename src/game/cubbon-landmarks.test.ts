@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { GNEISS, LANDMARKS, LANDMARK_IDS, MARUT, STATUE_LOOKS, statueLook } from './districts/cubbon/landmarks'
 import { BUILDINGS, MARUT_AT, THINGS } from './districts/cubbon/layout'
 import { G, groundAt, inRing } from './districts/cubbon/map'
+import { EDGE, heightAt, riseUnder } from './districts/cubbon/terrain'
 
 // The named landmarks, statues and sights (landmarks.ts, Landmarks.tsx). Nothing here can be seen in a
 // test, so these check what would quietly go missing: a landmark the map lost, a statue hidden again.
@@ -46,5 +47,16 @@ describe('Cubbon Park landmarks', () => {
     expect(MARUT_AT).not.toBeNull()
     expect(Math.hypot(MARUT_AT!.x - MARUT!.x, MARUT_AT!.z - MARUT!.z)).toBeLessThan(12)
     expect(GNEISS?.ring).toBeTruthy()
+  })
+
+  it('stands the buildings on level pads without making the ground steep', () => {
+    for (const l of LANDMARKS) if (l.kind !== 'cricket' && l.kind !== 'athletics') expect(riseUnder(l.ring), l.label).toBeLessThan(0.25)
+    let steepest = 0
+    for (let z = -EDGE; z <= EDGE; z += 2)
+      for (let x = -EDGE; x <= EDGE; x += 2) {
+        const h = heightAt(x, z)
+        steepest = Math.max(steepest, Math.abs(heightAt(x + 2, z) - h) / 2, Math.abs(heightAt(x, z + 2) - h) / 2)
+      }
+    expect(steepest).toBeLessThan(0.15)
   })
 })
