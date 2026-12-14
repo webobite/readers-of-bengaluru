@@ -37,6 +37,7 @@ import {
   type Entrance,
 } from './layout'
 import { CourtSign, Palm, Pine, TracedBuildings, TracedGround, TracedThings } from './Traced'
+import { CubbonLife } from './life/Life'
 
 const PI = Math.PI
 /** The library's red (the State Central Library is painted a deep Pompeian red with white trim). */
@@ -495,6 +496,7 @@ export function CubbonWorld() {
         <Background seed={157} metro={null} spread={2.6} clear={168} />
       </StaticMerge>
       <Portal pose={CUBBON_PORTAL} />
+      <CubbonLife />
     </>
   )
 }
