@@ -13,6 +13,16 @@ export type VerifyResult = 'ok' | 'wrong' | 'error'
 
 export const cleanCode = (raw: string) => raw.replace(/\D/g, '').slice(0, CODE_LENGTH)
 
+/**
+ * Where the emailed link lands: this page, without its query. New free Supabase projects lock the
+ * email templates until a custom SMTP sender is added, so their mail carries only a link, not a code.
+ * Add `<site>/**` to Auth → URL Configuration → Redirect URLs so /admin links are accepted too.
+ */
+export function emailRedirectTo(): string | undefined {
+  if (typeof window === 'undefined') return undefined
+  return window.location.origin + window.location.pathname
+}
+
 export async function verifyEmailCode(email: string, code: string): Promise<VerifyResult> {
   if (!supabase) return 'error'
   const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: cleanCode(code), type: 'email' })

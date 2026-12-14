@@ -3,6 +3,7 @@
 import { CodeEntry } from '@/game/hud/CodeEntry'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { emailRedirectTo } from '@/lib/otp'
 import './admin.css'
 import { InvitesAdmin } from './InvitesAdmin'
 import { gameOrigin } from '@/lib/site'
@@ -198,7 +199,7 @@ export default function AdminClient() {
     setSending(true)
     setErr(null)
     // a code, not a link: CodeEntry signs this tab in, then onAuthStateChange runs the admin check
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } })
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false, emailRedirectTo: emailRedirectTo() } })
     setSending(false)
     if (error) setErr(error.message)
     else setSent(true)

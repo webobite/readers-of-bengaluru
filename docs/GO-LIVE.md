@@ -4,9 +4,9 @@ Everything in the code is done. These steps need your own accounts, so they're y
 
 ## 1. Supabase (accounts, profiles, shelves, chat)
 
-1. Sign up at https://supabase.com and create a project. Pick the **Mumbai (ap-south-1)** region, since your readers are in Bengaluru. Save the database password somewhere safe.
+1. Sign in at https://supabase.com (the same account as the book library is fine) and create a **new project** for this game. Don't reuse the book library's project: both have their own `profiles` and admin tables, and they would clash. The free plan allows two projects. Pick the **Mumbai (ap-south-1)** region, since your readers are in Bengaluru. Save the database password somewhere safe.
 2. **SQL Editor → New query:** paste the whole of `supabase/schema.sql` from this repo and press **Run**. It creates every table, rule and function, including shelves.
-3. **Authentication → Emails → Magic Link template:** make the body show the code, for example `Your code is {{ .Token }}`. The game asks for a six-digit code, not a link.
+3. **Sign-in emails.** New free projects lock the email templates until you add your own email sender, so the email carries only a link. That's fine: the game accepts the link too, as long as you open it in the same browser you asked from. Once you add a sender (see below), you can set the Magic Link template body to `Your code is {{ .Token }}` so people can type a six-digit code instead.
 4. **Make yourself the first admin.** Authentication → Users → **Add user**, with your email and *Auto Confirm User* ticked. Then in the SQL Editor run (with your email in place of the example):
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
@@ -29,7 +29,7 @@ Supabase's built-in email only sends a couple of emails an hour and only to your
    | `NEXT_PUBLIC_REALTIME_URL` | leave empty for now (step 3) |
 
 3. Press **Deploy**. You get a preview address ending in `.vercel.app`.
-4. Back in Supabase, **Authentication → URL Configuration:** set the Site URL to that address.
+4. Back in Supabase, **Authentication → URL Configuration:** set the Site URL to that address, and under Redirect URLs add the same address followed by `/**` so sign-in links for `/admin` work too.
 5. Open `/admin` on that address, sign in with your email code and make your first invite codes. Open the game with `?invite=YOUR-CODE` to become the first reader in Cubbon Park.
 
 ## 3. Cloudflare (optional: see other readers move live)

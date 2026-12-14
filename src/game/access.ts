@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { supabase } from '@/lib/supabase'
+import { emailRedirectTo } from '@/lib/otp'
 import { getPeople, useDirectory } from './people/directory'
 import { redeemInvite, sendApplication, sendEmailCode, submitApplication, useOnboarding } from './onboarding'
 import { APPLICATIONS_FREE } from '@/lib/apply'
@@ -315,7 +316,7 @@ export const useAccess = create<Access>((set, get) => ({
     if (!supabase) return set({ signin: 'error' })
     // a plain sign-in must not finish some half-done flow from an earlier visit
     useOnboarding.getState().patch({ pendingSubmit: false, pendingApply: false, pendingInvite: '' })
-    const { error } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: false } })
+    const { error } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: false, emailRedirectTo: emailRedirectTo() } })
     if (error) {
       const unknown = error.code === 'otp_disabled' || /signups not allowed/i.test(error.message)
       return set({ signin: unknown ? 'unknown' : 'error' })

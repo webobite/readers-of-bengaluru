@@ -76,7 +76,7 @@ export function CodeEntry({
   return (
     <div className="code-entry">
       <p className="cr-copy">
-        We emailed a {CODE_LENGTH}-digit code to <b>{email.trim()}</b>.
+        We emailed a {CODE_LENGTH}-digit code to <b>{email.trim()}</b>. If the email has a link instead, open it in this browser.
       </p>
       <div
         // two identical shakes, alternated, so every wrong code replays it
