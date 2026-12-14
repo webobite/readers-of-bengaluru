@@ -29,7 +29,6 @@ import {
   STALLS,
   STALL_Z,
   STATUE,
-  TEJAS,
   VIDHANA,
   VS_FORECOURT,
   FORECOURT,
@@ -40,6 +39,7 @@ import { CourtSign, Palm, Pine, TracedBuildings, TracedGround, TracedThings } fr
 import { CubbonLife } from './life/Life'
 import './ground'
 import { heightAt } from './terrain'
+import { GneissRock, Landmarks, MarutModel, TejasModel } from './Landmarks'
 
 const PI = Math.PI
 /** The library's red (the State Central Library is painted a deep Pompeian red with white trim). */
@@ -171,35 +171,7 @@ function MetroEntrance({ e }: { e: Entrance }) {
   )
 }
 
-// --- HAL's Tejas, at Minsk Square --------------------------------------------------------------
-
-function Tejas() {
-  const GREY = '#8F989E'
-  const DARK = '#5E666C'
-  return (
-    <group position={[TEJAS.x, BASE, TEJAS.z]} rotation={[0, TEJAS.yaw, 0]}>
-      <Box s={[3.2, 1.2, 3.2]} p={[0, 0.6, 0]} c={C.CONCRETE_AGED} />
-      <Box s={[3.5, 0.2, 3.5]} p={[0, 1.3, 0]} c={C.WALL_WHITE} />
-      <Cyl rt={0.2} h={1.6} p={[0, 2.2, 0]} c={DARK} metal={0.4} />
-      <Sign p={[0, 0.7, 1.62]} w={2.8} h={0.8} spec={{ title: 'LCA TEJAS', kn: 'ತೇಜಸ್', sub: 'HAL · BUILT IN BENGALURU', bg: C.WALL_WHITE, fg: INK }} frame={C.WALL_WHITE} depth={0.04} />
-      {/* the plane, nose up a little, pointing local +Z */}
-      <group position={[0, 3.4, 0]} rotation={[-0.12, 0, 0]}>
-        <Cyl rt={0.42} h={5.2} r={[PI / 2, 0, 0]} c={GREY} seg={12} />
-        <Cyl rt={0.02} rb={0.42} h={1.4} r={[PI / 2, 0, 0]} p={[0, 0, 3.3]} c={GREY} seg={12} />
-        <Cyl rt={0.32} rb={0.38} h={0.3} r={[PI / 2, 0, 0]} p={[0, 0, -2.75]} c={DARK} seg={12} />
-        <Box s={[0.42, 0.32, 1.3]} p={[0, 0.42, 1.7]} c={'#2A3440'} rough={0.2} metal={0.3} />
-        {/* the delta wing, point forward */}
-        <Cyl rt={2.37} h={0.1} p={[0, -0.12, -0.5]} c={GREY} seg={3} />
-        {/* the fin */}
-        <Box s={[0.08, 1.1, 1.0]} p={[0, 0.85, -2.0]} r={[0.5, 0, 0]} c={GREY} />
-        {/* wingtip missiles */}
-        {[-1, 1].map((sx) => (
-          <Cyl key={sx} rt={0.06} h={1.2} r={[PI / 2, 0, 0]} p={[sx * 2.0, -0.12, -1.1]} c={C.WALL_WHITE} seg={8} />
-        ))}
-      </group>
-    </group>
-  )
-}
+// --- HAL's Tejas, the Marut and the landmarks are drawn in Landmarks.tsx --------------------------------
 
 // --- the Mark Cubbon statue ---------------------------------------------------------------
 
@@ -449,7 +421,10 @@ export function CubbonWorld() {
         {ENTRANCES.map((e, i) => (
           <MetroEntrance key={i} e={e} />
         ))}
-        <Tejas />
+        <TejasModel />
+        <MarutModel />
+        <GneissRock />
+        <Landmarks />
         <MarkCubbonStatue />
         <StateLibrary />
         <ChildrensLibrary />

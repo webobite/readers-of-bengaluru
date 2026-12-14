@@ -1,6 +1,7 @@
 import { type AABB } from '../../layout'
 import { portalColliders } from '../koramangala'
 import { bld } from './geo'
+import { GNEISS, MARUT, STATUE_LOOKS, isMemorialBench } from './landmarks'
 import {
   BANDSTAND_OUTLINE,
   CHILDRENS_OUTLINE,
@@ -277,7 +278,11 @@ export const BUILDINGS: Building[] = TRACED.buildings
 for (const b of BUILDINGS) if (b.style !== 'roof') stripColliders(b.ring, b.h + 1)
 
 /** What each traced point becomes. One inside a building, or on a road, is only a name on the map. */
-export type Thing = TracedPoint & { draw: 'statue' | 'fountain' | 'artwork' | 'board' | 'toilet' | 'locomotive' | null }
+export type Thing = TracedPoint & {
+  draw: 'statue' | 'fountain' | 'artwork' | 'board' | 'toilet' | 'locomotive' | 'bench' | null
+  /** Set when a named statue had to move off the map's spot (inside a building or on a road) to be seen: how far it moved. */
+  moved?: number
+}
 const insideBuilding = (x: number, z: number) => BUILDINGS.some((b) => b.style !== 'roof' && inRing(x, z, b.ring))
 const DRAW: Record<string, Thing['draw']> = {
   memorial: 'statue',
@@ -290,15 +295,25 @@ const DRAW: Record<string, Thing['draw']> = {
 }
 export const THINGS: Thing[] = POINTS.filter((p) => p.kind !== 'metro-entrance' && p.id !== cubbonStatue.id).map((p) => {
   const hidden = handHas(p.x, p.z) || insideBuilding(p.x, p.z) || groundAt(p.x, p.z) === G.Road
-  return { ...p, draw: hidden ? null : (DRAW[p.kind] ?? null) }
+  // a memorial the map tags as a bench (a bench given in someone's memory) is drawn as a bench
+  const draw = isMemorialBench(p.id) ? 'bench' : (DRAW[p.kind] ?? null)
+  if (!hidden) return { ...p, draw }
+  // ADJUSTED: a named statue the map puts inside a hand-built model, a building or on a road stands
+  // at the nearest open spot instead, so it can be seen (moved below, once the occupancy grid exists);
+  // `moved` keeps how far (see docs/cubbon-landmarks.md)
+  if (draw === 'statue' && p.name && STATUE_LOOKS[p.name]) return { ...p, draw, moved: 0 }
+  return { ...p, draw: null }
 })
+const movedStatues = THINGS.filter((t) => t.moved !== undefined)
 for (const t of THINGS) {
+  if (t.moved !== undefined) continue
   if (t.draw === 'statue') disc(t.x, t.z, 0.8, 5)
   else if (t.draw === 'fountain') disc(t.x, t.z, 1.6, 1)
   else if (t.draw === 'artwork') disc(t.x, t.z, 0.7, 3)
   else if (t.draw === 'board') disc(t.x, t.z, 0.4, 2)
   else if (t.draw === 'toilet') box(t.x - 1.6, t.x + 1.6, t.z - 1.3, t.z + 1.3, 0, 3)
   else if (t.draw === 'locomotive') box(t.x - 3.2, t.x + 3.2, t.z - 1.1, t.z + 1.1, 0, 3)
+  else if (t.draw === 'bench') box(t.x - 0.9, t.x + 0.9, t.z - 0.4, t.z + 0.4, 0, 0.9)
 }
 
 // --- where there's room: an occupancy grid for placing the game's own things -----------------------
@@ -342,6 +357,14 @@ export function findClear(x: number, z: number, hw: number, hd: number, lawnOnly
       }
   throw new Error(`No room near ${x}, ${z} for ${hw * 2} × ${hd * 2}`)
 }
+for (const t of movedStatues) {
+  const [x, z] = findClear(Math.round(t.x), Math.round(t.z), 0.9, 0.9, false, 25)
+  t.moved = Math.round(Math.hypot(x - t.x, z - t.z) * 10) / 10
+  t.x = x
+  t.z = z
+  disc(x, z, 0.8, 5)
+}
+
 /** The nearest spot a reader can stand on. */
 export const standAt = (x: number, z: number): XZ => findClear(Math.round(x * 2) / 2, Math.round(z * 2) / 2, 0.6, 0.6, false, 10)
 
@@ -358,6 +381,18 @@ const tejasAt: XZ = tejasMapped
     : findClear(STATIONS.cubbon.x, STATIONS.cubbon.z, 3, 3)
 export const TEJAS = { x: tejasAt[0], z: tejasAt[1], yaw: -2.4 }
 disc(TEJAS.x, TEJAS.z, 1.8, 6)
+
+// --- the HAL Marut and the Peninsular Gneiss: where the map has them ----------------------------------
+
+/**
+ * The Marut at about 1:2 (7.9 m long, 4.5 m span), held up on a pylon so you walk under its wings: the
+ * pylon stands at the map's spot, or the nearest open ground if a path or wall is there.
+ */
+const marutAt: XZ | null = MARUT ? findClear(Math.round(MARUT.x), Math.round(MARUT.z), 1.2, 1.2, false, 20) : null
+export const MARUT_AT = MARUT && marutAt ? { x: marutAt[0], z: marutAt[1], yaw: MARUT.yaw } : null
+if (MARUT_AT) disc(MARUT_AT.x, MARUT_AT.z, 1, 3)
+/** The gneiss outcrop stands on its own outline: low rock you can't walk through. */
+if (GNEISS?.ring) stripColliders(GNEISS.ring, 1.2)
 
 // --- GAME: the portal, the stalls, the reading lawn, the grove and the benches --------------------
 

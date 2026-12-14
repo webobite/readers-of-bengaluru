@@ -7,9 +7,12 @@ import { BASE } from '../../layout'
 import { mat, texMat } from '../../materials'
 import { asphaltTex, grassTex, repeated } from '../../textures'
 import { Box, Cyl, Sign } from '../../world/kit'
-import { HALF, PARK, ROADS, FOOTPATHS, TRACED, type TracedLine, type XZ } from './map'
+import { Bench } from '../../world/Park'
+import { HALF, PARK, ROADS, FOOTPATHS, TRACED, nearestRoad, type TracedLine, type XZ } from './map'
 import { BUILDINGS, THINGS, type Building, type Thing } from './layout'
 import { EDGE, drapePositions, footY, heightAt, riseUnder, tessellate } from './terrain'
+import { LANDMARK_IDS } from './landmarks'
+import { sightFor } from './Landmarks'
 
 // Draws the OpenStreetMap trace: the ground (lawns, pitches, water, roads, paths) and every
 // traced building and street object. Data © OpenStreetMap contributors, ODbL.
@@ -291,6 +294,8 @@ export function TracedBuildings() {
   const pieces = useMemo(() => {
     const cells = new Map<string, Building[]>()
     for (const b of BUILDINGS) {
+      // the named landmarks are modelled on their own (Landmarks.tsx)
+      if (LANDMARK_IDS.has(b.id)) continue
       const [x, z] = b.ring[0]
       const k = `${Math.floor(x / 60)}|${Math.floor(z / 60)}`
       cells.set(k, [...(cells.get(k) ?? []), b])
@@ -400,8 +405,11 @@ export function TracedThings() {
   return (
     <>
       {THINGS.map((t) =>
-        t.draw === 'statue' ? (
+        sightFor(t) ??
+        (t.draw === 'statue' ? (
           <Statue key={t.id} t={t} />
+        ) : t.draw === 'bench' ? (
+          <Bench key={t.id} p={[t.x, t.z]} rot={Math.atan2(nearestRoad(t.x, t.z).x - t.x, nearestRoad(t.x, t.z).z - t.z)} />
         ) : t.draw === 'fountain' ? (
           <Fountain key={t.id} t={t} />
         ) : t.draw === 'artwork' ? (
@@ -412,7 +420,7 @@ export function TracedThings() {
           <Toilet key={t.id} t={t} />
         ) : t.draw === 'locomotive' ? (
           <Locomotive key={t.id} t={t} />
-        ) : null,
+        ) : null),
       )}
     </>
   )

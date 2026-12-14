@@ -127,7 +127,10 @@ const PLACES: Place[] = [
   place('high-court', 'HIGH COURT OF KARNATAKA', 'sight', 'The red Attara Kacheri', near(hcX, hcZ)),
   place('tejas', 'LCA TEJAS', 'sight', 'The fighter plane on its plinth', near(TEJAS.x, TEJAS.z + 6, TEJAS.x, TEJAS.z)),
   place('mark-cubbon', 'MARK CUBBON STATUE', 'sight', 'Sir Mark Cubbon on horseback', near(STATUE.x, STATUE.z + 4, STATUE.x, STATUE.z)),
-  ...onMap('queen-victoria', 'Queen Victoria Statue', 'sight', 'By the statue'),
+  // the map names her just 'Queen Victoria'
+  ...onMap('queen-victoria', 'Queen Victoria', 'sight', 'By the statue', 'QUEEN VICTORIA STATUE'),
+  ...onMap('marut', 'HAL Marut HF-24', 'sight', 'Under the old fighter jet', 'HAL MARUT'),
+  ...onMap('gneiss', 'Peninsular Gneiss', 'sight', 'By the old rock outcrop', 'PENINSULAR GNEISS'),
   ...onMap('museum', 'Karnataka Government Museum', 'sight', 'Outside the old museum'),
   ...onMap('venkatappa', 'Venkatappa Art Gallery', 'sight', 'Outside the art gallery'),
   ...onMap('visvesvaraya', 'Visvesvaraya Industrial and Technological Museum', 'sight', 'Outside the science museum', 'VISVESVARAYA MUSEUM'),
