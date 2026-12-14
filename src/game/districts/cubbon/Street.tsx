@@ -15,7 +15,7 @@ import type { Barrier, Crossing, Furniture, Gate, Signal, StreetMap } from './st
 // skipped), outside StaticMerge: a wall's pieces follow the slope along their length; posts, lamps
 // and benches stand upright on the ground under them.
 
-const CHUNK = 45
+const CHUNK = 90
 type Piece = { s: [number, number, number]; p: [number, number, number]; m: THREE.Material; r?: number }
 
 class Builder {

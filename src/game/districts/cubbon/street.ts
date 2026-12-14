@@ -180,7 +180,33 @@ function densify(pts: XZ[], step = 1): XZ[] {
 
 const yawOf = (dx: number, dz: number) => Math.atan2(dx, dz)
 
-export function streetFrom(trace: OsmTrace, roads: TracedLine[], paths: TracedLine[], half: number): StreetMap {
+/** Off every road or path ribbon by at least `clear`. */
+const offWays = (grid: SegGrid, x: number, z: number, clear: number) => grid.near(x, z).every((s) => project(x, z, s).d >= s.w / 2 + clear)
+
+/**
+ * Where the widened road leaves no room (a bus stop pushed off it lands inside a building), the
+ * nearest spot within 8 m that is clear of buildings and off the roads and paths; null if none.
+ */
+function roomNear(grid: SegGrid, x: number, z: number, clear: number, blocked: (x: number, z: number) => boolean): XZ | null {
+  if (!blocked(x, z)) return [x, z]
+  for (let r = 0.5; r <= 8; r += 0.5)
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2
+      const px = x + Math.cos(a) * r
+      const pz = z + Math.sin(a) * r
+      if (!blocked(px, pz) && offWays(grid, px, pz, clear)) return [px, pz]
+    }
+  return null
+}
+
+export function streetFrom(
+  trace: OsmTrace,
+  roads: TracedLine[],
+  paths: TracedLine[],
+  half: number,
+  /** Is this spot inside a building or another solid thing? */
+  blocked: (x: number, z: number) => boolean = () => false,
+): StreetMap {
   const counts: Record<string, number> = {}
   const count = (k: string) => (counts[k] = (counts[k] ?? 0) + 1)
   const inside = ([x, z]: XZ, pad = 0) => Math.abs(x) < half + pad && Math.abs(z) < half + pad
@@ -216,11 +242,17 @@ export function streetFrom(trace: OsmTrace, roads: TracedLine[], paths: TracedLi
   const gapsOf = new Map<number, { at: XZ; r: number }[]>()
   for (const g of gateNodes) {
     const [x, z] = g.at
-    const road = nearest(roadGrid, x, z)
-    const onRoad = road && road.d < road.s.w / 2 + 0.5
-    const w = onRoad ? road.s.w + 0.8 : 2.4
+    // the way the gate stands on: the road or path whose centre line passes closest (a gate on a
+    // footpath beside a road is a footpath gate, not a road one)
+    let road: (ReturnType<typeof project> & { s: Seg }) | null = null
+    for (const s of allGrid.near(x, z)) {
+      const p = project(x, z, s)
+      if (p.d < 1.2 && (!road || p.d < road.d)) road = { ...p, s }
+    }
+    // never narrower than 4.6 m between the piers: at 1:6 a park gate has to let people round a tree in it
+    const w = Math.max(4.6, road ? road.s.w + 0.8 : 0)
     // a closed private gate is drawn shut, unless traffic runs through it on a public road
-    const closed = g.closed && !(onRoad && road.s.vehicle)
+    const closed = g.closed && !road?.s.vehicle
     let host: { id: number; ux: number; uz: number } | null = null
     let bestD = 1
     for (const wy of ways)
@@ -233,19 +265,39 @@ export function streetFrom(trace: OsmTrace, roads: TracedLine[], paths: TracedLi
       }
     if (host) {
       const list = gapsOf.get(host.id) ?? []
-      list.push({ at: g.at, r: w / 2 })
       gapsOf.set(host.id, list)
-      gates.push({ id: g.id, kind: g.kind, x, z, yaw: yawOf(host.ux, host.uz), w, closed })
-    } else if (onRoad) {
+      // the wall is moved off a widened road beside it (below), so its gate moves with it; a gate with
+      // a road running through it stays on that road
+      let [gx, gz] = road?.s.vehicle ? [x, z] : pushOff(roadGrid, x, z, 0.35)
+      // and if a tree or a post stands in the opening there, it slides along the wall (up to 3 m) to
+      // where the opening is clear
+      const clearAt = (cx: number, cz: number) => {
+        // the opening and a metre either side of it, where people walk up to it and away
+        for (let d = -w / 2 + 0.6; d <= w / 2 - 0.6; d += 0.5)
+          for (const e of [-1, 0, 1]) if (blocked(cx + host!.ux * d - host!.uz * e, cz + host!.uz * d + host!.ux * e)) return false
+        return true
+      }
+      for (const off of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3])
+        if (clearAt(gx + host.ux * off, gz + host.uz * off)) {
+          gx += host.ux * off
+          gz += host.uz * off
+          break
+        }
+      list.push({ at: [gx, gz], r: w / 2 + 0.2 })
+      gates.push({ id: g.id, kind: g.kind, x: gx, z: gz, yaw: yawOf(host.ux, host.uz), w, closed })
+    } else if (road) {
       // a lone gate across a road (a car park's barrier): it spans the road
       gates.push({ id: g.id, kind: g.kind, x, z, yaw: yawOf(-road.uz, road.ux), w, closed })
-    } else gates.push({ id: g.id, kind: g.kind, x, z, yaw: 0, w: 2.4, closed })
+    } else gates.push({ id: g.id, kind: g.kind, x, z, yaw: 0, w: 4.6, closed })
   }
 
   // --- barriers: open where gates and crossing paths are, nudged off the widened roads ---------------------
   const barriers: Barrier[] = []
   for (const wy of ways) {
-    const gaps = [...(gapsOf.get(wy.id) ?? [])]
+    // gate openings are where the gates are drawn (after the wall moves off a road); openings for
+    // paths that cross the wall are where the map has them
+    const gateGaps = gapsOf.get(wy.id) ?? []
+    const gaps: { at: XZ; r: number }[] = []
     for (let i = 0; i < wy.pts.length - 1; i++) {
       const a = wy.pts[i]
       const b = wy.pts[i + 1]
@@ -255,19 +307,24 @@ export function streetFrom(trace: OsmTrace, roads: TracedLine[], paths: TracedLi
           if (seen.has(s)) continue
           seen.add(s)
           const at = crossPoint(a, b, s.a, s.b)
-          if (at && !gaps.some((g) => Math.hypot(g.at[0] - at[0], g.at[1] - at[1]) < g.r + 1)) gaps.push({ at, r: s.w / 2 + 0.5 })
+          if (at && ![...gaps, ...gateGaps].some((g) => Math.hypot(g.at[0] - at[0], g.at[1] - at[1]) < g.r + 3)) gaps.push({ at, r: Math.max(1.9, s.w / 2 + 0.5) })
         }
     }
     const runs: XZ[][] = []
     let run: XZ[] = []
     for (const p of densify(wy.pts)) {
-      const open = gaps.some((g) => Math.hypot(g.at[0] - p[0], g.at[1] - p[1]) < g.r) || !inside(p, 2)
+      // off the widened roads only: footpaths often run on both sides of a park fence, with no room to move it
+      const q = pushOff(roadGrid, p[0], p[1], wy.kind === 'hedge' ? 0.7 : 0.35)
+      const open =
+        gaps.some((g) => Math.hypot(g.at[0] - p[0], g.at[1] - p[1]) < g.r) ||
+        gateGaps.some((g) => Math.hypot(g.at[0] - q[0], g.at[1] - q[1]) < g.r) ||
+        !inside(p, 2)
       if (open) {
         if (run.length > 1) runs.push(run)
         run = []
         continue
       }
-      run.push(pushOff(allGrid, p[0], p[1], wy.kind === 'hedge' ? 0.7 : 0.35))
+      run.push(q)
     }
     if (run.length > 1) runs.push(run)
     const kept = runs.filter((r) => r.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) : 0), 0) > 0.6)
@@ -283,7 +340,11 @@ export function streetFrom(trace: OsmTrace, roads: TracedLine[], paths: TracedLi
     const [x, z] = n.at
     if (t.highway === 'traffic_signals') {
       count('signals')
-      signals.push(...signalPoles(roadGrid, n.id, x, z))
+      for (const p of signalPoles(roadGrid, n.id, x, z)) {
+        const spot = roomNear(roadGrid, p.x, p.z, 0.3, blocked)
+        if (spot) signals.push({ ...p, x: spot[0], z: spot[1] })
+        else count('noRoom:signal')
+      }
       continue
     }
     if (t.highway === 'crossing') {
@@ -298,8 +359,14 @@ export function streetFrom(trace: OsmTrace, roads: TracedLine[], paths: TracedLi
     count(kind)
     const clear = kind === 'bus' ? 1.6 : kind === 'lamp' ? 0.4 : kind === 'bollard' ? 0 : 0.6
     // bollards stand where they're mapped (often across a path, to stop cars); the rest step off the ribbon
-    const [px, pz] = kind === 'bollard' ? [x, z] : pushOff(kind === 'bus' ? roadGrid : allGrid, x, z, clear)
-    const to = nearest(kind === 'bus' || kind === 'lamp' ? roadGrid : allGrid, px, pz) ?? nearest(allGrid, px, pz)
+    const off = kind === 'bollard' ? ([x, z] as XZ) : pushOff(kind === 'bus' ? roadGrid : allGrid, x, z, clear)
+    const spot = kind === 'bollard' ? off : roomNear(kind === 'bus' ? roadGrid : allGrid, off[0], off[1], clear, blocked)
+    if (!spot) {
+      count(`noRoom:${kind}`)
+      continue
+    }
+    const [px, pz] = spot
+    const to = nearest(kind === 'bus' ? roadGrid : allGrid, px, pz) ?? nearest(allGrid, px, pz)
     const yaw = to && to.d > 1e-3 ? yawOf(to.px - px, to.pz - pz) : 0
     furniture.push({ id: n.id, kind, x: px, z: pz, yaw, ...(t.shelter === 'yes' ? { shelter: true } : {}) })
   }

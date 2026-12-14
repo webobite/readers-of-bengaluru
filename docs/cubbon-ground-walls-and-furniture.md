@@ -35,11 +35,13 @@ Drawn only where OpenStreetMap has them: `barrier=wall`, `city_wall`, `retaining
 - **Look:** a wall is stone, brick or concrete when the map's `material` says so, and plain plaster
   otherwise. A fence is green-painted railings, or posts and wire mesh for `material=chain_link`
   or similar.
-- **Gates** open the wall they stand on (as wide as the road through them plus a little, or 2.4 m
-  on a path), with two piers. A gate tagged `access=private` or `no` is drawn shut, unless traffic
+- **Gates** open the wall they stand on (as wide as the road through them plus a little, and never
+  narrower than 4.6 m so people can get round a tree in it), with two piers. A gate slides a few
+  metres along its wall when a mapped tree or building fills the opening or the ground just either
+  side of it. A gate tagged `access=private` or `no` is drawn shut, unless traffic
   uses the road through it. Lift gates stand open.
 - **Fitted to the game:** roads are drawn wider than the real ones, so a fence along a kerb is
-  moved off the widened road. Where a mapped path or road crosses a mapped wall with no gate on it,
+  moved off the widened road (paths are left alone). Where a mapped path or road crosses a mapped wall with no gate on it,
   the wall gets an opening there, since the path shows people pass through.
 
 ## Street furniture
@@ -50,11 +52,20 @@ job), shelters, cycle stands, picnic tables, bollards, traffic signals (a pole o
 each road into the junction, as traffic keeps left) and painted crossings (`crossing=zebra`,
 `marked`, `uncontrolled` or `traffic_signals`; unmarked crossings have nothing to paint).
 Each faces the nearest road or path, and steps off it if the map puts it on the widened road.
+A piece that lands inside a building or tree steps out to the nearest free spot within 8 m;
+where there is none it is left out (`noRoom:` in `STREET.counts`).
 
 ## What the map has, and what it leaves out
 
-The walls, gates and most of the furniture come from the trace that the "Trace Cubbon Park map"
-workflow writes. The trace in the repository is from before these were fetched, so it only has
-2 benches. Once the workflow has run on main, `STREET.counts` (streetMap.ts) lists what the map had.
-Whatever OpenStreetMap doesn't map (for example, unmapped benches or lamp posts along park paths)
-is not added.
+From the trace of 14 Dec 2026 (`STREET.counts` in streetMap.ts lists it on each build):
+
+- **Drawn:** 12 walls and fences (9 fences, 3 walls; one more wall falls outside the district),
+  245 gates (228 gates, 14 lift gates, 2 turnstiles, 1 entrance), 379 pieces of furniture
+  (167 benches, 82 bins, 68 lamps, 36 bus stops, 9 shelters, 6 bollards, 6 cycle stands,
+  5 drinking water), 137 signal poles and 134 painted crossings.
+- **Left out for want of room:** 3 signal poles, 2 bins, 1 bus stop and 1 drinking water tap.
+- **Not drawn:** kerbs, medians and jersey barriers (17, 4 and 3 in the map), since the roads
+  already show them.
+- **Not in the map, so not in the game:** Raj Bhavan's boundary wall and the railings round
+  Vidhana Soudha and the High Court are not mapped as barriers, so they aren't drawn. Nor are
+  unmapped benches or lamp posts along park paths.

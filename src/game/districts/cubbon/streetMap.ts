@@ -1,11 +1,29 @@
 import raw from '@/data/cubbon-osm.json'
 import type { AABB } from '../../layout'
+import { cubbonColliders } from './layout'
+// the forest's trees go into cubbonColliders as nature.ts loads; load it first so furniture and gates keep clear of them
+import './nature'
 import { FOOTPATHS, HALF, ROADS } from './map'
 import { streetFrom, type StreetMap } from './street'
 import type { OsmTrace } from './trace'
 
+// a grid over the solid things already placed (buildings, landmarks, trees), to keep furniture out of them
+const SOLID = new Map<string, AABB[]>()
+for (const b of cubbonColliders) {
+  if (b.max[1] < 2) continue
+  for (let i = Math.floor(b.min[0] / 8); i <= Math.floor(b.max[0] / 8); i++)
+    for (let j = Math.floor(b.min[2] / 8); j <= Math.floor(b.max[2] / 8); j++) {
+      const k = `${i},${j}`
+      const c = SOLID.get(k)
+      if (c) c.push(b)
+      else SOLID.set(k, [b])
+    }
+}
+const solid = (x: number, z: number) =>
+  (SOLID.get(`${Math.floor(x / 8)},${Math.floor(z / 8)}`) ?? []).some((b) => x > b.min[0] - 0.4 && x < b.max[0] + 0.4 && z > b.min[2] - 0.4 && z < b.max[2] + 0.4)
+
 /** Cubbon Park's walls, gates and street furniture, from the trace (see street.ts). */
-export const STREET: StreetMap = streetFrom(raw as unknown as OsmTrace, ROADS, FOOTPATHS, HALF + 10)
+export const STREET: StreetMap = streetFrom(raw as unknown as OsmTrace, ROADS, FOOTPATHS, HALF + 10, solid)
 
 /**
  * Colliders for what you can't walk through: walls, fences and hedges (a short box for every metre,
