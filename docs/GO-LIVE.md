@@ -6,14 +6,14 @@ Everything in the code is done. These steps need your own accounts, so they're y
 
 1. Sign in at https://supabase.com (the same account as the book library is fine) and create a **new project** for this game. Don't reuse the book library's project: both have their own `profiles` and admin tables, and they would clash. The free plan allows two projects. Pick the **Mumbai (ap-south-1)** region, since your readers are in Bengaluru. Save the database password somewhere safe.
 2. **SQL Editor → New query:** paste the whole of `supabase/schema.sql` from this repo and press **Run**. It creates every table, rule and function, including shelves.
-3. **Sign-in emails.** New free projects lock the email templates until you add your own email sender, so the email carries only a link. That's fine: the game accepts the link too, as long as you open it in the same browser you asked from. Once you add a sender (see below), you can set the Magic Link template body to `Your code is {{ .Token }}` so people can type a six-digit code instead.
+3. **Sign-in emails.** New free projects lock the email templates until you add your own email sender, so the email carries only a link. That's fine: the game accepts the link too, as long as you open it in the same browser you asked from. Once you add a sender, paste the templates in `supabase/templates/` so people can type a six-digit code instead. Steps: `docs/EMAIL-SENDER.md`.
 4. **Make yourself the first admin.** Authentication → Users → **Add user**, with your email and *Auto Confirm User* ticked. Then in the SQL Editor run (with your email in place of the example):
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
    ```
 5. **Project Settings → API:** copy three values for step 2 below: the project URL, the publishable key and the secret key. The secret key is server-only: never paste it into a chat, a commit or the browser.
 
-Supabase's built-in email only sends a couple of emails an hour and only to your own team. That's fine for you alone. Before inviting friends, add a custom SMTP sender under Authentication → Emails (Resend and Brevo have free plans).
+Supabase's built-in email only sends a couple of emails an hour and only to your own team. That's fine for you alone. Before inviting friends, add a custom SMTP sender: `docs/EMAIL-SENDER.md` walks through a free Brevo account with your Gmail as the sender.
 
 ## 2. Vercel (the website)
 

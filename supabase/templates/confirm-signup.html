@@ -1,0 +1,15 @@
+<!--
+  Supabase → Authentication → Emails → Templates → Confirm signup
+  Subject: Your Readers of Bengaluru sign-in code
+  Paste everything below this comment as the body. Editable only once a custom SMTP sender is on
+  (docs/EMAIL-SENDER.md). Kept plain on purpose: auth emails with images or many links land in spam more.
+-->
+<h2>Welcome, here is your sign-in code</h2>
+
+<p>Type this code in Readers of Bengaluru to finish joining:</p>
+
+<p style="font-size: 28px; font-weight: bold; letter-spacing: 6px;">{{ .Token }}</p>
+
+<p>Or <a href="{{ .ConfirmationURL }}">sign in with this link</a>. Open it in the same browser you asked from.</p>
+
+<p>The code works once and expires soon. If you didn't ask to sign in, you can ignore this email.</p>
