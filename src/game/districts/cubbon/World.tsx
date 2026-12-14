@@ -7,12 +7,11 @@ import { mat } from '../../materials'
 import { rng } from '../../textures'
 import { Awning, Box, Cyl, Door, Pot, Sign, Win, type V3 } from '../../world/kit'
 import { Bench } from '../../world/Park'
-import { Bush, Gulmohar, RainTree } from '../../world/Trees'
+import { Bush } from '../../world/Trees'
 import { Background } from '../../world/Background'
 import { StaticMerge } from '../../world/StaticMerge'
 import { Portal } from '../../world/Portal'
 import {
-  BAMBOO,
   BANDSTAND,
   BENCHES,
   CANOPY,
@@ -36,6 +35,7 @@ import {
   FORECOURT,
   type Entrance,
 } from './layout'
+import { CubbonNature } from './Green'
 import { CourtSign, Palm, Pine, TracedBuildings, TracedGround, TracedThings } from './Traced'
 import { CubbonLife } from './life/Life'
 import './ground'
@@ -435,27 +435,6 @@ function ReadingLawn() {
   )
 }
 
-// --- the bamboo grove -------------------------------------------------------------------
-
-function BambooClump({ x, z, rad, seed }: { x: number; z: number; rad: number; seed: number }) {
-  const r = rng(seed)
-  const canes = Array.from({ length: 11 }, () => {
-    const a = r() * Math.PI * 2
-    const d = Math.sqrt(r()) * rad
-    return { x: Math.sin(a) * d, z: Math.cos(a) * d, h: 6 + r() * 3.5, lean: (r() - 0.5) * 0.18, yaw: r() * Math.PI * 2 }
-  })
-  return (
-    <group position={[x, BASE, z]}>
-      {canes.map((c, i) => (
-        <group key={i} position={[c.x, 0, c.z]} rotation={[c.lean, c.yaw, 0]}>
-          <Cyl rt={0.07} rb={0.09} h={c.h} p={[0, c.h / 2, 0]} c={i % 3 ? '#7E9A3E' : '#9AAE4C'} seg={6} rough={0.5} />
-          <Bush p={[0, c.h - 0.4, 0]} s={0.7} seed={seed * 13 + i} />
-        </group>
-      ))}
-    </group>
-  )
-}
-
 export function CubbonWorld() {
   return (
     <>
@@ -479,22 +458,12 @@ export function CubbonWorld() {
         ))}
         <Bandstand />
         <ReadingLawn />
-        {BAMBOO.map(([x, z, rad], i) => (
-          <BambooClump key={i} x={x} z={z} rad={rad} seed={811 + i} />
-        ))}
         {BENCHES.map((b, i) => (
           <Bench key={i} p={b.p} rot={b.rot} />
         ))}
+        {/* palms and pines stay here; every other tree is in the instanced forest (Green.tsx) */}
         {CUBBON_TREES.map((t) =>
-          t.kind === 'rain' ? (
-            <RainTree key={t.seed} p={[t.x, BASE, t.z]} s={t.s} seed={t.seed} detail={t.mapped ? 4 : 3} />
-          ) : t.kind === 'gulmohar' ? (
-            <Gulmohar key={t.seed} p={[t.x, BASE + 0.05, t.z]} s={t.s} seed={t.seed} />
-          ) : t.kind === 'palm' ? (
-            <Palm key={t.seed} x={t.x} z={t.z} seed={t.seed} />
-          ) : (
-            <Pine key={t.seed} x={t.x} z={t.z} />
-          ),
+          t.kind === 'palm' ? <Palm key={t.seed} x={t.x} z={t.z} seed={t.seed} /> : t.kind === 'pine' ? <Pine key={t.seed} x={t.x} z={t.z} /> : null,
         )}
         <Background seed={157} metro={null} spread={2.6} clear={168} />
       </StaticMerge>
@@ -502,6 +471,8 @@ export function CubbonWorld() {
         <Portal pose={CUBBON_PORTAL} />
       </group>
       <CubbonLife />
+      {/* the forest, gardens, pond and toy train: instanced and moving, so each stands on the slope itself */}
+      <CubbonNature />
     </>
   )
 }

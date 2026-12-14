@@ -15,7 +15,7 @@ type XZ = [number, number]
 export type TracedArea = { id: number; kind: string; name?: string; ring: XZ[]; levels?: number }
 export type TracedLine = { id: number; kind: string; name?: string; pts: XZ[]; width: number }
 export type TracedPoint = { id: number; kind: string; name?: string; ref?: string; x: number; z: number }
-export type TracedTree = { id: number; x: number; z: number; species?: string }
+export type TracedTree = { id: number; x: number; z: number; species?: string; name?: string }
 export type TracedMap = {
   tracedAt: string | null
   buildings: TracedArea[]
@@ -66,7 +66,7 @@ export function convert(trace: OsmTrace): TracedMap {
     if (el.type === 'node') {
       const [x, z] = xz(el.at)
       if (t.natural === 'tree') {
-        out.trees.push({ id: el.id, x, z, ...(t.species ? { species: t.species } : {}) })
+        out.trees.push({ id: el.id, x, z, ...(t.species ? { species: t.species } : {}), ...(name ? { name } : {}) })
         continue
       }
       if (t.railway === 'subway_entrance') {

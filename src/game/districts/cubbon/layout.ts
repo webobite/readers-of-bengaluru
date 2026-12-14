@@ -17,7 +17,6 @@ import {
   groundAt,
   inPark,
   inRing,
-  inWood,
   minRect,
   nearestRoad,
   pointNamed,
@@ -395,23 +394,18 @@ export const MATS: [number, number, number, string][] = [
 box(READ_BOARD.x - 0.5, READ_BOARD.x + 0.5, READ_BOARD.z - 0.3, READ_BOARD.z + 0.3, 0, 2)
 markBox(READING_LAWN.x0, READING_LAWN.x1, READING_LAWN.z0, READING_LAWN.z1)
 
-/** The bamboo grove, in the east of the park: clumps of canes on the lawns, x, z, radius. */
-const groveAt = findClear(58, -55, 3, 3, true, 40)
+/**
+ * The bamboo grove: where the map names bamboo. OpenStreetMap marks four clumps "Bamboo";
+ * the grove is the middle of the three that stand together (nature.ts draws them all).
+ */
+const mappedBamboo = TRACED.trees.filter((t) => t.name === 'Bamboo' && Math.abs(t.x) < LIMIT && Math.abs(t.z) < LIMIT)
+const groveTrio = mappedBamboo.filter((t) => mappedBamboo.filter((q) => Math.hypot(q.x - t.x, q.z - t.z) < 25).length >= 2)
+const grovePick = groveTrio.length ? groveTrio : mappedBamboo
+// (APPROX only if the map ever loses its bamboo: the old spot in the east of the park)
+const groveAt = grovePick.length
+  ? findClear(grovePick.reduce((s, t) => s + t.x, 0) / grovePick.length + 4, grovePick.reduce((s, t) => s + t.z, 0) / grovePick.length, 2, 2, true, 30)
+  : findClear(58, -55, 3, 3, true, 40)
 export const GROVE = { x: groveAt[0], z: groveAt[1] }
-export const BAMBOO: [number, number, number][] = (
-  [
-    [-5, -6, 1.2],
-    [4, -5, 1.0],
-    [-4, 1, 1.3],
-    [5, 2, 1.1],
-    [-1, 7, 1.2],
-  ] as const
-).map(([dx, dz, r]) => {
-  const [x, z] = findClear(GROVE.x + dx, GROVE.z + dz, r + 0.3, r + 0.3, true, 8)
-  markBox(x - r - 0.5, x + r + 0.5, z - r - 0.5, z + r + 0.5)
-  return [x, z, r]
-})
-for (const [x, z, r] of BAMBOO) box(x - r, x + r, z - r, z + r, 0, 8)
 
 /** Benches beside the places people gather; each faces the place. */
 const benchNear = (x: number, z: number, tx: number, tz: number) => {
@@ -424,15 +418,15 @@ export const BENCHES: { p: [number, number]; rot: number }[] = [
   benchNear(BANDSTAND.x + 9, BANDSTAND.z + 4, BANDSTAND.x, BANDSTAND.z),
   benchNear(LIBRARY.x - 10, FORECOURT.z1 + 2, LIBRARY.x, LIBRARY.z),
   benchNear(LIBRARY.x + 10, FORECOURT.z1 + 2, LIBRARY.x, LIBRARY.z),
-  benchNear(GROVE.x - 9, GROVE.z, GROVE.x, GROVE.z),
+  benchNear(GROVE.x + 6, GROVE.z + 3, GROVE.x, GROVE.z),
   benchNear(CHILDRENS.x + 9, CHILDRENS.z + 6, CHILDRENS.x, CHILDRENS.z),
 ]
 // a bench is 2.2 m long, along its local X
 for (const b of BENCHES) stripColliders(turnedRect(b.p[0], b.p[1], 2.2, 0.7, b.rot), 0.8)
 
-// --- trees: every mapped tree, and more of the park's rain trees where the map has room -----------
+// --- trees: every mapped tree (nature.ts fills the woods and lawns around them) ---------------------
 
-export type CubbonTree = { x: number; z: number; s: number; seed: number; kind: 'rain' | 'gulmohar' | 'palm' | 'pine'; mapped: boolean }
+export type CubbonTree = { x: number; z: number; s: number; seed: number; kind: 'rain' | 'gulmohar' | 'palm' | 'pine' | 'bamboo'; mapped: boolean; banyan?: boolean }
 function seeded(seed: number) {
   let s = seed >>> 0
   return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
@@ -454,24 +448,15 @@ function plantTrees(): CubbonTree[] {
         if (r === 0) break
       }
     if (!at) continue
-    const kind = t.species === 'Roystonea regia' ? 'palm' : t.species?.startsWith('Pinus') ? 'pine' : t.species === 'Tabebuia rosea' ? 'gulmohar' : 'rain'
-    out.push({ x: at[0], z: at[1], s: kind === 'rain' ? 0.9 + r() * 0.3 : 1, seed: 700 + out.length, kind, mapped: true })
+    const kind = t.name === 'Bamboo' ? 'bamboo' : t.species === 'Roystonea regia' ? 'palm' : t.species?.startsWith('Pinus') ? 'pine' : t.species === 'Tabebuia rosea' ? 'gulmohar' : 'rain'
+    out.push({ x: at[0], z: at[1], s: kind === 'rain' ? 0.9 + r() * 0.3 : 1, seed: 700 + out.length, kind, mapped: true, ...(/banyan/i.test(t.name ?? '') ? { banyan: true } : {}) })
     markBox(at[0] - 0.5, at[0] + 0.5, at[1] - 0.5, at[1] + 0.5)
-  }
-  // Cubbon Park is mostly shade: fill the woods (6 m apart) and the open lawns (9 m apart), off the paths
-  for (let tries = 0; tries < 20000 && out.length < 320; tries++) {
-    const x = -LIMIT + r() * LIMIT * 2
-    const z = -LIMIT + r() * LIMIT * 2
-    if (!inPark(x, z) || !rectFree(x, z, 1.6, 1.6, true)) continue
-    const gap = inWood(x, z) ? 6 : 9
-    if (out.some((t) => Math.hypot(t.x - x, t.z - z) < gap)) continue
-    const gul = r() < 0.14
-    out.push({ x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, s: gul ? 0.8 : 0.95 + r() * 0.35, seed: 900 + out.length, kind: gul ? 'gulmohar' : 'rain', mapped: false })
   }
   return out
 }
 export const CUBBON_TREES = plantTrees()
 for (const t of CUBBON_TREES) {
+  if (t.kind === 'bamboo') continue // nature.ts gives a clump its own, wider collider
   const rad = t.kind === 'rain' ? 0.45 * t.s : 0.3
   box(t.x - rad, t.x + rad, t.z - rad, t.z + rad, 0, 4)
 }

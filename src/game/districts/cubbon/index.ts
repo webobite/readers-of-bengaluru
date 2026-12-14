@@ -24,6 +24,7 @@ import {
   standAt,
   vsAt,
 } from './layout'
+import './nature' // plants the park and adds its trunks to the colliders
 import { drawCubbonMap } from './minimap'
 import { groundY, onSlope } from './ground'
 import { G, HALF, HC_OUTLINE, PARK, POINTS, TRACED, bounds, centroid, groundAt, inRing, type XZ } from './map'
