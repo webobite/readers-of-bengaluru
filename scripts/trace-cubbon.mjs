@@ -34,13 +34,13 @@ const QUERY = `[out:json][timeout:120];
 out geom;`
 
 /** Tags the game reads; everything else is dropped to keep the file small. */
-const KEEP = ['name', 'species', 'denotation', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area', 'barrier', 'entrance', 'building:part', 'building:colour', 'building:material', 'building:min_level', 'min_height', 'roof:shape', 'roof:colour', 'roof:levels', 'roof:height', 'man_made', 'waterway', 'access', 'lamp_type', 'shelter', 'route_ref', 'crossing', 'gauge', 'service', 'ele', 'material']
+const KEEP = ['name', 'species', 'denotation', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area', 'barrier', 'entrance', 'building:part', 'building:colour', 'building:material', 'building:min_level', 'min_height', 'roof:shape', 'roof:colour', 'roof:levels', 'roof:height', 'man_made', 'waterway', 'access', 'lamp_type', 'shelter', 'route_ref', 'crossing', 'gauge', 'service', 'ele', 'material', 'oneway', 'lanes', 'junction']
 
-async function overpass() {
+async function overpass(query = QUERY) {
   const errors = []
   for (const url of SERVERS) {
     try {
-      const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: QUERY }), headers: { 'User-Agent': 'readers-of-bengaluru map trace' } })
+      const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: query }), headers: { 'User-Agent': 'readers-of-bengaluru map trace' } })
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
       return await res.json()
     } catch (e) {
@@ -89,15 +89,36 @@ function trim(el) {
   return { type: 'relation', id: el.id, tags, rings: stitch(outer) }
 }
 
+/** Bus routes that run through the map: each one's number, name and which traced roads it uses. */
+async function busRoutes(roadIds) {
+  try {
+    const data = await overpass(`[out:json][timeout:60];relation["route"="bus"](${b});out body;`)
+    return data.elements
+      .map((r) => ({
+        id: r.id,
+        ref: r.tags?.ref ?? null,
+        name: r.tags?.name ?? null,
+        ways: (r.members ?? []).filter((m) => m.type === 'way' && roadIds.has(m.ref)).map((m) => m.ref),
+      }))
+      .filter((r) => r.ways.length)
+      .sort((x, y) => x.id - y.id)
+  } catch (e) {
+    console.warn(`No bus routes this time: ${e.message}`)
+    return []
+  }
+}
+
 const data = await overpass()
 const elements = data.elements.map(trim).sort((a, b) => a.id - b.id)
+const routes = await busRoutes(new Set(elements.filter((e) => e.type === 'way' && e.tags.highway).map((e) => e.id)))
 const out = {
   generatedAt: new Date().toISOString(),
   source: 'OpenStreetMap via the Overpass API',
   attribution: '© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)',
   bbox: BBOX,
   elements,
+  busRoutes: routes,
 }
 await writeFile(OUT, JSON.stringify(out) + '\n')
 const count = (f) => elements.filter(f).length
-console.log(`Wrote ${elements.length} map features to src/data/cubbon-osm.json: ${count((e) => e.tags.building)} buildings, ${count((e) => e.tags.highway)} roads and paths, ${count((e) => e.type === 'node' && e.tags.natural !== 'tree')} points, ${count((e) => e.tags.natural === 'tree')} trees, ${count((e) => e.type === 'relation' && e.rings.length)} of ${count((e) => e.type === 'relation')} relations with outlines.`)
+console.log(`Wrote ${elements.length} map features to src/data/cubbon-osm.json: ${count((e) => e.tags.building)} buildings, ${count((e) => e.tags.highway)} roads and paths, ${count((e) => e.type === 'node' && e.tags.natural !== 'tree')} points, ${count((e) => e.tags.natural === 'tree')} trees, ${count((e) => e.type === 'relation' && e.rings.length)} of ${count((e) => e.type === 'relation')} relations with outlines, ${routes.length} bus routes.`)
