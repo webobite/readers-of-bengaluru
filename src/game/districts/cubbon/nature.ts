@@ -32,7 +32,7 @@ import type { OsmTrace } from './trace'
 //           here is drawn at about 1:4 like the buildings, so fewer, wider crowns cover the same ground.
 //           Their species are a mix of those Wikipedia names, not a survey.
 //   FILLED  the rose beds, flowerbeds and nursery pots inside their mapped outlines.
-//   APPROX  the toy train's track and the boats (see NATURE_NOTES).
+//   APPROX  where the boats float (see NATURE_NOTES).
 
 const PI = Math.PI
 
@@ -61,7 +61,7 @@ export const NATURE_NOTES: { what: string; note: string; src?: string }[] = [
   { what: 'Nurseries', note: 'The two nursery outlines are from OpenStreetMap; the rows of potted saplings and the shade-net house are for looks.' },
   {
     what: 'Bal Bhavan toy train',
-    note: 'Bal Bhavan runs the Putani Express, a toy train with three coaches on a 1.2 km loop. OpenStreetMap does not map its track yet, so a short oval loop is drawn in the open part of the mapped Bal Bhavan grounds, clear of its buildings. It is much shorter than the real loop. If a later map trace has the track, it is used instead.',
+    note: 'The track is OpenStreetMap\'s "Bal Bhavan Toy Train" line. The engine and three coaches running on it, their colours and their speed are drawn for looks.',
     src: 'Wikipedia, Cubbon Park (Putani Express, 1.2 km); Deccan Herald, "Refurbished Putani Express sees high footfall on weekends" (three compartments)',
   },
   {
@@ -164,38 +164,7 @@ export const TRAIN_TRACK: { pts: XZ[]; mapped: boolean } = (() => {
     const closed = pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1
     return { pts: closed ? pts : [...pts, pts[0]], mapped: true }
   }
-  // APPROX: an oval inside the grounds, kept off the buildings and the water
-  const m = minRect(ring)
-  const vx = -m.uz
-  const vz = m.ux
-  const ok = (x: number, z: number) => {
-    if (!inRing(x, z, ring)) return false
-    for (const [dx, dz] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) {
-      const g = groundAt(x + dx, z + dz)
-      if (g === G.Water || g === G.Road) return false
-      if (!rectFree(x + dx, z + dz, 0.3, 0.3)) return false
-    }
-    return true
-  }
-  // the biggest oval that fits anywhere in the grounds, lying along them
-  const oval = (cx: number, cz: number, a: number, b: number) => {
-    const n = Math.max(32, Math.round((PI * (a + b)) / 1.5))
-    const pts: XZ[] = []
-    for (let i = 0; i <= n; i++) {
-      const t = (i / n) * PI * 2
-      pts.push([r1(cx + m.ux * Math.cos(t) * a + vx * Math.sin(t) * b), r1(cz + m.uz * Math.cos(t) * a + vz * Math.sin(t) * b)])
-    }
-    pts[n] = pts[0]
-    return pts
-  }
-  for (let a = (m.long / 2) * 0.85; a >= 7; a -= 1) {
-    const b = Math.max(3.5, Math.min((m.short / 2) * 0.8, a / 2.2))
-    for (let u = -m.long / 2 + a; u <= m.long / 2 - a; u += 2)
-      for (let v = -m.short / 2 + b; v <= m.short / 2 - b; v += 2) {
-        const pts = oval(m.cx + m.ux * u + vx * v, m.cz + m.uz * u + vz * v, a, b)
-        if (pts.every(([x, z]) => ok(x, z))) return { pts, mapped: false }
-      }
-  }
+  // not on the map (an older trace): no train, rather than a made-up line
   return { pts: [], mapped: false }
 })()
 /** Engine + three coaches (Deccan Herald: "the train has three compartments"). */
