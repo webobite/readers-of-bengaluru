@@ -391,8 +391,8 @@ disc(TEJAS.x, TEJAS.z, 1.8, 6)
 const marutAt: XZ | null = MARUT ? findClear(Math.round(MARUT.x), Math.round(MARUT.z), 1.2, 1.2, false, 20) : null
 export const MARUT_AT = MARUT && marutAt ? { x: marutAt[0], z: marutAt[1], yaw: MARUT.yaw } : null
 if (MARUT_AT) disc(MARUT_AT.x, MARUT_AT.z, 1, 3)
-/** The gneiss outcrop stands on its own outline: low rock you can't walk through. */
-if (GNEISS?.ring) stripColliders(GNEISS.ring, 1.2)
+/** The gneiss outcrop: only its high middle blocks you, so you can stand at its edge (a reader waits there). */
+if (GNEISS?.ring) disc(GNEISS.x, GNEISS.z, 1.5, 1.2)
 
 // --- GAME: the portal, the stalls, the reading lawn, the grove and the benches --------------------
 
