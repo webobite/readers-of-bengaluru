@@ -95,3 +95,18 @@ export async function readShelfFile(file: File): Promise<ShelfResult> {
     return { ok: false, error: 'Couldn’t read that file.' }
   }
 }
+
+/**
+ * The code in a shelf link from the book app (its Account page → Readers of Bengaluru), or the bare
+ * 32-character code itself. Null when there's no code in it.
+ */
+export function parseShelfCode(input: string): string | null {
+  const t = input.trim()
+  const m = /(?:[?&#]bookshelf=)?\b([0-9a-f]{32})\b/i.exec(t)
+  return m ? m[1].toLowerCase() : null
+}
+
+/** Two shelves hold the same books in the same order. */
+export function sameShelf(a: ShelfBook[] | undefined, b: ShelfBook[] | undefined) {
+  return JSON.stringify(a ?? []) === JSON.stringify(b ?? [])
+}

@@ -5,7 +5,7 @@ Everything in the code is done. These steps need your own accounts, so they're y
 ## 1. Supabase (accounts, profiles, shelves, chat)
 
 1. Sign in at https://supabase.com (the same account as the book library is fine) and create a **new project** for this game. Don't reuse the book library's project: both have their own `profiles` and admin tables, and they would clash. The free plan allows two projects. Pick the **Mumbai (ap-south-1)** region, since your readers are in Bengaluru. Save the database password somewhere safe.
-2. **SQL Editor → New query:** paste the whole of `supabase/schema.sql` from this repo and press **Run**. It creates every table, rule and function, including shelves.
+2. **SQL Editor → New query:** paste the whole of `supabase/schema.sql` from this repo and press **Run**. It creates every table, rule and function, including shelves. (Already live? Run only the newer files in `supabase/migrations/` that you haven't run yet. The book library link is in `docs/BOOK-LIBRARY.md`.)
 3. **Sign-in emails.** New free projects lock the email templates until you add your own email sender, so the email carries only a link. That's fine: the game accepts the link too, as long as you open it in the same browser you asked from. Once you add a sender, paste the templates in `supabase/templates/` so people can type a six-digit code instead. Steps: `docs/EMAIL-SENDER.md`.
 4. **Make yourself the first admin.** Authentication → Users → **Add user**, with your email and *Auto Confirm User* ticked. Then in the SQL Editor run (with your email in place of the example):
    ```sql

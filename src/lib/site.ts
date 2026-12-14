@@ -47,3 +47,6 @@ export const GA_ID = ''
 export const IS_PRODUCTION = process.env.VERCEL_ENV === 'production'
 
 export const ANALYTICS_ON = IS_PRODUCTION && !!GA_ID
+
+/** The book app's Account page, where a member turns on the shelf link the city reads. */
+export const BOOK_APP_ACCOUNT_URL = `${BOOK_APP_URL}#/account`

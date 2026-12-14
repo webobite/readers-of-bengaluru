@@ -1,0 +1,58 @@
+# Keeps the city's libraries data the same as the Personal Book Library's 2D map.
+# Every Monday (and by hand from the Actions tab) it copies the book app's
+# public/data/bengaluru-libraries.json with scripts/sync-libraries.mjs, runs the tests on it,
+# and commits it to main only if it changed and the tests pass. Vercel deploys that commit.
+
+name: sync libraries
+
+on:
+  schedule:
+    - cron: '17 1 * * 1' # Mondays 06:47 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-libraries
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Copy the libraries data from the book app
+        run: node scripts/sync-libraries.mjs
+
+      - name: Stop if nothing changed
+        id: diff
+        run: |
+          if git diff --quiet -- src/data/bengaluru-libraries.json; then
+            echo "The libraries data is already the same as the book app's."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test with the new data
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm ci --ignore-scripts
+          npm test
+
+      - name: Commit to main
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/bengaluru-libraries.json
+          git commit -m "Sync Bengaluru libraries data from the Personal Book Library"
+          git push

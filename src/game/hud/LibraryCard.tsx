@@ -6,6 +6,7 @@ import { active } from '../districts/active'
 import { isTyping } from '../player/input'
 import { LIBRARY_ATTRIBUTION, getLibrary, mapUrl, typeLabel } from '../libraries/data'
 import { useMissions } from '../missionsStore'
+import { fetchLibraryComments, type LibraryComment } from '@/lib/bookApp'
 
 /** The library at a landmark you're standing in, if that landmark is a real library. */
 export function libraryAt(landmark: string) {
@@ -23,6 +24,17 @@ export function LibraryCard() {
   const busy = useGame((s) => !!s.openId || s.searchOpen || s.paused || s.connectOpen || s.invitesOpen || s.profileOpen || s.statusOpen)
   const [open, setOpen] = useState(false)
   const lib = libraryAt(landmark)
+  // what readers wrote on this library's page in the book app (public there); undefined while loading
+  const [talk, setTalk] = useState<{ id: string; comments: LibraryComment[] } | undefined>(undefined)
+  useEffect(() => {
+    if (!open || !lib || talk?.id === lib.id) return
+    let live = true
+    fetchLibraryComments(lib.id).then((comments) => live && setTalk({ id: lib.id, comments }))
+    return () => {
+      live = false
+    }
+  }, [open, lib, talk?.id])
+  const comments = talk?.id === lib?.id ? talk?.comments : undefined
 
   // fold it again whenever you walk to another library
   useEffect(() => setOpen(false), [lib?.id])
@@ -102,8 +114,24 @@ export function LibraryCard() {
               </ul>
             </div>
           )}
+          <div className="lib-sources lib-talk">
+            <div className="lib-sub">READERS SAY</div>
+            {comments === undefined ? (
+              <p className="lib-talk-empty">Loading what readers wrote…</p>
+            ) : comments.length ? (
+              <ul>
+                {comments.map((c, i) => (
+                  <li key={i}>
+                    <b>{c.name}:</b> {c.body}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="lib-talk-empty">No one has written about it yet. Be the first on its page in the book library.</p>
+            )}
+          </div>
           <a className="lib-map" href={mapUrl(lib.id)} target="_blank" rel="noopener noreferrer">
-            SEE IT ON THE LIBRARIES MAP ↗
+            SEE IT AND JOIN THE TALK ON THE LIBRARIES MAP ↗
           </a>
           <p className="lib-credit">{LIBRARY_ATTRIBUTION[0]}</p>
           <button className="lib-more" onClick={() => setOpen(false)}>

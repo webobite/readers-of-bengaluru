@@ -25,6 +25,7 @@ import { ConnectArrival, Connections } from './hud/Connections'
 import { Invites } from './hud/Invites'
 import { ProfilePanel } from './hud/YouPanel'
 import { Session } from './Session'
+import { BookLinkSync } from './BookLinkSync'
 import { Net } from './net/Net'
 import { LiveElsewhere } from './hud/LiveElsewhere'
 import { Interaction } from './hud/Interaction'
@@ -112,6 +113,7 @@ export default function Game() {
       <Pause />
       <Toast />
       <Session />
+      <BookLinkSync />
       <Net />
       <Intro />
     </div>

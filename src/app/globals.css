@@ -7495,6 +7495,51 @@ html.touch .pause-row--primary:focus-visible {
   color: var(--danger);
 }
 
+/* READERS SAY on a library card: comments from the library's page in the book app. */
+.lib-talk-empty {
+  margin: 2px 0 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* BOOK LIBRARY link row: paste the shelf link from the book app (src/game/hud/Shelf.tsx). */
+.you-link-form {
+  cursor: default;
+}
+
+.you-row--static {
+  cursor: default;
+}
+
+.you-link-input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--cream) 30%, transparent);
+  background: transparent;
+  color: var(--cream);
+  font-family: var(--font-body), sans-serif;
+  font-size: 14px;
+  padding: 2px 0;
+  outline: none;
+}
+
+.you-link-input:focus-visible {
+  border-bottom-color: var(--saffron);
+}
+
+.you-link-go {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: var(--cur-link);
+}
+
+.you-link-go:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* READING ROOM type, as in the Personal Book Library app: titles and names in Newsreader, light and large. */
 .intro-title h1,
 .pp-name,

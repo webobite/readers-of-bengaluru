@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanShelf, SHELF_MAX, shelfFromBackup } from './shelf'
+import { cleanShelf, parseShelfCode, sameShelf, SHELF_MAX, shelfFromBackup } from './shelf'
 
 const book = (over: Record<string, unknown>) => ({
   id: String(Math.random()),
@@ -58,5 +58,40 @@ describe('shelf import', () => {
     expect(cleanShelf(null)).toBeUndefined()
     expect(cleanShelf([{ title: 'X', author: 'Y', state: 'nope' }])).toBeUndefined()
     expect(cleanShelf([{ title: 'X'.repeat(300), state: 'want' }])![0].title.length).toBeLessThanOrEqual(120)
+  })
+})
+
+describe('book library shelf links', () => {
+  const code = '0123456789abcdef0123456789abcdef'
+
+  it('reads the code from a shelf link, a bare code or a pasted line', () => {
+    expect(parseShelfCode(`https://readers-of-bengaluru.vercel.app/?bookshelf=${code}`)).toBe(code)
+    expect(parseShelfCode(`  ${code.toUpperCase()} `)).toBe(code)
+    expect(parseShelfCode(`my link: https://readers-of-bengaluru.vercel.app/?bookshelf=${code}&x=1`)).toBe(code)
+  })
+
+  it('finds no code in anything else', () => {
+    expect(parseShelfCode('')).toBeNull()
+    expect(parseShelfCode('BLR-ABCD-1234')).toBeNull()
+    expect(parseShelfCode('123456')).toBeNull()
+    expect(parseShelfCode(code + 'ff')).toBeNull()
+  })
+
+  it('tells when a shelf changed', () => {
+    const a = cleanShelf([{ title: 'Piranesi', author: 'Susanna Clarke', state: 'reading' }])
+    const b = cleanShelf([{ title: 'Piranesi', author: 'Susanna Clarke', state: 'finished' }])
+    expect(sameShelf(a, cleanShelf([{ title: 'Piranesi', author: 'Susanna Clarke', state: 'reading' }]))).toBe(true)
+    expect(sameShelf(a, b)).toBe(false)
+    expect(sameShelf(undefined, undefined)).toBe(true)
+    expect(sameShelf(a, undefined)).toBe(false)
+  })
+
+  it('cleans a shelf from the book app the same way as a stored one', () => {
+    const fromBookApp = [
+      { title: 'Piranesi', author: 'Susanna Clarke', state: 'reading' },
+      { title: '', author: 'Nobody', state: 'reading' },
+      { title: 'Odd', author: 'X', state: 'dropped' },
+    ]
+    expect(cleanShelf(fromBookApp)).toEqual([{ title: 'Piranesi', author: 'Susanna Clarke', state: 'reading' }])
   })
 })
