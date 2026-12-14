@@ -1,4 +1,4 @@
-import { BUS_WAYS, ROAD_NET, WALK_NET, type Net } from './net'
+import { BUS_ROUTES, ROAD_NET, WALK_NET, type Net } from './net'
 
 // Street life that moves: cars, autos and buses on the traced roads, walkers on the traced paths.
 // These are background figures, not readers: no name, no profile, nothing to click. Traffic keeps
@@ -19,6 +19,8 @@ export type Agent = {
   side: number
   next: number
   yaw: number
+  /** A bus keeps to the roads of its one mapped route. */
+  route: Set<number> | null
   /** Where it is now, written by step(). */
   x: number
   z: number
@@ -40,14 +42,14 @@ const BUSY: Record<string, number> = { trunk: 4, primary: 4, secondary: 3, terti
 const TOP: Record<Kind, [number, number]> = { car: [5.5, 7.5], auto: [4.5, 6], bus: [4, 5], walker: [1.0, 1.5] }
 const HALF_LEN: Record<Kind, number> = { car: 1.9, auto: 1.3, bus: 5, walker: 0.25 }
 
-const allowed = (a: Agent, e: number) => a.kind !== 'bus' || BUS_WAYS.has(a.net.edges[e].way)
+const allowed = (a: Agent, e: number) => !a.route || a.route.has(a.net.edges[e].way)
 
 /** Edges an agent may start on, weighted so the main roads carry most of the traffic. */
-function starts(net: Net, kind: Kind) {
+function starts(net: Net, kind: Kind, ways: Set<number> | null = null) {
   const list: { e: number; w: number }[] = []
   net.edges.forEach((e, i) => {
     if (!net.nodes[e.a].inside || !net.nodes[e.b].inside) return
-    if (kind === 'bus' && !BUS_WAYS.has(e.way)) return
+    if (ways && !ways.has(e.way)) return
     list.push({ e: i, w: e.len * (kind === 'walker' ? (e.kind === 'steps' ? 0.3 : 1) : (BUSY[e.kind] ?? 1)) })
   })
   const total = list.reduce((a, b) => a + b.w, 0)
@@ -55,24 +57,42 @@ function starts(net: Net, kind: Kind) {
 }
 
 /** Edges coming in from beyond the district's edge: where traffic that drove off re-enters. */
-function entries(net: Net, kind: Kind) {
-  return net.edges.map((e, i) => ({ e, i })).filter(({ e }) => !net.nodes[e.a].inside && net.nodes[e.b].inside && (kind !== 'bus' || BUS_WAYS.has(e.way)) && (BUSY[e.kind] ?? 0) >= 2).map(({ i }) => i)
+function entries(net: Net, ways: Set<number> | null = null) {
+  return net.edges.map((e, i) => ({ e, i })).filter(({ e }) => !net.nodes[e.a].inside && net.nodes[e.b].inside && (ways ? ways.has(e.way) : (BUSY[e.kind] ?? 0) >= 2)).map(({ i }) => i)
 }
 
-export type Life = { agents: Agent[]; r: () => number; pick: Map<Kind, ReturnType<typeof starts>>; enter: Map<Kind, number[]> }
+type Starts = ReturnType<typeof starts>
+export type Life = { agents: Agent[]; r: () => number; pick: Map<Kind | Set<number>, Starts>; enter: Map<Kind | Set<number>, number[]> }
+
+/** The mapped bus routes with the most road in the district, each as the set of its ways. */
+function busRoutes(n: number, r: () => number) {
+  const routes = BUS_ROUTES.map((b) => ({ ref: b.ref, ways: new Set(b.ways) }))
+    .map((b) => ({ ...b, len: starts(ROAD_NET, 'bus', b.ways).total }))
+    .filter((b) => b.len > 40)
+    .sort((x, y) => y.len - x.len || (x.ref ?? '').localeCompare(y.ref ?? ''))
+  const out: Set<number>[] = []
+  for (let i = 0; i < n && routes.length; i++) out.push(routes[Math.floor(r() * Math.min(routes.length, 12))].ways)
+  return out
+}
 
 export function createLife(counts: Record<Kind, number>, seed = 2024): Life {
   const r = rand(seed)
   const life: Life = { agents: [], r, pick: new Map(), enter: new Map() }
   for (const kind of Object.keys(counts) as Kind[]) {
     const net = kind === 'walker' ? WALK_NET : ROAD_NET
-    const pick = starts(net, kind)
-    life.pick.set(kind, pick)
-    life.enter.set(kind, entries(net, kind))
-    if (!pick.list.length) continue // no bus routes on the map yet: no buses
-    for (let i = 0; i < counts[kind]; i++) {
+    life.pick.set(kind, starts(net, kind))
+    life.enter.set(kind, entries(net))
+    // buses only where the map has a bus route, each on one route
+    const routes = kind === 'bus' ? busRoutes(counts.bus, r) : null
+    for (const w of routes ?? []) {
+      life.pick.set(w, starts(net, kind, w))
+      life.enter.set(w, entries(net, w))
+    }
+    const n = routes ? routes.length : counts[kind]
+    for (let i = 0; i < n; i++) {
       const [lo, hi] = TOP[kind]
-      const a: Agent = { kind, net, edge: 0, s: 0, speed: 0, top: lo + r() * (hi - lo), half: HALF_LEN[kind], side: 0, next: -1, yaw: 0, x: 0, z: 0 }
+      const route = routes ? routes[i] : null
+      const a: Agent = { kind, net, edge: 0, s: 0, speed: 0, top: lo + r() * (hi - lo), half: HALF_LEN[kind], side: 0, next: -1, yaw: 0, route, x: 0, z: 0 }
       spawn(life, a, false)
       a.speed = a.top
       life.agents.push(a)
@@ -83,12 +103,12 @@ export function createLife(counts: Record<Kind, number>, seed = 2024): Life {
 
 function spawn(life: Life, a: Agent, atEdge: boolean) {
   const { r } = life
-  const enter = life.enter.get(a.kind)!
+  const enter = life.enter.get(a.route ?? a.kind)!
   if (atEdge && enter.length) {
     a.edge = enter[Math.floor(r() * enter.length)]
     a.s = 0
   } else {
-    const { list, total } = life.pick.get(a.kind)!
+    const { list, total } = life.pick.get(a.route ?? a.kind)!
     let t = r() * total
     let i = 0
     while (i < list.length - 1 && (t -= list[i].w) > 0) i++

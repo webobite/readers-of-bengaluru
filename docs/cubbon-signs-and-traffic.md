@@ -52,11 +52,12 @@ browser's own text engine (canvas), so Kannada letters join correctly.
   They keep left, keep their distance, slow for turns, and stop for anyone standing in front of
   them. When they drive off the edge of the district they come back in at another edge.
 - **Walkers** use the map's footways, paths, pedestrian streets and steps.
-- **Buses** run only on roads that a mapped bus route uses. The current map trace has no bus routes,
-  so there are no buses yet. The trace script now fetches them (`busRoutes` in the traced file);
-  buses appear after the next run of the "Trace Cubbon Park map" workflow if OpenStreetMap has
-  routes through the area.
-- **One-way streets:** the current trace has no one-way tags, so every road is two-way for now.
-  The trace script now keeps `oneway`, `lanes` and `junction`; the next trace run brings them in.
+- **Buses** follow real bus routes from OpenStreetMap (the trace of 14 Dec 2026 has 112 route
+  relations touching the area). Each bus is given one mapped route that runs at least 40 m inside
+  the district and stays on that route's roads; when it leaves the district it comes back in on
+  the same route. Route numbers are not shown on the buses yet.
+- **One-way streets** come from the map's `oneway` tags (279 one-way road pieces in the trace) and
+  roundabouts. Cars, autos and buses only drive them in the mapped direction; roads with no tag are
+  two-way.
 - Traffic is a few instanced meshes (one per kind), and fewer vehicles and walkers run on phones.
 - These figures have no nameplates and can't be clicked: they are city background, not readers.

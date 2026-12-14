@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import raw from '@/data/cubbon-osm.json'
 import { G, LIMIT, groundAt } from './districts/cubbon/map'
-import { CAR_KINDS, MISSING, PLACE_BOARDS, ROAD_NET, ROAD_SIGNS, WALK_NET, namesOf, tagsOf } from './districts/cubbon/life/net'
+import { BUS_ROUTES, CAR_KINDS, MISSING, PLACE_BOARDS, ROAD_NET, ROAD_SIGNS, WALK_NET, namesOf, tagsOf } from './districts/cubbon/life/net'
 import { createLife, step } from './districts/cubbon/life/sim'
 
 // Signs and traffic can't be seen in a test, so these check what would break them quietly:
@@ -59,6 +59,23 @@ describe('Cubbon Park traffic', () => {
       }
     }
     expect(onWay / samples).toBeGreaterThan(0.95)
+  })
+
+  it('runs buses only on their own mapped route, and one-way streets one way', () => {
+    expect(BUS_ROUTES.length).toBeGreaterThan(0)
+    const life = createLife({ car: 30, auto: 0, bus: 6, walker: 0 }, 11)
+    const buses = life.agents.filter((a) => a.kind === 'bus')
+    expect(buses.length).toBe(6)
+    const oneway = new Set((raw as { elements: { id: number; type: string; tags: Record<string, string> }[] }).elements.filter((e) => e.type === 'way' && e.tags.oneway === 'yes').map((e) => e.id))
+    // a one-way street has no edge running back the other way
+    const back = new Set(ROAD_NET.edges.map((e) => `${e.way}:${e.a}:${e.b}`))
+    const oneWayEdges = ROAD_NET.edges.filter((e) => oneway.has(e.way))
+    expect(oneWayEdges.length).toBeGreaterThan(50)
+    for (const e of oneWayEdges) expect(back.has(`${e.way}:${e.b}:${e.a}`)).toBe(false)
+    for (let i = 0; i < 600; i++) {
+      step(life, 0.1, [])
+      for (const b of buses) expect(b.route!.has(b.net.edges[b.edge].way)).toBe(true)
+    }
   })
 
   it('stops for someone standing in the road', () => {
