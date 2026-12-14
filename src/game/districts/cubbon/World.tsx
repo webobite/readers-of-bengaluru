@@ -1,9 +1,10 @@
 'use client'
 
 import * as THREE from 'three'
+import { useEffect } from 'react'
 import { C, UI } from '@/lib/palette'
 import { BASE } from '../../layout'
-import { mat } from '../../materials'
+import { mat, setPaintGround } from '../../materials'
 import { rng } from '../../textures'
 import { Awning, Box, Cyl, Door, Pot, Sign, Win, type V3 } from '../../world/kit'
 import { Bench } from '../../world/Park'
@@ -38,8 +39,9 @@ import { CubbonNature } from './Green'
 import { CourtSign, Palm, Pine, TracedBuildings, TracedGround, TracedThings } from './Traced'
 import { CubbonLife } from './life/Life'
 import './ground'
-import { heightAt } from './terrain'
 import { GneissRock, Landmarks, MarutModel, TejasModel } from './Landmarks'
+import { CubbonStreet } from './Street'
+import { EDGE, heightAt } from './terrain'
 
 const PI = Math.PI
 /** The library's red (the State Central Library is painted a deep Pompeian red with white trim). */
@@ -408,6 +410,11 @@ function ReadingLawn() {
 }
 
 export function CubbonWorld() {
+  // the painted darkening at the foot of walls follows the slope here, not sea level
+  useEffect(() => {
+    setPaintGround({ heightAt, half: EDGE })
+    return () => setPaintGround(null)
+  }, [])
   return (
     <>
       <TracedGround />
@@ -448,6 +455,7 @@ export function CubbonWorld() {
       <CubbonLife />
       {/* the forest, gardens, pond and toy train: instanced and moving, so each stands on the slope itself */}
       <CubbonNature />
+      <CubbonStreet />
     </>
   )
 }

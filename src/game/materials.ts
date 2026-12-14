@@ -30,9 +30,54 @@ export function mat(color: string, o: MatOpts = {}): THREE.MeshStandardMaterial 
   return m
 }
 
+/**
+ * The ground's height under the painted surfaces, for a district whose ground slopes (Cubbon Park):
+ * a small greyscale map over a square (height = byte / 16 - 8 metres), so the ground-contact darkening
+ * starts at the ground and not at sea level. Off (w = 0) on flat districts.
+ */
+const flatGround = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1)
+flatGround.needsUpdate = true
+export const paintGround = {
+  tex: { value: flatGround as THREE.Texture },
+  /** x0, z0, 1 / size, on */
+  rect: { value: new THREE.Vector4(0, 0, 1, 0) },
+}
+/** Hand the painted surfaces a district's ground (pass null to go back to flat). */
+export function setPaintGround(g: { heightAt: (x: number, z: number) => number; half: number; n?: number } | null) {
+  if (!g) {
+    paintGround.tex.value = flatGround
+    paintGround.rect.value.set(0, 0, 1, 0)
+    return
+  }
+  const n = g.n ?? 128
+  const data = new Uint8Array(n * n * 4)
+  const size = g.half * 2
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const h = g.heightAt(-g.half + ((i + 0.5) * size) / n, -g.half + ((j + 0.5) * size) / n)
+      const v = Math.max(0, Math.min(255, Math.round((h + 8) * 16)))
+      data.set([v, v, v, 255], (j * n + i) * 4)
+    }
+  const t = new THREE.DataTexture(data, n, n)
+  t.magFilter = THREE.LinearFilter
+  t.minFilter = THREE.LinearFilter
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
+  t.needsUpdate = true
+  paintGround.tex.value = t
+  paintGround.rect.value.set(-g.half, -g.half, 1 / size, 1)
+}
+
 const PAINT_FNS = /* glsl */ `
 varying vec3 vPaintPos;
 varying vec3 vPaintN;
+uniform sampler2D uPaintGround;
+uniform vec4 uPaintGroundRect;
+float paintGroundY(vec2 p) {
+  if (uPaintGroundRect.w < 0.5) return 0.0;
+  vec2 uv = (p - uPaintGroundRect.xy) * uPaintGroundRect.z;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 0.0;
+  return texture2D(uPaintGround, uv).r * 255.0 / 16.0 - 8.0;
+}
 float pHash(vec3 p) {
   p = fract(p * 0.3183099 + 0.1);
   p *= 17.0;
@@ -52,8 +97,8 @@ const PAINT_APPLY = /* glsl */ `
 {
   vec3 n = normalize(vPaintN);
   vec3 an = abs(n);
-  // painted ground-contact darkening
-  diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 2.6, vPaintPos.y));
+  // painted ground-contact darkening, from the ground under it
+  diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(0.0, 2.6, vPaintPos.y - paintGroundY(vPaintPos.xz)));
   // soft hand-made colour variation
   float mott = pNoise(vPaintPos * 0.45) * 0.6 + pNoise(vPaintPos * 1.8) * 0.4;
   diffuseColor.rgb *= 0.95 + 0.09 * mott;
@@ -73,6 +118,8 @@ const PAINT_APPLY = /* glsl */ `
  */
 export function applyGroundGrade(m: THREE.Material) {
   m.onBeforeCompile = (shader) => {
+    shader.uniforms.uPaintGround = paintGround.tex
+    shader.uniforms.uPaintGroundRect = paintGround.rect
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPaintPos;\nvarying vec3 vPaintN;')
       .replace(
@@ -161,6 +208,8 @@ const texCache = new Map<string, THREE.Material>()
  */
 function applyMacroVariation(m: THREE.Material) {
   m.onBeforeCompile = (shader) => {
+    shader.uniforms.uPaintGround = paintGround.tex
+    shader.uniforms.uPaintGroundRect = paintGround.rect
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vMacroPos;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvMacroPos = (modelMatrix * vec4(transformed, 1.0)).xz;')

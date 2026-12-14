@@ -31,7 +31,7 @@ const QUERY = `[out:json][timeout:120];
   node["historic"](${b}); node["tourism"](${b}); node["railway"="subway_entrance"](${b});
   node["amenity"~"^(fountain|library|place_of_worship|toilets)$"](${b});
   node["natural"="tree"](${b});
-  way["barrier"](${b}); node["barrier"~"^(gate|lift_gate|entrance|turnstile)$"](${b}); node["entrance"](${b});
+  way["barrier"](${b}); node["barrier"~"^(gate|swing_gate|sliding_gate|wicket_gate|kissing_gate|lift_gate|entrance|turnstile|full-height_turnstile|bollard)$"](${b}); node["entrance"](${b});
   way["building:part"](${b}); relation["building:part"](${b});
   way["railway"](${b}); way["man_made"](${b}); node["man_made"](${b}); way["waterway"](${b});
   node["highway"~"^(street_lamp|bus_stop|traffic_signals|crossing)$"](${b});

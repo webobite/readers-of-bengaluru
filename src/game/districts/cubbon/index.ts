@@ -27,6 +27,7 @@ import {
 import './nature' // plants the park and adds its trunks to the colliders
 import { drawCubbonMap } from './minimap'
 import { groundY, onSlope } from './ground'
+import { streetColliders } from './streetMap'
 import { G, HALF, HC_OUTLINE, PARK, POINTS, TRACED, bounds, centroid, groundAt, inRing, type XZ } from './map'
 
 // Cubbon Park on the real map, traced from OpenStreetMap (map.ts, layout.ts): the reading district,
@@ -143,7 +144,7 @@ const PLACES: Place[] = [
 registerDistrict({
   id: 'cubbon',
   // on the real slopes (terrain.ts): colliders moved onto the ground, feet on it
-  colliders: onSlope(cubbonColliders),
+  colliders: onSlope([...cubbonColliders, ...streetColliders]),
   ground: (x, z) => groundY(x, z) + (Math.hypot(x - CUBBON_PORTAL.x, z - CUBBON_PORTAL.z) < PLINTH ? 0.1 : 0),
   surface,
   // the small and particular first: the first one you stand within names where you are
