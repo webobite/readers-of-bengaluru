@@ -50,7 +50,13 @@ const debugPieces: Piece[] | null =
     ? (((window as unknown as { __dobPieces?: Piece[] }).__dobPieces = []) as Piece[])
     : null
 
-export function StaticMerge({ children }: { children: ReactNode }) {
+/**
+ * `ground` (optional) is the height of a sloping ground at (x, z), above the flat district: every
+ * merged vertex is lifted by it, and every piece that isn't merged is moved up by it, so things
+ * authored on flat ground stand on the slope (a bench's legs on the ground, a tall building lifted
+ * evenly, a long low wall following the rise).
+ */
+export function StaticMerge({ children, ground }: { children: ReactNode; ground?: (x: number, z: number) => number }) {
   const ref = useRef<THREE.Group>(null!)
   const [merged, setMerged] = useState<THREE.Mesh[]>([])
 
@@ -83,6 +89,12 @@ export function StaticMerge({ children }: { children: ReactNode }) {
       // (~0.2 ms each × 11k pieces = seconds of frozen screen on every district swap)
       const geo = new THREE.BufferGeometry().copy(m.geometry)
       geo.applyMatrix4(tmp.multiplyMatrices(inv, m.matrixWorld))
+      if (ground) {
+        // the copy owns its positions now (applyMatrix4 wrote into a cloned attribute)
+        const p = geo.getAttribute('position') as THREE.BufferAttribute
+        for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + ground(p.getX(i), p.getZ(i)))
+        p.needsUpdate = true
+      }
       if (surface) {
         // bake this piece's paint colour into its vertices (linear, like material.color)
         const col = (m.material as THREE.MeshStandardMaterial).color
@@ -102,6 +114,24 @@ export function StaticMerge({ children }: { children: ReactNode }) {
       g.geos.push(geo)
       sources.push(m)
     })
+
+    // pieces that stay as they are (instanced, multi-material, noMerge) step onto the slope whole
+    const lifted: [THREE.Object3D, number][] = []
+    if (ground) {
+      const v = new THREE.Vector3()
+      const kept = new Set<THREE.Object3D>(sources)
+      root.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!m.isMesh || kept.has(m)) return
+        // only the outermost unmerged mesh moves (its children move with it)
+        for (let a = m.parent; a && a !== root; a = a.parent) if ((a as THREE.Mesh).isMesh && !kept.has(a)) return
+        m.getWorldPosition(v).applyMatrix4(inv)
+        const dy = ground(v.x, v.z)
+        if (!dy) return
+        m.position.y += dy
+        lifted.push([m, dy])
+      })
+    }
 
     const out: THREE.Mesh[] = []
     for (const g of groups.values()) {
@@ -158,6 +188,7 @@ export function StaticMerge({ children }: { children: ReactNode }) {
     for (const s of sources) s.matrixAutoUpdate = false
     setMerged(out)
     return () => {
+      for (const [o, dy] of lifted) o.position.y -= dy
       for (const o of retired) {
         o.visible = true
         o.matrixWorldAutoUpdate = true

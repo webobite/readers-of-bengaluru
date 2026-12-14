@@ -4,9 +4,8 @@ import * as THREE from 'three'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
-import { BOUNDS } from '../layout'
 import { RUN, WALK } from '@shared/net/config'
-import { active } from '../districts/active'
+import { active, activeBounds } from '../districts/active'
 import { useGame } from '../store'
 import { Avatar, type AvatarState } from '../characters/Avatar'
 import { camRef, installInput, keys, look, stick } from './input'
@@ -142,6 +141,19 @@ export function Player() {
       route.path = []
       s.district = game.district
     }
+    if (game.warp && game.phase === 'play') {
+      // picked from the places list: step out there, looking at it
+      const p = game.warp
+      s.pos.set(p.x, active.def.ground(p.x, p.z), p.z)
+      s.vel.set(0, 0, 0)
+      s.facing = p.face
+      look.yaw = p.face + Math.PI
+      look.pitch = 0.18
+      s.camPos.set(p.x - Math.sin(p.face) * 4.2, 2.2, p.z - Math.cos(p.face) * 4.2)
+      s.lookAt.set(p.x, 1.5, p.z)
+      route.path = []
+      game.clearWarp()
+    }
     if (game.phase !== s.phase) {
       // character creation always happens on the home street, facing the camera
       if (select) {
@@ -217,8 +229,9 @@ export function Player() {
     s.pos.addScaledVector(s.vel, dt)
     resolveBodies(s.pos, RADIUS)
     resolveCircle(s.pos, RADIUS)
-    s.pos.x = THREE.MathUtils.clamp(s.pos.x, -BOUNDS, BOUNDS)
-    s.pos.z = THREE.MathUtils.clamp(s.pos.z, -BOUNDS, BOUNDS)
+    const lim = activeBounds()
+    s.pos.x = THREE.MathUtils.clamp(s.pos.x, -lim, lim)
+    s.pos.z = THREE.MathUtils.clamp(s.pos.z, -lim, lim)
     s.pos.y = damp(s.pos.y, active.def.ground(s.pos.x, s.pos.z), 20, dt)
 
     const speed = Math.hypot(s.vel.x, s.vel.z)

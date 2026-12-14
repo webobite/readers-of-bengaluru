@@ -1,0 +1,43 @@
+# Traces Cubbon Park from OpenStreetMap into src/data/cubbon-osm.json and commits it to the
+# branch you run it on. Run it from the Actions tab: "Trace Cubbon Park map" → Run workflow,
+# and pick the branch. Uses no secrets. Data © OpenStreetMap contributors, ODbL.
+
+name: Trace Cubbon Park map
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Trace the map
+        run: node scripts/trace-cubbon.mjs
+
+      - name: Commit the traced map
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add src/data/cubbon-osm.json
+          if git diff --cached --quiet; then echo "The map hasn't changed."; exit 0; fi
+          git commit -m "Trace Cubbon Park from OpenStreetMap"
+          # other work may land on the branch while the map downloads: put the map on top and try again
+          branch="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$branch" && git push origin "HEAD:$branch" && exit 0
+            echo "Push attempt $i didn't go through; trying again."
+            sleep $((i * 10))
+          done
+          exit 1

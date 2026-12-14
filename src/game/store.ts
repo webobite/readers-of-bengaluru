@@ -21,6 +21,10 @@ type GameState = {
   /** Person whose profile panel is open. */
   openId: string | null
   searchOpen: boolean
+  /** What the find panel shows: people (F) or places to go to (G). */
+  findMode: 'people' | 'places'
+  /** A place to jump to, picked from the places list; the player takes it on the next frame. */
+  warp: { x: number; z: number; face: number } | null
   /** Your status editor (Phase 5F). */
   statusOpen: boolean
   /** Connections screen (Phase 5G). */
@@ -63,7 +67,9 @@ type GameState = {
   setFocus: (id: string | null) => void
   openProfile: (id: string) => void
   closeProfile: () => void
-  setSearch: (open: boolean) => void
+  setSearch: (open: boolean, mode?: 'people' | 'places') => void
+  goTo: (pose: { x: number; z: number; face: number }) => void
+  clearWarp: () => void
   setStatusOpen: (open: boolean) => void
   setConnectOpen: (open: boolean) => void
   setInvitesOpen: (open: boolean) => void
@@ -88,6 +94,8 @@ export const useGame = create<GameState>((set) => ({
   focusId: null,
   openId: null,
   searchOpen: false,
+  findMode: 'people',
+  warp: null,
   statusOpen: false,
   connectOpen: false,
   invitesOpen: false,
@@ -130,10 +138,12 @@ export const useGame = create<GameState>((set) => ({
     set({ openId })
   },
   closeProfile: () => set({ openId: null }),
-  setSearch: (searchOpen) => {
+  setSearch: (searchOpen, mode) => {
     if (searchOpen) releaseMouse()
-    set({ searchOpen })
+    set(mode ? { searchOpen, findMode: mode } : { searchOpen })
   },
+  goTo: (warp) => set({ warp, searchOpen: false, trackId: null, trackStage: null, portalFor: null, openId: null }),
+  clearWarp: () => set({ warp: null }),
   setStatusOpen: (statusOpen) => {
     if (statusOpen) releaseMouse()
     set(statusOpen ? { statusOpen, openId: null, searchOpen: false, connectOpen: false, invitesOpen: false, profileOpen: false } : { statusOpen })

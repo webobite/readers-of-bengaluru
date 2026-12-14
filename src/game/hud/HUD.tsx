@@ -6,6 +6,7 @@ import { ConnectHud } from './Connections'
 import { InvitesHud } from './Invites'
 import { Missions } from './Missions'
 import { LibraryCard } from './LibraryCard'
+import { MiniMap } from './MiniMap'
 import { useClock } from '../scene/time'
 import { clockText, phaseAt } from '../scene/daylight'
 
@@ -46,7 +47,12 @@ export function HUD() {
         <div className="hud-find-row">
           <InvitesHud />
           <ConnectHud />
-          <button className="slant hud-find" onClick={() => useGame.getState().setSearch(true)}>
+          <button className="slant hud-find hud-places" onClick={() => useGame.getState().setSearch(true, 'places')}>
+            <span className="unslant">
+              <span className="places-pin" /> GO TO A PLACE <span className="keycap">G</span>
+            </span>
+          </button>
+          <button className="slant hud-find" onClick={() => useGame.getState().setSearch(true, 'people')}>
             <span className="unslant">
               <span className="find-glass" /> FIND SOMEONE <span className="keycap">F</span>
             </span>
@@ -57,6 +63,7 @@ export function HUD() {
             {phaseAt(hour) === 'night' ? '☾' : '☀'} {clockText(hour)}
           </span>
         </div>
+        <MiniMap />
       </div>
 
       <div className={`hud-keys${talking ? ' hud-keys--hidden' : ''}`}>
@@ -74,6 +81,12 @@ export function HUD() {
         </div>
         <div className="hud-key">
           <Keycap k="F" /> FIND
+        </div>
+        <div className="hud-key">
+          <Keycap k="G" /> GO TO
+        </div>
+        <div className="hud-key">
+          <Keycap k="Z" /> MAP
         </div>
         <div className="hud-key">
           <Keycap k="ESC" wide /> PAUSE

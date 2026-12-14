@@ -57,7 +57,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'designer',
-    spot: { x: -4.6, z: -11.4, face: 0.2 },
+    spot: { x: -72, z: 33.2, face: 0.2 },
   },
   {
     id: 'priya',
@@ -71,7 +71,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'founder',
-    spot: { x: -29.8, z: 17.4, face: 0.6 },
+    spot: { x: -103, z: 56, face: 0.6 },
   },
   {
     id: 'nikhil',
@@ -91,7 +91,7 @@ export const PEOPLE: Profile[] = [
     openToWork: false,
     links: {},
     character: 'investor',
-    spot: { x: 21.6, z: 7.9, face: 0.1 },
+    spot: { x: -59, z: 41.5, face: -0.9 },
   },
   {
     id: 'vikram',
@@ -102,7 +102,7 @@ export const PEOPLE: Profile[] = [
     status: { emoji: '🎧', text: 'Audiobook on, walking laps. Wave if you like', expiresAt: null },
     name: 'VIKRAM REDDY',
     role: 'Audiobook walker',
-    company: 'The avenue',
+    company: 'The library footpath',
     location: 'Cubbon Park',
     previously: 'Sapiens by Yuval Noah Harari',
     skills: ['Non-fiction', 'Science', 'Audiobooks'],
@@ -110,8 +110,8 @@ export const PEOPLE: Profile[] = [
     links: {},
     character: 'pm',
     path: [
-      [-30, 1.6],
-      [30, 1.6],
+      [-67, 40],
+      [-45, 38],
     ],
     pause: 2,
   },
@@ -129,9 +129,9 @@ export const PEOPLE: Profile[] = [
     links: {},
     character: 'creative',
     path: [
-      [38, 7],
-      [38, 20.2],
-      [26, 20.2],
+      [-9, -13],
+      [-17, -12],
+      [-21, -10],
     ],
     pause: 2.5,
   },
@@ -147,7 +147,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'bot',
-    spot: { x: 31.8, z: -15, face: PI },
+    spot: { x: 52, z: -39, face: PI },
   },
   {
     id: 'aishwarya',
@@ -161,7 +161,7 @@ export const PEOPLE: Profile[] = [
     openToWork: false,
     links: {},
     character: 'hero',
-    spot: { x: -28.4, z: -13.8, face: PI },
+    spot: { x: -88.5, z: 7.5, face: PI },
   },
   // --- Koramangala ---------------------------------------------------------------------
   {

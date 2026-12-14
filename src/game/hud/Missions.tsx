@@ -40,7 +40,7 @@ function go(id: MissionId) {
     if (d < bestD) [best, bestD] = [p.id, d]
   }
   if (best) g.track(best)
-  else g.setSearch(true)
+  else g.setSearch(true, 'people')
 }
 
 export function Missions() {

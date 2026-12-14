@@ -19,8 +19,16 @@ export const INTEREST_DROP_R = 44
 export const ROOM_CAP = 150
 export const ROOM_HARD_CAP = 160
 
-/** Every district is the same square (src/game/layout.ts). */
+/** The usual district square, ±46 m (src/game/layout.ts). */
 export const BOUNDS = 46
+/**
+ * Each district's own half-size. Cubbon Park follows the real map at 1:6 (docs/cubbon-park-map-plan.md),
+ * so it is larger than the street districts.
+ */
+export const DISTRICT_BOUNDS: Record<RoomDistrict, number> = { cubbon: 150, koramangala: BOUNDS, hsr: BOUNDS }
+/** A district's half-size; an unknown one gets the largest, so the server never refuses a real position. */
+export const boundsOf = (district: string): number => (DISTRICT_BOUNDS as Record<string, number>)[district] ?? MAX_BOUNDS
+export const MAX_BOUNDS = Math.max(...Object.values(DISTRICT_BOUNDS))
 
 /** Player speeds, m/s (src/game/player/Player.tsx). */
 export const WALK = 3.0
