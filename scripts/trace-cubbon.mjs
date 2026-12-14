@@ -12,7 +12,14 @@ import { writeFile } from 'node:fs/promises'
 const OUT = new URL('../src/data/cubbon-osm.json', import.meta.url)
 /** south, west, north, east: the park, Vidhana Soudha, the High Court and Minsk Square. */
 const BBOX = [12.968, 77.586, 12.984, 77.601]
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
+const SERVERS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+]
 
 const b = BBOX.join(',')
 const QUERY = `[out:json][timeout:120];
@@ -36,15 +43,44 @@ out geom;`
 /** Tags the game reads; everything else is dropped to keep the file small. */
 const KEEP = ['name', 'species', 'denotation', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area', 'barrier', 'entrance', 'building:part', 'building:colour', 'building:material', 'building:min_level', 'min_height', 'roof:shape', 'roof:colour', 'roof:levels', 'roof:height', 'roof:direction', 'roof:orientation', 'religion', 'denomination', 'man_made', 'waterway', 'access', 'lamp_type', 'shelter', 'route_ref', 'crossing', 'gauge', 'service', 'ele', 'material', 'oneway', 'lanes', 'junction']
 
-async function overpass(query = QUERY) {
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+/** The readable part of an error page, so the log says why. */
+const brief = (text) =>
+  text
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300)
+
+/** Ask each server in turn, for a few rounds; a busy server answers with an XML or HTML page, not JSON. */
+async function overpass(query = QUERY, rounds = 3) {
   const errors = []
-  for (const url of SERVERS) {
-    try {
-      const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: query }), headers: { 'User-Agent': 'readers-of-bengaluru map trace' } })
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
-      return await res.json()
-    } catch (e) {
-      errors.push(`${url}: ${e.message}`)
+  for (let round = 0; round < rounds; round++) {
+    if (round) await wait(20000 * round)
+    for (const url of SERVERS) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          body: new URLSearchParams({ data: query }),
+          headers: { 'User-Agent': 'readers-of-bengaluru map trace', Accept: 'application/json' },
+          signal: AbortSignal.timeout(180000),
+        })
+        const text = await res.text()
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${brief(text)}`)
+        let json
+        try {
+          json = JSON.parse(text)
+        } catch {
+          throw new Error(`not JSON: ${brief(text)}`)
+        }
+        if (json.remark && /error|timed out|out of memory/i.test(json.remark)) throw new Error(`server remark: ${json.remark}`)
+        console.log(`Got an answer from ${url}`)
+        return json
+      } catch (e) {
+        const why = e.cause ? `${e.message} (${e.cause.code ?? e.cause.message})` : e.message
+        errors.push(`round ${round + 1} ${url}: ${why}`)
+        console.warn(`round ${round + 1} ${url}: ${why}`)
+      }
     }
   }
   throw new Error(`Every OpenStreetMap server failed:\n${errors.join('\n')}`)
@@ -92,7 +128,7 @@ function trim(el) {
 /** Bus routes that run through the map: each one's number, name and which traced roads it uses. */
 async function busRoutes(roadIds) {
   try {
-    const data = await overpass(`[out:json][timeout:60];relation["route"="bus"](${b});out body;`)
+    const data = await overpass(`[out:json][timeout:60];relation["route"="bus"](${b});out body;`, 1)
     return data.elements
       .map((r) => ({
         id: r.id,
