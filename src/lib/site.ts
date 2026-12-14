@@ -14,8 +14,12 @@ export function gameOrigin() {
   return `${protocol}//${h.replace(/^(dev\.)?admin\./, '$1')}${port ? `:${port}` : ''}`
 }
 
-/** The public sites' hosts, where /admin doesn't exist. */
-export const PUBLIC_HOSTS = ['readers-of-bengaluru.vercel.app']
+/**
+ * The public sites' hosts, where /admin doesn't exist. Empty until the site has its own domain with an
+ * admin subdomain: until then /admin on the .vercel.app address is the only way in to the admin page.
+ * Its data is guarded in the database (is_admin()), so leaving the address open exposes nothing.
+ */
+export const PUBLIC_HOSTS: string[] = []
 
 export const SITE_NAME = 'Readers of Bengaluru'
 
