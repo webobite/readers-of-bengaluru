@@ -1,149 +1,52 @@
 # Readers of Bengaluru
 
-A walkable 3D Bengaluru where every character is a real reader. Walk up to someone, see what they're reading, and talk books. Everyone starts in **Cubbon Park**, the reading district: the State Central Library, the Children's Library, book stalls, the bandstand, a reading lawn and the bamboo grove (`src/game/districts/cubbon/`). Koramangala and HSR Layout from the foundation are still there, a portal away.
+A walkable 3D Bengaluru where every character is a real reader. Walk up to someone, see what they're reading, and talk books. Everyone starts in **Cubbon Park**, traced from the real map, with Vidhana Soudha, the State Central Library, the metro stations, the museums and the park's woods and lawns.
 
-Profiles are about reading: what kind of reader you are, where you read, what you're reading now, the last book you finished, your favourite genres, and whether you're open to book chats. The database columns keep the foundation's names (`role`, `company`, `building`, `previously`, `skills`, `open_to_work`); only the labels changed. The sample people in `src/game/people/profiles.ts` are fictional.
+**Live (early testing):** https://readers-of-bengaluru.vercel.app
 
-**Status:** early work in progress, not deployed. "Readers of Bengaluru" is a working name.
+![The title screen: Cubbon Park from above at dusk, with Vidhana Soudha, the High Court and the park's trees, and ENTER CUBBON PARK](docs/screenshot-cubbon-title.jpg)
 
-**Built on [People of City](https://github.com/peopleofcity/peopleofcity)**, the open foundation behind People of Bengaluru, by Shai Krish and Aaqif Shafi. This is an independent project and is not affiliated with or endorsed by People of City or People of Bengaluru.
+> **Status, 14 December 2026:** early testing with invited readers. "Readers of Bengaluru" is a working name. On the evening of 14 December the live game was reported to crash after you enter Cubbon Park, so traffic, scenery and the Go to a place list don't show; a fix is under way. See [Known issues](docs/TESTER-GUIDE.md#known-issues-right-now).
 
-- Forked from the People of City foundation at commit `1ec143b` (23 Nov 2026), via the public copy at https://github.com/sureshkrishnan-ai/people-of-shrewsbury.
-- Licence: [GNU AGPL-3.0](LICENSE), same as the foundation. If you run a modified version for others, publish its source.
-- The plan for this project: [docs/3d-world-plan.md on the plan/3d-world branch of personal-book-library](https://github.com/webobite/personal-book-library/blob/plan/3d-world/docs/3d-world-plan.md).
-- Companion app: [Personal Book Library](https://github.com/webobite/personal-book-library) (MIT), a separate project that shares library data and reading shelves with this one.
+## For testers
 
-The foundation's own README follows.
+- **[Tester guide](docs/TESTER-GUIDE.md):** how to get in, the two kinds of code, every control, a checklist of things to try, and how to report a problem.
+- **[Every feature](docs/FEATURES.md):** what the game can do, and which parts have been seen working on the live site.
 
----
+The one thing people mix up: an **invite code** looks like `BLR-7HQ2KD` and comes from a person, once. A **sign-in code** is six digits and comes by email each time you sign in. They go in different boxes. The [tester guide](docs/TESTER-GUIDE.md#two-kinds-of-code) explains both.
 
-<div align="center">
+## What's in it
 
-<img src="docs/banner.webp" alt="People of City: a crew of residents standing on a city street at sunset, beside the portal" width="100%">
+A short version of [docs/FEATURES.md](docs/FEATURES.md):
 
-### One world. Many cities. Built by everyone.
+- **Cubbon Park from the map.** Roads, paths, lawns, woods, water, buildings, walls, gates and street furniture traced from OpenStreetMap at 1:6 scale, on real slopes from an elevation model. Landmarks are modelled as what they are: Vidhana Soudha, the High Court, the State Central Library, the Government Museum, St Mark's Cathedral, UB City, the stadiums, 18 named statues, the HAL Marut, the LCA Tejas and the Peninsular Gneiss rock.
+- **Street life.** Cars, autorickshaws and buses on the mapped roads and bus routes, walkers on the footpaths, the Bal Bhavan toy train, and road signs in Kannada and English.
+- **Two more districts** through the portal: Koramangala 5th Block and HSR Layout.
+- **Getting around.** Go to a place (G) jumps you to a meeting point; the corner mini map (Z) shows where you and other readers are.
+- **Readers.** Name plates show what each person is reading. Walk up (E) to see their profile and shelf; find anyone by name or by a book on their shelf (F).
+- **Joining.** Join with an invite code, or apply and wait for review. Sign in with a six-digit code from email (no passwords). Make a character, write your reader profile, set a status, import your shelf from the [Personal Book Library](https://webobite.github.io/personal-book-library/), and share your own invite codes.
+- **Connect and chat** with other readers, live.
+- **Library cards (B)** near the State Central Library and the Children's Library.
+- **Missions:** FIRST CHAPTER, five reading missions for new readers.
+- **Day and night** on Bengaluru's real clock, generative music and ambience, and phone controls.
+- **Admin** at `/admin`: review applications, make invite codes, handle reports.
 
-An open foundation for building interactive virtual cities where people can discover, connect and explore.
+## Run it on your own computer
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
-[![checks](https://github.com/peopleofcity/peopleofcity/actions/workflows/checks.yml/badge.svg)](https://github.com/peopleofcity/peopleofcity/actions/workflows/checks.yml)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Built with Three.js](https://img.shields.io/badge/built%20with-three.js-black.svg)](https://threejs.org)
-
-**Live:** [People of Bengaluru](https://peopleofbengaluru.com) · [People of SF](https://peopleofsf.com)
-
-![Walking down a street in Koramangala, Bengaluru: residents' name plates float over their heads](docs/screenshot.jpg)
-
-</div>
-
-People of City is a stylised 3D city you walk through in the browser, where every character is a real person. Walk up to someone, see what they're building and what they're looking for, and connect. It runs on any laptop or phone, no download.
-
-This repository is the foundation: the city engine, the people, and the social layer, ready for you to make it **your** city.
-
-<table>
-<tr>
-<td><img src="docs/screenshot-title.jpg" alt="The title screen: a slow cinematic orbit over the neighbourhood at dusk"></td>
-<td><img src="docs/screenshot-night.jpg" alt="The same street at 8:30 PM: street lights on, windows lit, residents walking"></td>
-</tr>
-<tr>
-<td align="center"><sub>The title screen, orbiting the neighbourhood</sub></td>
-<td align="center"><sub>Night falls on the city's real clock</sub></td>
-</tr>
-</table>
-
-<sub>All screenshots are from this repository running locally with no configuration.</sub>
-
----
-
-## The vision
-
-It started with **People of Bengaluru**: an experiment to bring a city's people into an interactive virtual world. Instead of scrolling a list of profiles, you walk down a street in Koramangala and meet the designers and builders who live there.
-
-As more creators started exploring the idea for their own cities, the project grew into a shared foundation that anyone can use to create their own virtual city.
-
-We want to see what people around the world build with it.
-
-## What can you build?
-
-Any city. A few we'd love to walk through:
-
-| | |
-|---|---|
-| 🌊 **People of Chennai** | Marina Beach, Mylapore's temple streets, filter coffee at every corner |
-| 🕌 **People of Hyderabad** | Charminar, Hitech City's glass, biryani queues |
-| 🚕 **People of Mumbai** | Bandra's lanes, local trains, sea-facing promenades |
-| 🗼 **People of Tokyo** | Shibuya crossings, konbini lights, quiet backstreets |
-| 🌉 **People of San Francisco** | Mission Bay, cable cars, fog over the hills ([one already exists](https://peopleofsf.com)) |
-
-Your town, your campus, your neighbourhood: creators are welcome to experiment with any city.
-
----
-
-## Features
-
-### Available now
-
-Everything here exists in this codebase today.
-
-**The city** (runs with no backend at all)
-- **A stylised 3D neighbourhood you can walk through.** Koramangala 5th Block, built in code from a hand-arranged kit of bevelled pieces: buildings, a darshini, a shop row, a park, a bus stop, trees, poles and street life (`src/game/world/`).
-- **A second district through a portal:** HSR Layout (`src/game/districts/hsr/`), with a travel transition between them.
-- **Day and night on the city's real clock.** The sky, sun, street lights and night windows follow the local time (`src/game/scene/`).
-- **Cinematic look:** post-processing with ambient occlusion, bloom, filmic tone mapping and a vignette, scaled down on phones.
-- **Sound:** generative music and ambience, synthesised live in the browser, plus UI sounds (`src/game/audio/`).
-- **Desktop and phone:** keyboard and mouse, or touch with a thumb joystick (`src/game/hud/TouchControls.tsx`).
-- **Residents as characters:** each person is a 3D character with a name plate showing their role and what they're looking for. Without a database, sample residents walk the streets.
-- **Find someone:** search by name or role, and a guide line leads you to them (`F`).
-
-**The social layer** (needs a Supabase backend, see [Getting started](#getting-started))
-- **Sign in** with a six-digit email code (Supabase Auth).
-- **Getting in:** invite codes, or an application reviewed by an admin. Applications are free in this foundation.
-- **Profiles:** role, company, what you're building, links, open to work, and your character's look, created in an in-game character creator.
-- **Status:** a short line and an emoji above your head ("up for coffee ☕").
-- **Connect and chat:** send a request with a reason, and chat once matched. Messages arrive live.
-- **Invites:** every resident holds a few invite codes to share.
-- **Day Zero missions:** four first things a new resident does in the city.
-- **Admin:** a review queue for applications, invites and reports (`/admin`).
-- **Live city:** see who's online and where they're walking, in real time, through a small Cloudflare Workers server (`realtime/`).
-
-### Not included
-
-People of Bengaluru's email templates and sending, and its payments, are not part of this repository. Small **fillers** stand in for email (`src/lib/server/email/send.ts`) and payments (`src/lib/server/dodo.ts`). They send nothing, so you can plug in your own.
-
-See the [Roadmap](#roadmap) for what's planned.
-
----
-
-## Getting started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org) **22** and npm
-- [Git](https://git-scm.com)
-- *For accounts and the social layer:* a free [Supabase](https://supabase.com) project
-- *For the live city (optional):* a free [Cloudflare](https://cloudflare.com) account
-
-### 1. Clone and install
+You need [Node.js](https://nodejs.org) **22** with npm, and [Git](https://git-scm.com).
 
 ```bash
-git clone https://github.com/peopleofcity/peopleofcity.git
-cd peopleofcity
+git clone https://github.com/webobite/readers-of-bengaluru.git
+cd readers-of-bengaluru
 npm install
-```
-
-### 2. Run the city
-
-```bash
 npm run dev
 ```
 
-Open **http://localhost:3000** and press **ENTER**. With no configuration, the city runs as a guest walk-through with sample residents.
+Open http://localhost:3000 and press **ENTER CUBBON PARK**. With no configuration, the city runs as a guest walk-through with the sample readers. Joining, profiles, invites and chat need a Supabase project (below).
 
-**Controls:** `WASD` / arrows to move · `Shift` to run · mouse to look · `E` to talk to someone · `F` to find someone · `C` for connections · `M` to mute · `Esc` to pause. On a phone: left thumb moves, right thumb looks, tap someone to talk.
+**Handy address flags:** `?time=09:00` sets the clock (try `?time=19:30` for night) · `?debug` shows renderer stats · `?invite=BLR-XXXXXX` opens the join screen with that invite code filled in.
 
-**Handy URL flags:** `?time=19:30` freezes the clock (try the night) · `?debug` shows renderer stats.
-
-### 3. Configure your environment
+### Environment
 
 ```bash
 cp .env.example .env.local
@@ -159,36 +62,24 @@ cp .env.example .env.local
 
 `.env.local` is git-ignored. Never commit real keys.
 
-### 4. Set up the database
+### Database, email and hosting
 
-The social layer runs on **Supabase**: Postgres with row-level security, Auth (email codes), and Realtime (private per-user channels).
+- **Database:** create a Supabase project, then paste the whole of [`supabase/schema.sql`](supabase/schema.sql) into its SQL Editor and run it once. It creates every table, privacy rule and function, shelves included. (With the Supabase CLI, `supabase db push` runs the same steps from `supabase/migrations/`.)
+- **First admin, Vercel and the live-city server:** step by step in [docs/GO-LIVE.md](docs/GO-LIVE.md).
+- **Sign-in emails:** Supabase's built-in sender only reaches your own team. [docs/EMAIL-SENDER.md](docs/EMAIL-SENDER.md) sets up a free Brevo sender and the email templates in `supabase/templates/` that show the six-digit code.
 
-This repository ships a **starter database**: every table, privacy rule and database function the app uses, with no data.
+### The live city (optional)
 
-1. Create a free project at [supabase.com](https://supabase.com), and copy its URL and keys into `.env.local` (Project Settings → API).
-2. Open **SQL Editor**, paste the whole of [`supabase/schema.sql`](supabase/schema.sql), and run it once. *(Using the Supabase CLI? The same steps are in order in `supabase/migrations/`, so `supabase db push` works too.)*
-3. **Turn on sign-in codes:** under **Authentication → Emails**, make the *Magic Link* template show the code, e.g. `Your code is {{ .Token }}`. The game asks for the six-digit code, not a link.
-4. **Make yourself the first admin.** Sign-in never creates accounts (people join through an invite or an application), so create yours by hand: **Authentication → Users → Add user**, with your email and *Auto Confirm User* ticked. Then run in the SQL Editor:
-   ```sql
-   insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
-   ```
-5. **Open the admin** at **http://admin.localhost:3000** (or `/admin`), sign in with your email code, and issue your first invite codes. Use one yourself in the game (`?invite=CODE`) to become the city's first resident.
-
-Restart `npm run dev`, and sign-in, invites, applications, profiles, connect and chat all work. The schema was tested end to end (invites, joining, connecting, chatting, and strangers being kept out of other people's chats and applications).
-
-### 5. The live city (optional)
-
-The live city is a small Cloudflare Workers + Durable Objects server in `realtime/`.
+Seeing other readers walk in real time needs a small Cloudflare Workers server in `realtime/`:
 
 ```bash
 npm --prefix realtime install
-# put your Supabase URL and publishable key in realtime/wrangler.toml (the YOUR_… placeholders)
 npm run rt:dev          # serves it at http://localhost:8787
 ```
 
-Then set `NEXT_PUBLIC_REALTIME_URL=http://localhost:8787` in `.env.local` and restart `npm run dev`. To deploy it, see `realtime/wrangler.toml` and run `npm --prefix realtime run deploy:production` with your own Cloudflare account.
+Set `NEXT_PUBLIC_REALTIME_URL=http://localhost:8787` in `.env.local` and restart `npm run dev`. Deploying it is step 3 of [docs/GO-LIVE.md](docs/GO-LIVE.md).
 
-### 6. Test and build for production
+### Tests and production build
 
 ```bash
 npm test                 # unit tests (vitest)
@@ -197,93 +88,41 @@ npm run build            # production build
 npm start                # serve the production build at http://localhost:3000
 ```
 
-The app is a standard Next.js app and deploys to [Vercel](https://vercel.com) or any Node host. Add the same environment variables in your host's settings.
+GitHub Actions runs the same checks on every push and pull request to `main` (`.github/workflows/checks.yml`).
 
----
+### Refreshing the Cubbon Park map
 
-## Build your own city
+The park comes from `src/data/cubbon-osm.json`, made from OpenStreetMap by the **Trace Cubbon Park map** workflow (`.github/workflows/trace-cubbon.yml`, run by hand from the Actions tab). It commits a fresh trace to the branch it runs on. What the map didn't have, and every look that was approximated, is listed in:
 
-This is what the foundation is for. The short version:
-
-1. **Name it.** Change the site's name, title, description and address in `src/lib/site.ts`, and the city name in the HUD (`src/game/hud/HUD.tsx`) and the web app manifest (`src/app/manifest.ts`).
-2. **Set the clock.** The day/night cycle follows Bengaluru time. Change the offset in `bengaluruHour()` in `src/game/scene/daylight.ts`.
-3. **Draw your districts.** Each district lives in `src/game/districts/`, and the list of districts with their names and colours is in `src/game/districts/registry.ts`.
-4. **Build your streets.** Buildings are assembled from the kit in `src/game/world/kit.tsx` (walls, windows, balconies, signs, awnings and more) and placed in `src/game/layout.ts`.
-5. **Paint it.** The whole city's colours are one palette in `src/lib/palette.ts`.
-6. **Dress your people.** Character styles are in `src/game/characters/roster.ts`, and the models are GLB files in `public/models/characters/`.
-7. **Bring your people in.** Replace the sample residents in `src/game/people/profiles.ts`, or connect Supabase for real profiles.
-
-Much of the city identity is **hardcoded today**, not configurable: Bengaluru appears in about 35 places in `src/`, from Kannada street names to the clock. [CUSTOMIZATION.md](CUSTOMIZATION.md) walks through every customisation point with real file paths, and proposes a single city config file as a future improvement.
-
----
-
-## Become a city creator
-
-1. **Fork** this repository.
-2. **Build** your city: districts, landmarks, look and sound.
-3. **Customise** the experience for your community.
-4. **Deploy** it to your own domain.
-5. **Share** it with the People of City team: see [SUBMISSIONS.md](SUBMISSIONS.md).
-
-Exceptional projects may be considered for collaboration and potential inclusion in the official People of City ecosystem. Submitting doesn't guarantee inclusion.
-
-## The official repository
-
-This repository is maintained by **Shai Krish** and **Aaqif Shafi** ([aaqifshafi@gmail.com](mailto:aaqifshafi@gmail.com)), who built People of Bengaluru and People of City.
-
-Improvements to the underlying foundation (graphics, gameplay, environments and shared functionality) will be published here over time. Creators build independently in their own forks while pulling in improvements from the official foundation.
-
-## Roadmap
-
-**Available now**
-- A walkable, stylised 3D city with two districts and portal travel
-- Day and night on the real clock, generative music and ambience
-- Characters, name plates, sample residents, and find-someone search
-- Desktop and touch controls
-- With Supabase (starter database included): email-code sign-in, invites, applications and admin review, profiles, status, connect and chat, Day Zero missions
-- With the realtime server: the live city (who's online, live positions)
-
-**Currently exploring**
-- A single city config file, so a new city starts from one file instead of many
-- Clearer extension points for districts and landmarks
-
-**Future possibilities**
-- A shared map of People of City cities
-- Travelling between cities
-- Community-made building kits and character packs
-
-## Community and collaboration
-
-Developers, designers, 3D artists and builders are all welcome.
-
-- **Report a bug:** [open an issue](https://github.com/peopleofcity/peopleofcity/issues/new/choose)
-- **Suggest a feature:** [open an idea](https://github.com/peopleofcity/peopleofcity/issues/new/choose)
-- **Ask a question:** [Discussions](https://github.com/peopleofcity/peopleofcity/discussions)
-- **Submit an improvement:** read [CONTRIBUTING.md](CONTRIBUTING.md), then open a pull request
-- **Showcase your city:** post it in [Discussions](https://github.com/peopleofcity/peopleofcity/discussions) and see [SUBMISSIONS.md](SUBMISSIONS.md)
-- **Report a security issue:** privately, see [SECURITY.md](SECURITY.md)
-
-Please be kind: [Code of Conduct](CODE_OF_CONDUCT.md).
+- [docs/cubbon-buildings.md](docs/cubbon-buildings.md)
+- [docs/cubbon-landmarks.md](docs/cubbon-landmarks.md)
+- [docs/cubbon-ground-walls-and-furniture.md](docs/cubbon-ground-walls-and-furniture.md)
+- [docs/cubbon-signs-and-traffic.md](docs/cubbon-signs-and-traffic.md)
 
 ## Documentation
 
 | | |
 |---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | How the project is put together |
-| [CUSTOMIZATION.md](CUSTOMIZATION.md) | Make it your city, step by step |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute to the foundation |
-| [SUBMISSIONS.md](SUBMISSIONS.md) | Showcase your city |
-| [CHANGELOG.md](CHANGELOG.md) | What changed, release by release |
-| [design.md](design.md) · [sounddesign.md](sounddesign.md) | The art and sound direction |
+| [docs/TESTER-GUIDE.md](docs/TESTER-GUIDE.md) | How to get in and what to test |
+| [docs/FEATURES.md](docs/FEATURES.md) | Every feature, and how sure we are that it works |
+| [docs/GO-LIVE.md](docs/GO-LIVE.md) | The owner's Supabase, Vercel and Cloudflare steps |
+| [docs/EMAIL-SENDER.md](docs/EMAIL-SENDER.md) | Sign-in emails through Brevo |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the code is put together (from People of City) |
+| [CUSTOMIZATION.md](CUSTOMIZATION.md) | Where each city setting lives (from People of City) |
+| [design.md](design.md) · [sounddesign.md](sounddesign.md) | The art and sound direction (from People of City) |
 
-## License
+## Look and data
 
-[GNU AGPL-3.0](LICENSE). Use it, change it and run it. If you run a modified version for others, including as a website, publish your source under the same license.
+Readers of Bengaluru shares the [Personal Book Library](https://github.com/webobite/personal-book-library)'s "reading room" theme: warm paper, ink and one laterite red, Newsreader and Instrument Sans, light or dark with the system. The two are meant to read as one product.
 
-Copyright © 2026 People of City.
+The database columns keep the foundation's names (`role`, `company`, `building`, `previously`, `skills`, `open_to_work`); only the labels changed. The sample readers in `src/game/people/profiles.ts` are fictional, and step aside once 8 real readers have joined.
 
-**Shelves.** Readers can import a shelf from a [Personal Book Library](https://webobite.github.io/personal-book-library/) backup in the YOU panel (V). Only titles, first authors and reading, finished or want-to-read are kept; notes, ratings and progress stay on the reader's device. Anyone who walks up to them sees ON THEIR SHELF. The database side is `supabase/migrations/20261213120000_shelf.sql`.
+## Credits and licence
 
-**Look and missions.** Readers of Bengaluru shares the Personal Book Library's "reading room" theme (warm paper, ink and one laterite red, Newsreader and Instrument Sans, light or dark with the system), so the two read as one product and neither looks like People of Bengaluru. Name plates show the book someone is reading. The first missions (FIRST CHAPTER) are reading ones: put your book up, stock your shelf, visit the State Central Library, say hi to a reader, cross over, and bring a reader. Find (F) also searches shelves.
+**Built on [People of City](https://github.com/peopleofcity/peopleofcity)**, the open foundation behind People of Bengaluru, by Shai Krish and Aaqif Shafi. This is an independent project and is not affiliated with or endorsed by People of City or People of Bengaluru. Forked from the foundation at commit `1ec143b` (23 November 2026), via the public copy at https://github.com/sureshkrishnan-ai/people-of-shrewsbury.
 
-**Going live.** The steps that need the owner's own Supabase, Vercel and Cloudflare accounts are in [docs/GO-LIVE.md](docs/GO-LIVE.md).
+Map data © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Ground heights come from the Copernicus GLO-30 elevation model (details in [docs/cubbon-ground-walls-and-furniture.md](docs/cubbon-ground-walls-and-furniture.md)).
+
+Licence: [GNU AGPL-3.0](LICENSE), the same as the foundation. If you run a modified version for others, including as a website, publish its source under the same licence. The pause menu links to the source.
+
+Companion app: [Personal Book Library](https://github.com/webobite/personal-book-library) (MIT), a separate project whose backups the game can import as a shelf.
