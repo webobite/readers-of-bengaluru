@@ -21,7 +21,8 @@ import {
   VS_FORECOURT,
   cubbonColliders,
   findClear,
-  standAt,
+  rectFree,
+  standAt as standOnMap,
   vsAt,
 } from './layout'
 import './nature' // plants the park and adds its trunks to the colliders
@@ -48,6 +49,21 @@ function surface(x: number, z: number): Surface {
 
 const facing = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z)
 /** A slot near (x, z) that a reader can stand on, looking at (tx, tz). */
+/** Is a street collider (wall, gate post, bench, lamp...) within half a metre of (x, z)? */
+const onStreetThing = (x: number, z: number) =>
+  streetColliders.some((b) => b.max[1] > 0.3 && x > b.min[0] - 0.5 && x < b.max[0] + 0.5 && z > b.min[2] - 0.5 && z < b.max[2] + 0.5)
+/** The nearest spot a reader can stand on, clear of the buildings and of the mapped walls and furniture. */
+function standAt(x: number, z: number, reach = 12): XZ {
+  const [mx, mz] = standOnMap(x, z)
+  if (!onStreetThing(mx, mz)) return [mx, mz]
+  for (let r = 0.5; r <= reach; r += 0.5)
+    for (let a = 0; a < 16; a++) {
+      const cx = Math.round((mx + Math.cos((a * PI) / 8) * r) * 10) / 10
+      const cz = Math.round((mz + Math.sin((a * PI) / 8) * r) * 10) / 10
+      if (rectFree(cx, cz, 0.6, 0.6) && !onStreetThing(cx, cz)) return [cx, cz]
+    }
+  return [mx, mz]
+}
 const slot = (x: number, z: number, tx: number, tz: number): [number, number, number] => {
   const [sx, sz] = standAt(x, z)
   return [sx, sz, Math.round(facing(sx, sz, tx, tz) * 100) / 100]
@@ -91,7 +107,8 @@ function mapped(name: string): XZ | null {
 }
 /** Stand at the nearest open ground to (x, z), looking at (tx, tz). */
 const near = (x: number, z: number, tx = x, tz = z) => {
-  const [sx, sz] = findClear(Math.round(x * 2) / 2, Math.round(z * 2) / 2, 0.6, 0.6, false, 30)
+  const [fx, fz] = findClear(Math.round(x * 2) / 2, Math.round(z * 2) / 2, 0.6, 0.6, false, 30)
+  const [sx, sz] = standAt(fx, fz)
   return { x: sx, z: sz, face: Math.round(facing(sx, sz, tx, tz) * 100) / 100 }
 }
 const fromSlot = ([x, z, face]: [number, number, number]) => ({ x, z, face })

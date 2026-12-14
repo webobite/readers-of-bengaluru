@@ -73,7 +73,10 @@ describe('Cubbon Park green', () => {
     expect(p.length).toBeGreaterThan(20)
     expect(p[0]).toEqual(p[p.length - 1])
     expect(p.every(([x, z]) => inRing(x, z, BAL_BHAVAN!.ring))).toBe(true)
-    expect(p.every(([x, z]) => groundAt(x, z) !== G.Water && groundAt(x, z) !== G.Road)).toBe(true)
+    expect(p.every(([x, z]) => groundAt(x, z) !== G.Water)).toBe(true)
+    // a loop we drew keeps off the roads; the mapped track is the map's own line, and at 1:6 the
+    // roads beside it are drawn wider than the gap the real track keeps from them
+    if (!TRAIN_TRACK.mapped) expect(p.every(([x, z]) => groundAt(x, z) !== G.Road)).toBe(true)
     // the cars stay on the line
     for (const d of [0, 7.3, 21, 40, 999]) {
       const c = alongTrack(d)

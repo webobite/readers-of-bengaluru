@@ -31,6 +31,7 @@ describe('Cubbon Park', () => {
       ['arrival', cubbon.arrival.x, cubbon.arrival.z],
       ...cubbon.breaks.map((b, i): [string, number, number] => [`break ${i}`, b.x, b.z]),
       ...Object.entries(cubbon.spots).flatMap(([id, s]) => s.slots.map(([x, z], i): [string, number, number] => [`${id} ${i}`, x, z])),
+      ...(cubbon.places ?? []).map((p): [string, number, number] => [`place ${p.id}`, p.x, p.z]),
       ...PEOPLE.filter((p) => p.location === 'Cubbon Park').flatMap((p): [string, number, number][] =>
         p.spot ? [[p.id, p.spot.x, p.spot.z]] : (p.path ?? []).map(([x, z], i) => [`${p.id} path ${i}`, x, z]),
       ),

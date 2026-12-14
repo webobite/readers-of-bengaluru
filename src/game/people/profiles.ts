@@ -161,7 +161,7 @@ export const PEOPLE: Profile[] = [
     openToWork: false,
     links: {},
     character: 'hero',
-    spot: { x: -88.5, z: 6.5, face: PI },
+    spot: { x: -88.5, z: 7.5, face: PI },
   },
   // --- Koramangala ---------------------------------------------------------------------
   {
