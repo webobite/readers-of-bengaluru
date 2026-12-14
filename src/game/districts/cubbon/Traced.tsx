@@ -5,11 +5,11 @@ import { useMemo } from 'react'
 import { C, UI } from '@/lib/palette'
 import { BASE } from '../../layout'
 import { mat, texMat } from '../../materials'
-import { plane } from '../../geometry'
 import { asphaltTex, grassTex, repeated } from '../../textures'
 import { Box, Cyl, Sign } from '../../world/kit'
 import { HALF, PARK, ROADS, FOOTPATHS, TRACED, type TracedLine, type XZ } from './map'
 import { BUILDINGS, THINGS, type Building, type Thing } from './layout'
+import { EDGE, drapePositions, footY, heightAt, riseUnder, tessellate } from './terrain'
 
 // Draws the OpenStreetMap trace: the ground (lawns, pitches, water, roads, paths) and every
 // traced building and street object. Data © OpenStreetMap contributors, ODbL.
@@ -73,18 +73,57 @@ export function ribbons(lines: TracedLine[], y: number, uv = 10) {
       }
     }
   }
-  return finish(pos, uvs)
+  return finish(pos, uvs, 3)
 }
 
-function finish(pos: number[], uvs: number[]) {
+/** Cut into small triangles and laid onto the ground's slopes (terrain.ts), so no flat sheet cuts through a rise. */
+function finish(flatPos: number[], flatUvs: number[], cut = 2.5) {
+  const t = tessellate(flatPos, flatUvs, cut)
+  const pos = new Float32Array(t.pos)
+  drapePositions(pos)
   const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
-  const n = new Float32Array(pos.length)
-  for (let i = 1; i < n.length; i += 3) n[i] = 1
-  g.setAttribute('normal', new THREE.BufferAttribute(n, 3))
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(t.uvs!, 2))
+  g.computeVertexNormals()
   g.computeBoundingSphere()
   return g
+}
+
+/** A square of ground, `half` each way from the middle, in `cell` squares, laid onto the slopes at `y` above them. */
+export function groundSheet(half: number, cell: number, y: number, uv = 4) {
+  const n = Math.ceil((half * 2) / cell)
+  const pos = new Float32Array((n + 1) * (n + 1) * 3)
+  const uvs = new Float32Array((n + 1) * (n + 1) * 2)
+  for (let j = 0; j <= n; j++)
+    for (let i = 0; i <= n; i++) {
+      const x = -half + (i * half * 2) / n
+      const z = -half + (j * half * 2) / n
+      const k = j * (n + 1) + i
+      pos.set([x, y + heightAt(x, z), z], k * 3)
+      uvs.set([x / uv, z / uv], k * 2)
+    }
+  const idx = new Uint32Array(n * n * 6)
+  let q = 0
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const a = j * (n + 1) + i
+      idx.set([a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2], q)
+      q += 6
+    }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
+  g.setIndex(new THREE.BufferAttribute(idx, 1))
+  g.computeVertexNormals()
+  g.computeBoundingSphere()
+  return g
+}
+
+/** The flat land beyond the district, with a hole where the sloping ground is. */
+function farLand(half: number, hole: number) {
+  const outer = new THREE.Shape([new THREE.Vector2(-half, -half), new THREE.Vector2(half, -half), new THREE.Vector2(half, half), new THREE.Vector2(-half, half)])
+  outer.holes.push(new THREE.Path([new THREE.Vector2(-hole, -hole), new THREE.Vector2(-hole, hole), new THREE.Vector2(hole, hole), new THREE.Vector2(hole, -hole)]))
+  return new THREE.ShapeGeometry(outer)
 }
 
 const near = (ring: XZ[]) => ring.some(([x, z]) => Math.abs(x) < EXT && Math.abs(z) < EXT)
@@ -111,6 +150,7 @@ const AREA_LOOK: Record<string, { c: string | 'lawn'; layer: number }> = {
 }
 
 export function TracedGround() {
+  const [farGeo, aroundGeo, pavingGeo] = useMemo(() => [farLand(700, EDGE - 1), groundSheet(EDGE, 5, -0.05), groundSheet(EXT, 2, BASE)], [])
   const parts = useMemo(() => {
     const out: { key: string; geo: THREE.BufferGeometry; m: THREE.Material }[] = []
     const lawn = texMat('cubbon-lawn-world', () => repeated(grassTex(), 1, 1), { rough: 0.95 })
@@ -124,21 +164,23 @@ export function TracedGround() {
     out.push({ key: 'park', geo: flat([PARK.ring], BASE + 0.02), m: lawn })
     for (const [key, rings] of groups) {
       const [layer, c] = key.split('|')
-      out.push({ key, geo: flat(rings, BASE + 0.02 + Number(layer) * 0.008), m: c === 'lawn' ? lawn : mat(c, { rough: 0.95, grade: false }) })
+      out.push({ key, geo: flat(rings, BASE + 0.02 + Number(layer) * 0.012), m: c === 'lawn' ? lawn : mat(c, { rough: 0.95, grade: false }) })
     }
     const asphalt = texMat('cubbon-asphalt-world', () => repeated(asphaltTex(), 1, 1), { rough: 0.92, vary: true })
-    out.push({ key: 'roads', geo: ribbons(ROADS, BASE + 0.07), m: asphalt })
+    out.push({ key: 'roads', geo: ribbons(ROADS, BASE + 0.085), m: asphalt })
     const steps = FOOTPATHS.filter((l) => l.kind === 'steps')
     const inParkPaths = FOOTPATHS.filter((l) => l.kind !== 'steps')
-    out.push({ key: 'paths', geo: ribbons(inParkPaths, BASE + 0.08), m: mat(C.PATH, { rough: 0.95, grade: false }) })
-    out.push({ key: 'steps', geo: ribbons(steps, BASE + 0.085), m: mat(C.KOTA, { rough: 0.9, grade: false }) })
+    out.push({ key: 'paths', geo: ribbons(inParkPaths, BASE + 0.095), m: mat(C.PATH, { rough: 0.95, grade: false }) })
+    out.push({ key: 'steps', geo: ribbons(steps, BASE + 0.1), m: mat(C.KOTA, { rough: 0.9, grade: false }) })
     return out
   }, [])
   return (
     <>
-      <mesh geometry={plane(1400, 1400)} material={mat('#8FA765', { grade: false })} position={[0, -0.05, 0]} rotation={[-PI / 2, 0, 0]} />
+      <mesh geometry={farGeo} material={mat('#8FA765', { grade: false })} position={[0, -0.05, 0]} rotation={[-PI / 2, 0, 0]} />
+      {/* the land around the district, easing from its slopes back to level */}
+      <mesh geometry={aroundGeo} material={mat('#8FA765', { grade: false })} receiveShadow />
       {/* the city's paving, everywhere the trace has nothing else */}
-      <mesh geometry={plane(EXT * 2, EXT * 2)} material={mat('#C2B8A6', { rough: 0.95, grade: false })} position={[0, BASE, 0]} rotation={[-PI / 2, 0, 0]} receiveShadow />
+      <mesh geometry={pavingGeo} material={mat('#C2B8A6', { rough: 0.95, grade: false })} receiveShadow />
       {parts.map((p) => (
         <mesh key={p.key} geometry={p.geo} material={p.m} receiveShadow />
       ))}
@@ -190,8 +232,11 @@ export function buildingGeometry(list: Building[]) {
       area += ax * bz - bx * az
     }
     const ring = area > 0 ? [...b.ring].reverse() : b.ring
-    const y0 = b.style === 'roof' ? BASE + b.h - 0.35 : BASE
-    const top = BASE + b.h
+    // stand on the lowest ground under it; on a slope the walls start that much lower (run into the rise)
+    const foot = footY(b.ring)
+    const sink = riseUnder(b.ring) > 0.05 ? 0.1 : 0
+    const y0 = b.style === 'roof' ? foot + b.h - 0.35 : foot - sink
+    const top = foot + b.h
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i]
       const e = ring[(i + 1) % ring.length]
@@ -204,8 +249,8 @@ export function buildingGeometry(list: Building[]) {
         continue
       }
       // a plinth, then storeys of wall and glass, then a parapet (in the band colour, if any)
-      let y = BASE
-      quad(a, e, y, y + 0.6, nx, nz, look.band ?? wall)
+      let y = foot
+      quad(a, e, y0, y + 0.6, nx, nz, look.band ?? wall)
       y += 0.6
       while (y + 1.3 <= top - 0.5) {
         quad(a, e, y, y + 0.35, nx, nz, wall)

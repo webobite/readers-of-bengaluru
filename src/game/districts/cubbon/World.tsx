@@ -38,6 +38,8 @@ import {
 } from './layout'
 import { CourtSign, Palm, Pine, TracedBuildings, TracedGround, TracedThings } from './Traced'
 import { CubbonLife } from './life/Life'
+import './ground'
+import { heightAt } from './terrain'
 
 const PI = Math.PI
 /** The library's red (the State Central Library is painted a deep Pompeian red with white trim). */
@@ -459,7 +461,8 @@ export function CubbonWorld() {
     <>
       <TracedGround />
       <TracedBuildings />
-      <StaticMerge>
+      {/* everything in here is drawn on flat ground and laid onto the real slopes as it merges (terrain.ts) */}
+      <StaticMerge ground={heightAt}>
         <Forecourts />
         <TracedThings />
         <CourtSign {...HC_SIGN} />
@@ -495,7 +498,9 @@ export function CubbonWorld() {
         )}
         <Background seed={157} metro={null} spread={2.6} clear={168} />
       </StaticMerge>
-      <Portal pose={CUBBON_PORTAL} />
+      <group position={[0, heightAt(CUBBON_PORTAL.x, CUBBON_PORTAL.z), 0]}>
+        <Portal pose={CUBBON_PORTAL} />
+      </group>
       <CubbonLife />
     </>
   )

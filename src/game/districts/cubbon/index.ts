@@ -1,5 +1,4 @@
 import { registerDistrict, type Place, type PlaceKind, type Surface } from '../active'
-import { BASE } from '../../layout'
 import {
   BANDSTAND,
   BUILDINGS,
@@ -26,6 +25,7 @@ import {
   vsAt,
 } from './layout'
 import { drawCubbonMap } from './minimap'
+import { groundY, onSlope } from './ground'
 import { G, HALF, HC_OUTLINE, PARK, POINTS, TRACED, bounds, centroid, groundAt, inRing, type XZ } from './map'
 
 // Cubbon Park on the real map, traced from OpenStreetMap (map.ts, layout.ts): the reading district,
@@ -138,8 +138,9 @@ const PLACES: Place[] = [
 
 registerDistrict({
   id: 'cubbon',
-  colliders: cubbonColliders,
-  ground: (x, z) => BASE + (Math.hypot(x - CUBBON_PORTAL.x, z - CUBBON_PORTAL.z) < PLINTH ? 0.1 : 0),
+  // on the real slopes (terrain.ts): colliders moved onto the ground, feet on it
+  colliders: onSlope(cubbonColliders),
+  ground: (x, z) => groundY(x, z) + (Math.hypot(x - CUBBON_PORTAL.x, z - CUBBON_PORTAL.z) < PLINTH ? 0.1 : 0),
   surface,
   // the small and particular first: the first one you stand within names where you are
   landmarks: [

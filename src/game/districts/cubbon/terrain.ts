@@ -221,36 +221,41 @@ export function onGround<T extends { min: number[]; max: number[] }>(b: T): T {
 // --- laying flat ground geometry onto the slopes --------------------------------------------------
 
 /** Splits triangles (x, y, z per vertex, three vertices each) until no edge is longer than `max`. */
-export function tessellate(pos: number[], uvs: number[] | null, max = 1.5) {
+export function tessellate(pos: ArrayLike<number>, uvs: ArrayLike<number> | null, max = 1.5) {
   const outP: number[] = []
   const outU: number[] = []
   const m2 = max * max
-  const stack: number[][] = []
-  for (let t = 0; t < pos.length; t += 9) {
-    const u = uvs ? uvs.slice((t / 3) * 2, (t / 3) * 2 + 6) : [0, 0, 0, 0, 0, 0]
-    stack.push([...pos.slice(t, t + 9), ...u])
-  }
-  while (stack.length) {
-    const v = stack.pop()!
-    const P = (k: number) => [v[k * 3], v[k * 3 + 1], v[k * 3 + 2]]
-    const U = (k: number) => [v[9 + k * 2], v[10 + k * 2]]
-    const d = (a: number, b: number) => (v[a * 3] - v[b * 3]) ** 2 + (v[a * 3 + 2] - v[b * 3 + 2]) ** 2
-    const e = [d(0, 1), d(1, 2), d(2, 0)]
-    const k = e.indexOf(Math.max(...e))
-    if (e[k] <= m2) {
-      outP.push(...v.slice(0, 9))
-      outU.push(...v.slice(9, 15))
-      continue
+  // one vertex: x, y, z, u, v
+  const split = (a: number[], b: number[], c: number[], depth: number): void => {
+    const ab = (a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2
+    const bc = (b[0] - c[0]) ** 2 + (b[2] - c[2]) ** 2
+    const ca = (c[0] - a[0]) ** 2 + (c[2] - a[2]) ** 2
+    const top = Math.max(ab, bc, ca)
+    if (top <= m2 || depth > 24) {
+      for (const v of [a, b, c]) {
+        outP.push(v[0], v[1], v[2])
+        outU.push(v[3], v[4])
+      }
+      return
     }
-    // split the longest edge at its middle: two triangles, same winding
-    const a = k
-    const b = (k + 1) % 3
-    const c = (k + 2) % 3
-    const mp = P(a).map((q, i) => (q + P(b)[i]) / 2)
-    const mu = U(a).map((q, i) => (q + U(b)[i]) / 2)
-    stack.push([...P(a), ...mp, ...P(c), ...U(a), ...mu, ...U(c)])
-    stack.push([...mp, ...P(b), ...P(c), ...mu, ...U(b), ...U(c)])
+    // halve the longest edge: two triangles, same winding
+    const mid = (p: number[], q: number[]) => p.map((x, i) => (x + q[i]) / 2)
+    if (top === ab) {
+      const m = mid(a, b)
+      split(a, m, c, depth + 1)
+      split(m, b, c, depth + 1)
+    } else if (top === bc) {
+      const m = mid(b, c)
+      split(b, m, a, depth + 1)
+      split(m, c, a, depth + 1)
+    } else {
+      const m = mid(c, a)
+      split(c, m, b, depth + 1)
+      split(m, a, b, depth + 1)
+    }
   }
+  const vert = (k: number) => [pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2], uvs ? uvs[k * 2] : 0, uvs ? uvs[k * 2 + 1] : 0]
+  for (let t = 0; t < pos.length / 3; t += 3) split(vert(t), vert(t + 1), vert(t + 2), 0)
   return { pos: outP, uvs: uvs ? outU : null }
 }
 
