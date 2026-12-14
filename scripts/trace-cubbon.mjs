@@ -24,11 +24,17 @@ const QUERY = `[out:json][timeout:120];
   node["historic"](${b}); node["tourism"](${b}); node["railway"="subway_entrance"](${b});
   node["amenity"~"^(fountain|library|place_of_worship|toilets)$"](${b});
   node["natural"="tree"](${b});
+  way["barrier"](${b}); node["barrier"~"^(gate|lift_gate|entrance|turnstile)$"](${b}); node["entrance"](${b});
+  way["building:part"](${b}); relation["building:part"](${b});
+  way["railway"](${b}); way["man_made"](${b}); node["man_made"](${b}); way["waterway"](${b});
+  node["highway"~"^(street_lamp|bus_stop|traffic_signals|crossing)$"](${b});
+  node["amenity"~"^(bench|waste_basket|drinking_water|shelter|bicycle_parking|parking_entrance)$"](${b});
+  node["leisure"](${b}); node["natural"~"^(rock|stone|peak)$"](${b});
 );
 out geom;`
 
 /** Tags the game reads; everything else is dropped to keep the file small. */
-const KEEP = ['name', 'species', 'denotation', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area']
+const KEEP = ['name', 'species', 'denotation', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area', 'barrier', 'entrance', 'building:part', 'building:colour', 'building:material', 'building:min_level', 'min_height', 'roof:shape', 'roof:colour', 'roof:levels', 'roof:height', 'man_made', 'waterway', 'access', 'lamp_type', 'shelter', 'route_ref', 'crossing', 'gauge', 'service', 'ele', 'material']
 
 async function overpass() {
   const errors = []
