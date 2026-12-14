@@ -60,10 +60,14 @@ function farBlocks(): Far[] {
   return out.filter(([, z]) => Math.abs(z - metroZ) > 11)
 }
 
+let SPREAD = 1
+/** With a spread, anything that would land inside the playable square is left out. */
+const insidePlay = (x: number, z: number) => SPREAD > 1 && Math.abs(x * SPREAD) < 118 && Math.abs(z * SPREAD) < 118
+
 function FarBlock({ b: [x, z, w, d, h, wall] }: { b: Far }) {
   const m = texMat(`far|${wall}|${w}|${h}`, () => repeated(farFacadeTex(wall), w / 6, h / 6.4), { rough: 0.9, grade: true })
   return (
-    <group position={[x, 0.15, z]}>
+    <group position={[x * SPREAD, 0.15, z * SPREAD]}>
       <mesh geometry={rbox(w, h, d, 0.15)} material={m} position={[0, h / 2, 0]} castShadow receiveShadow />
       <mesh geometry={rbox(w + 0.2, 0.7, d + 0.2, 0.08)} material={mat(C.WALL_WHITE)} position={[0, h + 0.35, 0]} />
       <mesh geometry={rbox(1.4, 1.4, 1.4, 0.3)} material={mat(C.TANK, { grade: false })} position={[w / 4, h + 1.4, -d / 4]} />
@@ -104,26 +108,30 @@ function TreeMasses() {
     const d = 58 + r() * 48
     const x = Math.cos(a) * d
     const z = Math.sin(a) * d
-    if (Math.abs(x) < 9 || Math.abs(z) < 9) continue
+    if (Math.abs(x) < 9 || Math.abs(z) < 9 || insidePlay(x, z)) continue
     pts.push([x, z, 1.1 + r() * 0.6, 200 + i])
   }
   return (
     <>
       {pts.map(([x, z, s, seed]) => (
-        <RainTree key={seed} p={[x, 0.15, z]} s={s} seed={200 + (seed % 5)} detail={2} />
+        <RainTree key={seed} p={[x * SPREAD, 0.15, z * SPREAD]} s={s} seed={200 + (seed % 5)} detail={2} />
       ))}
     </>
   )
 }
 
-/** Distant city. `seed` varies the far blocks; `metro` places the viaduct (z) or omits it. */
-export function Background({ seed = 77, metro = METRO_Z as number | null }: { seed?: number; metro?: number | null } = {}) {
+/**
+ * Distant city. `seed` varies the far blocks; `metro` places the viaduct (z) or omits it;
+ * `spread` pushes the far blocks and tree masses out for a district larger than the usual square.
+ */
+export function Background({ seed = 77, metro = METRO_Z as number | null, spread = 1 }: { seed?: number; metro?: number | null; spread?: number } = {}) {
   SEED = seed
+  SPREAD = spread
   metroZ = metro ?? 9999
   return (
     <>
       {metro !== null && <MetroViaduct />}
-      {farBlocks().map((b, i) => (
+      {farBlocks().filter(([x, z]) => !insidePlay(x, z)).map((b, i) => (
         <FarBlock key={i} b={b} />
       ))}
       <Skyline />

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import './districts/cubbon'
-import { getDistrict } from './districts/active'
+import { activateDistrict, getDistrict } from './districts/active'
+import { CITED, ORIGIN, toGame } from './districts/cubbon/geo'
+import { HIGH_COURT, VIDHANA, onRoad } from './districts/cubbon/layout'
+import { findPath } from './nav'
+import { boundsOf } from '@shared/net/config'
 import { DISTRICTS, homeDistrict } from './districts/registry'
 import { PEOPLE } from './people/profiles'
 import { LIBRARIES, getLibrary, mapUrl } from './libraries/data'
@@ -38,6 +42,29 @@ describe('Cubbon Park', () => {
     expect(linked.map((l) => l.library)).toEqual(['state-central-library', 'indira-priyadarshini-childrens-library'])
     for (const l of linked) expect(getLibrary(l.library)?.area).toBe('Cubbon Park')
     expect(mapUrl('state-central-library')).toBe('https://webobite.github.io/personal-book-library/#/libraries/state-central-library')
+  })
+
+  it('puts the real map at 1:6 with north up', () => {
+    expect(toGame(ORIGIN.lat, ORIGIN.lng)).toEqual({ x: 0, z: 0 })
+    const vs = toGame(CITED.vidhanaSoudha.lat, CITED.vidhanaSoudha.lng)
+    const scl = toGame(CITED.stateCentralLibrary.lat, CITED.stateCentralLibrary.lng)
+    // Vidhana Soudha is about 600 m north of the State Central Library: 100 game metres
+    expect(scl.z - vs.z).toBeGreaterThan(90)
+    expect(scl.z - vs.z).toBeLessThan(105)
+    expect(Math.abs(scl.x - vs.x)).toBeLessThan(2)
+    // the High Court faces Vidhana Soudha across the road with the metro under it
+    const metro = toGame(CITED.ambedkarStation.lat, CITED.ambedkarStation.lng)
+    expect(onRoad(metro.x, metro.z)).toBe(true)
+    expect(VIDHANA.x + VIDHANA.w / 2).toBeLessThan(metro.x)
+    expect(HIGH_COURT.x - HIGH_COURT.w / 2).toBeGreaterThan(metro.x)
+  })
+
+  it('fits inside its own world size, and every spot can be walked to from where you arrive', () => {
+    const half = boundsOf('cubbon')
+    const places = [...cubbon.landmarks.map((l) => [l.label, l.x, l.z] as const), ...Object.entries(cubbon.spots).flatMap(([id, s]) => s.slots.map(([x, z]) => [id, x, z] as const))]
+    for (const [, x, z] of places) expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThan(half - 2)
+    activateDistrict('cubbon')
+    for (const [id, s] of Object.entries(cubbon.spots)) expect(findPath(cubbon.arrival.x, cubbon.arrival.z, s.slots[0][0], s.slots[0][1]), id).not.toBeNull()
   })
 
   it('keeps every missing fact as a note, never a made-up value', () => {

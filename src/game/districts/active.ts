@@ -1,5 +1,6 @@
 import type { AABB } from '../layout'
 import type { DistrictId } from './registry'
+import { boundsOf } from '@shared/net/config'
 
 // The currently loaded district. Collision, routing, footsteps, landmarks and
 // people all read from here, so only one district exists at a time.
@@ -39,6 +40,9 @@ export const registerDistrict = (d: DistrictDef) => registry.set(d.id, d)
 export const getDistrict = (id: DistrictId) => registry.get(id)!
 
 export const active = { def: null as unknown as DistrictDef }
+
+/** Half-size of the loaded district (shared/net/config.ts DISTRICT_BOUNDS). */
+export const activeBounds = () => boundsOf(active.def?.id ?? '')
 
 const listeners = new Set<(d: DistrictDef) => void>()
 export const onDistrictChange = (fn: (d: DistrictDef) => void) => (listeners.add(fn), () => listeners.delete(fn))

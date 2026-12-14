@@ -28,6 +28,7 @@ import {
   type QEntry,
 } from '../../shared/net/protocol'
 import { checkMove, firstMove, type MoveState } from '../../shared/net/validate'
+import { boundsOf, parseRoom } from '../../shared/net/config'
 import { member } from './auth'
 import { cityOf, type Env } from './env'
 
@@ -138,7 +139,8 @@ export class Room extends DurableObject<Env> {
     if (!seat.hello) return
 
     const now = Date.now()
-    const next = seat.move ? checkMove(seat.move, m.x, m.z, now) : firstMove(m.x, m.z, now)
+    const bounds = boundsOf(parseRoom(this.name)?.district ?? '')
+    const next = seat.move ? checkMove(seat.move, m.x, m.z, now, bounds) : firstMove(m.x, m.z, now, bounds)
     if (!next) {
       if (seat.move) send(ws, encodeCorrect(seat.move.x, seat.move.z))
       return

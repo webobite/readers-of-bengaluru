@@ -10,6 +10,7 @@ import { flag, quality, showQualityDebug, useDebugToggles } from '../device'
 import { daylight, tickDaylight, useClock } from './time'
 import { lights } from '../materials'
 import { lightsOn } from './daylight'
+import { active } from '../districts/active'
 
 const SHADOWS = flag('shadows') // diagnostics: 'off' | 'static'
 
@@ -96,7 +97,11 @@ export function Lighting() {
       const v = Math.round(p.dot(LIGHT_Y) / texel) * texel
       // no component along the sun: depth values in the shadow map never drift
       _center.copy(LIGHT_X).multiplyScalar(u).addScaledVector(LIGHT_Y, v)
-    } else _center.set(0, 0, 0)
+    } else {
+      // the intro orbits the district's own centre (the big real-map park doesn't orbit 0, 0)
+      const o = active.def?.orbit
+      _center.set(o?.[0] ?? 0, 0, o?.[2] ?? 0)
+    }
     s.position.copy(_center).addScaledVector(SUN_DIR, 130)
     s.target.position.copy(_center)
     s.target.updateMatrixWorld()

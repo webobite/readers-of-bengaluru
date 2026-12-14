@@ -57,7 +57,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'designer',
-    spot: { x: -4.6, z: -11.4, face: 0.2 },
+    spot: { x: -75.6, z: 33.8, face: 0.2 },
   },
   {
     id: 'priya',
@@ -71,7 +71,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'founder',
-    spot: { x: -29.8, z: 17.4, face: 0.6 },
+    spot: { x: -87.8, z: 58.4, face: 0.6 },
   },
   {
     id: 'nikhil',
@@ -91,7 +91,7 @@ export const PEOPLE: Profile[] = [
     openToWork: false,
     links: {},
     character: 'investor',
-    spot: { x: 21.6, z: 7.9, face: 0.1 },
+    spot: { x: -43.4, z: 46.9, face: 0.1 },
   },
   {
     id: 'vikram',
@@ -110,8 +110,8 @@ export const PEOPLE: Profile[] = [
     links: {},
     character: 'pm',
     path: [
-      [-30, 1.6],
-      [30, 1.6],
+      [-30, 40],
+      [30, 40],
     ],
     pause: 2,
   },
@@ -129,9 +129,9 @@ export const PEOPLE: Profile[] = [
     links: {},
     character: 'creative',
     path: [
-      [38, 7],
-      [38, 20.2],
-      [26, 20.2],
+      [1, 16],
+      [1, 3.2],
+      [-11, 3.2],
     ],
     pause: 2.5,
   },
@@ -147,7 +147,7 @@ export const PEOPLE: Profile[] = [
     openToWork: true,
     links: {},
     character: 'bot',
-    spot: { x: 31.8, z: -15, face: PI },
+    spot: { x: 48.8, z: -29, face: PI },
   },
   {
     id: 'aishwarya',
@@ -161,7 +161,7 @@ export const PEOPLE: Profile[] = [
     openToWork: false,
     links: {},
     character: 'hero',
-    spot: { x: -28.4, z: -13.8, face: PI },
+    spot: { x: -43.4, z: 22.2, face: PI },
   },
   // --- Koramangala ---------------------------------------------------------------------
   {

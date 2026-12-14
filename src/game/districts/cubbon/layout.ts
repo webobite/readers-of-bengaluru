@@ -1,123 +1,231 @@
 import { BASE, type AABB, type TreeSpec } from '../../layout'
 import { portalColliders } from '../koramangala'
+import { CITED, bld, toGame } from './geo'
 
-// Cubbon Park: the reading district, and where the city starts.
-// A car-free avenue runs along X. North of it, the red State Central Library, the
-// Children's Library and the bamboo grove. South of it, the portal, the book stalls,
-// the bandstand and the reading lawn. Everything else is lawn under big trees.
+// Cubbon Park on the real map, at 1:6 (geo.ts). −Z is north, +X is east.
 //
-//   North (−Z): Children's Library · STATE CENTRAL LIBRARY · bamboo grove
-//   the avenue runs along X (walkers only)
-//   South (+Z): reading lawn · PORTAL PLAZA · book stalls · bandstand
+//   north-west: VIDHANA SOUDHA, facing east across Ambedkar Veedhi to the HIGH COURT,
+//               with Dr. B.R. Ambedkar metro station under the road between them
+//   north-east: Ambedkar Veedhi runs on to CUBBON PARK metro station and the Tejas
+//   the park:   STATE CENTRAL LIBRARY in the west, the bandstand in the middle,
+//               the bamboo grove in the east, a walking avenue across the south
+//
+// Positions marked CITED come from a published coordinate (geo.ts CITED). Positions
+// marked APPROX are placed from descriptions ("opposite", "beside", "near the entrance")
+// and will be replaced by the OpenStreetMap trace. Things marked GAME are this game's own
+// (book stalls, the reading lawn, the portal) and have no real position.
 
-export const AVENUE = 4 // half-width of the walking avenue (|z|)
+export type Rect = [x0: number, x1: number, z0: number, z1: number]
 
-export const CUBBON_PORTAL = { x: 0, z: 19, face: Math.PI } // faces the avenue
+const VS_AT = toGame(CITED.vidhanaSoudha.lat, CITED.vidhanaSoudha.lng)
+const AMBEDKAR_AT = toGame(CITED.ambedkarStation.lat, CITED.ambedkarStation.lng)
+const CUBBON_STN_AT = toGame(CITED.cubbonParkStation.lat, CITED.cubbonParkStation.lng)
+const SCL_AT = toGame(CITED.stateCentralLibrary.lat, CITED.stateCentralLibrary.lng)
 
-/** Centre of each building; its front faces the avenue (+Z). */
-export const LIBRARY = { x: 0, z: -24, w: 26, d: 14, porch: 3 }
-export const CHILDRENS = { x: -30, z: -22, w: 13, d: 10 }
+// --- roads -----------------------------------------------------------------------------
 
-/** Book stalls just south of the avenue, fronts facing it (−Z). */
-export const STALL_Z = 10.5
-export const STALL = { w: 5, d: 3 }
-export const STALLS = [
-  { x: 13, wall: '#2F4A3A', title: 'SECOND-HAND BOOKS', kn: 'ಹಳೆಯ ಪುಸ್ತಕಗಳು', sub: 'BUY · SELL · SWAP', a: '#F3EDE1', b: '#2F4A3A', seed: 601 },
-  { x: 19, wall: '#A8321F', title: 'KANNADA BOOKS', kn: 'ಕನ್ನಡ ಪುಸ್ತಕಗಳು', sub: 'NOVELS · POETRY · CLASSICS', a: '#F2D58A', b: '#A8321F', seed: 602 },
-  { x: 25, wall: '#2E6FB7', title: 'COMICS & ZINES', kn: 'ಕಾಮಿಕ್ಸ್', sub: 'GRAPHIC NOVELS · ZINES · MAGAZINES', a: '#F3EDE1', b: '#2E6FB7', seed: 603 },
+/** Ambedkar Veedhi between Vidhana Soudha and the High Court (APPROX line; the station under it is CITED). */
+export const ROAD_NS: Rect = [AMBEDKAR_AT.x - 4.5, AMBEDKAR_AT.x + 4.5, -110, -48]
+/** Ambedkar Veedhi east along the top of the park to Cubbon Park station (APPROX line). */
+export const ROAD_EW: Rect = [ROAD_NS[1], 110, -108, -101]
+export const ROADS: Rect[] = [ROAD_NS, ROAD_EW]
+/** Zebra crossings: the striped band. The first runs across the road (along X), the second along it. */
+export const CROSSINGS: Rect[] = [
+  [ROAD_NS[0], ROAD_NS[1], -88, -84],
+  [CUBBON_STN_AT.x - 2, CUBBON_STN_AT.x + 2, ROAD_EW[2], ROAD_EW[3]],
 ]
 
-export const BANDSTAND = { x: 32, z: 27, r: 5 }
-export const READING_LAWN = { x0: -42, x1: -10, z0: 9, z1: 40 }
-/** Where the reading-lawn notice board stands. */
-export const READ_BOARD = { x: -12.5, z: 12, rot: -0.5 }
+// --- buildings --------------------------------------------------------------------------
 
-/** Mats on the reading lawn: x, z, rotation, colour. */
+/** Vidhana Soudha (CITED centre). Real 213 m N–S × 107 m E–W, drawn at 1:4. Faces east. */
+export const VIDHANA = { x: VS_AT.x, z: VS_AT.z, w: bld(107), d: bld(213), front: 5.5 }
+/** Its east face, and the portico and steps out in front of it. */
+export const VS_FRONT_X = VIDHANA.x + VIDHANA.w / 2
+export const VS_STEPS: Rect = [VS_FRONT_X, VS_FRONT_X + VIDHANA.front, VIDHANA.z - 11, VIDHANA.z + 11]
+/** Kota-stone forecourt between the steps and the road. */
+export const VS_FORECOURT: Rect = [VS_STEPS[1], ROAD_NS[0], VIDHANA.z - 15, VIDHANA.z + 15]
+
+/** High Court of Karnataka, Attara Kacheri: APPROX, across the road from Vidhana Soudha. Faces west. */
+export const HIGH_COURT = { x: -17, z: -72, w: 15, d: 32 }
+
+/** Metro entrances: a purple canopy over stairs. `face` is the way you look walking in. */
+export type Entrance = { x: number; z: number; face: number; station: 'ambedkar' | 'cubbon' }
+export const ENTRANCES: Entrance[] = [
+  // Dr. B.R. Ambedkar station (CITED centre, under the road); entrances APPROX from its exit list
+  { x: -42, z: -86, face: Math.PI, station: 'ambedkar' }, // Vidhana Soudha side
+  { x: -21.5, z: -94, face: Math.PI, station: 'ambedkar' }, // High Court side
+  { x: -21.25, z: -49, face: Math.PI, station: 'ambedkar' }, // Cubbon Park side
+  // Cubbon Park station (CITED centre, under the road); the entrance on the park side
+  { x: CUBBON_STN_AT.x, z: -96, face: Math.PI, station: 'cubbon' },
+]
+export const CANOPY = { w: 4, d: 6, h: 3.2 }
+
+/**
+ * HAL's full-scale LCA Tejas model at Minsk Square, beside Cubbon Park station (unveiled 2015).
+ * APPROX: no published coordinate, so it stands beside the station entrance. Drawn at 1:2.
+ */
+export const TEJAS = { x: CUBBON_STN_AT.x + 13, z: -90, yaw: -2.4 }
+
+/** State Central Library (CITED centre). Front faces the avenue (+Z). */
+export const LIBRARY = { x: SCL_AT.x, z: SCL_AT.z, w: 26, d: 14, porch: 3 }
+/** Indira Priyadarshini Children's Library: APPROX, east of the State Central Library. */
+export const CHILDRENS = { x: -45, z: 14, w: 13, d: 10 }
+
+/** The walking avenue across the south of the park (APPROX line). */
+export const AVENUE: Rect = [-110, 110, 37, 43]
+
+/** GAME: book stalls just south of the avenue, fronts facing it (−Z). */
+export const STALL_Z = 49.5
+export const STALL = { w: 5, d: 3 }
+export const STALLS = [
+  { x: -52, wall: '#2F4A3A', title: 'SECOND-HAND BOOKS', kn: 'ಹಳೆಯ ಪುಸ್ತಕಗಳು', sub: 'BUY · SELL · SWAP', a: '#F3EDE1', b: '#2F4A3A', seed: 601 },
+  { x: -46, wall: '#A8321F', title: 'KANNADA BOOKS', kn: 'ಕನ್ನಡ ಪುಸ್ತಕಗಳು', sub: 'NOVELS · POETRY · CLASSICS', a: '#F2D58A', b: '#A8321F', seed: 602 },
+  { x: -40, wall: '#2E6FB7', title: 'COMICS & ZINES', kn: 'ಕಾಮಿಕ್ಸ್', sub: 'GRAPHIC NOVELS · ZINES · MAGAZINES', a: '#F3EDE1', b: '#2E6FB7', seed: 603 },
+]
+
+/** The bandstand: APPROX, the middle of the park. */
+export const BANDSTAND = { x: -5, z: 10, r: 5 }
+/** The Mark Cubbon statue, moved beside the bandstand in 2019: APPROX. */
+export const STATUE = { x: 6, z: 18, face: -Math.PI / 2 }
+
+/** GAME: the reading lawn, south of the avenue in the west. */
+export const READING_LAWN = { x0: -100, x1: -68, z0: 50, z1: 81 }
+export const READ_BOARD = { x: -70.5, z: 53, rot: -0.5 }
 export const MATS: [number, number, number, string][] = [
-  [-30, 18, 0.3, '#E8552E'],
-  [-24, 24, -0.4, '#2E6FB7'],
-  [-34, 27, 0.9, '#F2C230'],
-  [-20, 31, 0.1, '#E59AA6'],
-  [-38, 18, -0.2, '#2E8B4E'],
+  [-88, 59, 0.3, '#E8552E'],
+  [-82, 66, -0.4, '#2E6FB7'],
+  [-92, 69, 0.9, '#F2C230'],
+  [-78, 72, 0.1, '#E59AA6'],
+  [-96, 59, -0.2, '#2E8B4E'],
 ]
 
 export const BENCHES: { p: [number, number]; rot: number }[] = [
-  { p: [-8, -9], rot: 0 },
-  { p: [8, -9], rot: 0 },
-  { p: [-16, 14], rot: Math.PI / 2 },
-  { p: [-40, 32], rot: Math.PI / 2 },
-  { p: [24, 33], rot: Math.PI },
-  { p: [40, 19], rot: -Math.PI / 2 },
+  { p: [-60, 34.5], rot: 0 },
+  { p: [-12, 34.5], rot: 0 },
+  { p: [25, 34.5], rot: 0 },
+  { p: [10, 45.5], rot: Math.PI },
+  { p: [-14, 4], rot: Math.PI / 2 },
+  { p: [62, -30], rot: -Math.PI / 2 },
 ]
 
-/** Bamboo clumps in the north-east corner: x, z, radius. */
+/** The bamboo grove: APPROX, in the east of the park. x, z, radius. */
 export const BAMBOO: [number, number, number][] = [
-  [26, -18, 1.2],
-  [37, -15, 1.0],
-  [28, -26, 1.3],
-  [41, -29, 1.1],
-  [24, -35, 1.2],
-  [35, -39, 1.3],
+  [43, -32, 1.2],
+  [54, -29, 1.0],
+  [45, -40, 1.3],
+  [58, -43, 1.1],
+  [41, -51, 1.2],
+  [52, -53, 1.3],
 ]
 
-/** Paths across the lawns (laterite red, like the park's own): x0, x1, z0, z1. */
-export const PATHS: [number, number, number, number][] = [
-  [-1.5, 1.5, AVENUE, 15.6], // avenue → portal plaza
-  [-31, -29, -17, -AVENUE], // avenue → Children's Library
-  [31, 33, -AVENUE, -13], // avenue → bamboo grove
-  [27, 37, -32, -30], // through the grove
-  [31, 33, -32, -13],
-  [37, 39, AVENUE, 21.5], // avenue → bandstand
-  [-42, -2.6, 22, 24], // across the reading lawn to the portal plaza
+/** Paths (laterite red): x0, x1, z0, z1. APPROX until the trace. */
+export const PATHS: Rect[] = [
+  [-23, -19.5, -46, AVENUE[2]], // Ambedkar station, park exit → avenue
+  [-19.5, -10, 9, 11], // → bandstand
+  [-6, -4, 15, AVENUE[2]], // bandstand → avenue
+  [-46, -44, CHILDRENS.z + CHILDRENS.d / 2, AVENUE[2]], // Children's Library → avenue
+  [41, 54, -47, -45], // through the grove
+  [48, 50, -45, AVENUE[2]], // grove → avenue
+  [41, 43, -93, -47], // Cubbon Park station → grove
+  [-84, -82, AVENUE[3], 63], // avenue → reading lawn
+  [-100, -68, 63, 65], // across the reading lawn
 ]
-/** The library forecourt (kota stone). */
-export const FORECOURT = { x0: -6, x1: 6, z0: LIBRARY.z + LIBRARY.d / 2, z1: -AVENUE }
+/** Kota-stone forecourt in front of the State Central Library. */
+export const FORECOURT = { x0: LIBRARY.x - 6, x1: LIBRARY.x + 6, z0: LIBRARY.z + LIBRARY.d / 2 + LIBRARY.porch, z1: AVENUE[2] }
 
-export const CUBBON_TREES: TreeSpec[] = [
-  // avenue trees (gaps where paths meet the avenue)
-  ...[-42, -20, -12, 12, 22, 42].map((x, i) => ({ x, z: -6.5, s: 1.05, seed: 701 + i, kind: 'rain' as const })),
-  ...[-42, -30, -20, -8, 8, 44].map((x, i) => ({ x, z: 6.5, s: 1.0, seed: 711 + i, kind: 'rain' as const })),
-  // around the library
-  { x: -17, z: -27, s: 1.2, seed: 721, kind: 'rain' },
-  { x: 17, z: -27, s: 1.2, seed: 722, kind: 'rain' },
-  { x: -8, z: -41, s: 1.1, seed: 723, kind: 'rain' },
-  { x: 9, z: -41, s: 1.0, seed: 724, kind: 'rain' },
-  { x: -20, z: -38, s: 1.0, seed: 725, kind: 'rain' },
-  { x: -42, z: -32, s: 0.8, seed: 726, kind: 'gulmohar' },
-  // reading lawn
-  { x: -33, z: 20, s: 1.35, seed: 731, kind: 'rain' },
-  { x: -20, z: 36, s: 1.2, seed: 732, kind: 'rain' },
-  { x: -39, z: 36, s: 1.0, seed: 733, kind: 'rain' },
-  { x: -15, z: 18, s: 0.75, seed: 734, kind: 'gulmohar' },
-  // south-east
-  { x: 44, z: 38, s: 1.1, seed: 741, kind: 'rain' },
-  { x: 15, z: 38, s: 1.15, seed: 742, kind: 'rain' },
-  { x: 9, z: 28, s: 0.8, seed: 743, kind: 'gulmohar' },
-  { x: 22, z: 18, s: 0.7, seed: 744, kind: 'gulmohar' },
+/** GAME: the portal ring, in the Vidhana Soudha forecourt, facing the building. */
+export const CUBBON_PORTAL = { x: -42, z: -64, face: -Math.PI / 2 }
+
+// --- trees --------------------------------------------------------------------------------
+
+export const inBox = (x: number, z: number, [x0, x1, z0, z1]: Rect) => x > x0 && x < x1 && z > z0 && z < z1
+const grow = ([x0, x1, z0, z1]: Rect, m: number): Rect => [x0 - m, x1 + m, z0 - m, z1 + m]
+const around = (x: number, z: number, r: number): Rect => [x - r, x + r, z - r, z + r]
+const footprint = (b: { x: number; z: number; w: number; d: number }): Rect => [b.x - b.w / 2, b.x + b.w / 2, b.z - b.d / 2, b.z + b.d / 2]
+
+/** Where no tree may stand (with room for its crown). */
+const KEEP_CLEAR: Rect[] = [
+  ...ROADS.map((r) => grow(r, 3)),
+  grow([VIDHANA.x - VIDHANA.w / 2, VS_STEPS[1], VIDHANA.z - VIDHANA.d / 2, VIDHANA.z + VIDHANA.d / 2], 4),
+  grow(VS_FORECOURT, 2),
+  grow(footprint(HIGH_COURT), 4),
+  ...ENTRANCES.map((e) => around(e.x, e.z, 6)),
+  around(TEJAS.x, TEJAS.z, 7),
+  [LIBRARY.x - LIBRARY.w / 2 - 5, LIBRARY.x + LIBRARY.w / 2 + 5, LIBRARY.z - LIBRARY.d / 2 - 5, AVENUE[2]],
+  grow(footprint(CHILDRENS), 4),
+  grow(AVENUE, 2),
+  [-58, -34, AVENUE[3], STALL_Z + 5],
+  around(BANDSTAND.x, BANDSTAND.z, BANDSTAND.r + 4),
+  around(STATUE.x, STATUE.z, 4),
+  [36, 64, -58, -24],
+  ...PATHS.map((r) => grow(r, 1.5)),
+  around(CUBBON_PORTAL.x, CUBBON_PORTAL.z, 6),
+  ...MATS.map(([x, z]) => around(x, z, 3)),
+  around(READ_BOARD.x, READ_BOARD.z, 3),
+  ...BENCHES.map((b) => around(b.p[0], b.p[1], 2.5)),
+  // the city side of Ambedkar Veedhi, outside the park
+  [ROAD_NS[1], 112, -112, -101],
 ]
+export const clearOfThings = (x: number, z: number) => !KEEP_CLEAR.some((r) => inBox(x, z, r))
 
-export const inBox = (x: number, z: number, [x0, x1, z0, z1]: [number, number, number, number]) => x > x0 && x < x1 && z > z0 && z < z1
-
-export function cubbonGround(x: number, z: number) {
-  return Math.abs(z) < AVENUE ? 0 : BASE
+/** A small seeded random (the textures' rng lives in client code). */
+function seeded(seed: number) {
+  let s = seed >>> 0
+  return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296
 }
 
-// --- colliders ---------------------------------------------------------------
+function scatter(): TreeSpec[] {
+  const out: TreeSpec[] = []
+  // a row each side of the avenue
+  for (let x = -104; x <= 104; x += 13) {
+    for (const z of [AVENUE[2] - 3.5, AVENUE[3] + 3.5]) if (clearOfThings(x, z)) out.push({ x, z, s: 1.05, seed: 700 + out.length, kind: 'rain' })
+  }
+  // the rest of the park: rain trees with a few gulmohars, never closer than 9 m
+  const r = seeded(4242)
+  for (let tries = 0; tries < 3000 && out.length < 64; tries++) {
+    const x = -104 + r() * 208
+    const z = -104 + r() * 208
+    if (!clearOfThings(x, z) || out.some((t) => Math.hypot(t.x - x, t.z - z) < 9)) continue
+    const gul = r() < 0.18
+    out.push({ x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, s: gul ? 0.8 : 1 + r() * 0.35, seed: 760 + out.length, kind: gul ? 'gulmohar' : 'rain' })
+  }
+  return out
+}
+export const CUBBON_TREES: TreeSpec[] = scatter()
+
+// --- ground ---------------------------------------------------------------------------------
+
+export const onRoad = (x: number, z: number) => ROADS.some((r) => inBox(x, z, r))
+export function cubbonGround(x: number, z: number) {
+  return onRoad(x, z) ? 0 : BASE
+}
+
+// --- colliders ------------------------------------------------------------------------------
 
 export const cubbonColliders: AABB[] = []
 const box = (x0: number, x1: number, z0: number, z1: number, y0 = 0, y1 = 30) =>
   cubbonColliders.push({ min: [Math.min(x0, x1), y0, Math.min(z0, z1)], max: [Math.max(x0, x1), y1, Math.max(z0, z1)] })
+const boxR = ([x0, x1, z0, z1]: Rect, y1 = 30) => box(x0, x1, z0, z1, 0, y1)
 
+// Vidhana Soudha and its portico steps
+box(VIDHANA.x - VIDHANA.w / 2, VS_FRONT_X, VIDHANA.z - VIDHANA.d / 2, VIDHANA.z + VIDHANA.d / 2, 0, 40)
+boxR(VS_STEPS, 12)
+// the High Court, with its west portico
+box(HIGH_COURT.x - HIGH_COURT.w / 2 - 1.5, HIGH_COURT.x + HIGH_COURT.w / 2, HIGH_COURT.z - HIGH_COURT.d / 2, HIGH_COURT.z + HIGH_COURT.d / 2)
+for (const e of ENTRANCES) {
+  const across = Math.abs(Math.sin(e.face)) > 0.5 // facing ±X: the canopy runs along X
+  const hx = (across ? CANOPY.d : CANOPY.w) / 2
+  const hz = (across ? CANOPY.w : CANOPY.d) / 2
+  box(e.x - hx, e.x + hx, e.z - hz, e.z + hz, 0, CANOPY.h + 0.5)
+}
+boxR(around(TEJAS.x, TEJAS.z, 1.8), 6)
 // the library, with its porch and corner turrets
 box(LIBRARY.x - LIBRARY.w / 2 - 0.8, LIBRARY.x + LIBRARY.w / 2 + 0.8, LIBRARY.z - LIBRARY.d / 2 - 0.8, LIBRARY.z + LIBRARY.d / 2)
 box(LIBRARY.x - 4.2, LIBRARY.x + 4.2, LIBRARY.z + LIBRARY.d / 2, LIBRARY.z + LIBRARY.d / 2 + LIBRARY.porch)
-box(CHILDRENS.x - CHILDRENS.w / 2, CHILDRENS.x + CHILDRENS.w / 2, CHILDRENS.z - CHILDRENS.d / 2, CHILDRENS.z + CHILDRENS.d / 2)
+boxR(footprint(CHILDRENS))
 for (const s of STALLS) box(s.x - STALL.w / 2, s.x + STALL.w / 2, STALL_Z - STALL.d / 2, STALL_Z + STALL.d / 2)
-// the bandstand plinth (an octagon; the square inside it is enough to walk round)
-{
-  const h = BANDSTAND.r * 0.86
-  box(BANDSTAND.x - h, BANDSTAND.x + h, BANDSTAND.z - h, BANDSTAND.z + h)
-}
+boxR(around(BANDSTAND.x, BANDSTAND.z, BANDSTAND.r * 0.86)) // the octagon's inner square is enough to walk round
+boxR(around(STATUE.x, STATUE.z, 1.6), 6)
 box(READ_BOARD.x - 0.5, READ_BOARD.x + 0.5, READ_BOARD.z - 0.3, READ_BOARD.z + 0.3, 0, 2)
 for (const b of BENCHES) {
   const along = Math.abs(Math.sin(b.rot)) > 0.5
