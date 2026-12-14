@@ -23,11 +23,12 @@ const QUERY = `[out:json][timeout:120];
   way["landuse"](${b}); way["natural"](${b}); way["amenity"](${b}); way["tourism"](${b}); way["historic"](${b});
   node["historic"](${b}); node["tourism"](${b}); node["railway"="subway_entrance"](${b});
   node["amenity"~"^(fountain|library|place_of_worship|toilets)$"](${b});
+  node["natural"="tree"](${b});
 );
-out tags geom;`
+out geom;`
 
 /** Tags the game reads; everything else is dropped to keep the file small. */
-const KEEP = ['name', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area']
+const KEEP = ['name', 'species', 'denotation', 'name:en', 'name:kn', 'building', 'building:levels', 'height', 'highway', 'leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic', 'railway', 'water', 'ref', 'area']
 
 async function overpass() {
   const errors = []
@@ -46,13 +47,40 @@ async function overpass() {
 const r6 = (v) => Math.round(v * 1e6) / 1e6
 const pts = (g) => (g ?? []).filter(Boolean).map((p) => [r6(p.lat), r6(p.lon)])
 
+/** An outline can be split over several ways: join pieces that share an end into closed rings. */
+function stitch(parts) {
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1]
+  const open = parts.filter((p) => p.length > 1).map((p) => [...p])
+  const rings = []
+  while (open.length) {
+    let ring = open.shift()
+    let grew = true
+    while (!same(ring[0], ring[ring.length - 1]) && grew) {
+      grew = false
+      for (let i = 0; i < open.length; i++) {
+        const p = open[i]
+        const end = ring[ring.length - 1]
+        if (same(end, p[0])) ring = ring.concat(p.slice(1))
+        else if (same(end, p[p.length - 1])) ring = ring.concat([...p].reverse().slice(1))
+        else continue
+        open.splice(i, 1)
+        grew = true
+        break
+      }
+    }
+    if (same(ring[0], ring[ring.length - 1])) rings.push(ring)
+  }
+  return rings
+}
+
 function trim(el) {
   const tags = Object.fromEntries(Object.entries(el.tags ?? {}).filter(([k]) => KEEP.includes(k)))
   if (el.type === 'node') return { type: 'node', id: el.id, tags, at: [r6(el.lat), r6(el.lon)] }
+  // relations need "out geom" (not "out tags geom"), or Overpass leaves their members out
   if (el.type === 'way') return { type: 'way', id: el.id, tags, geometry: pts(el.geometry) }
   // a relation (a park or a building with a courtyard): keep its outer rings
   const outer = (el.members ?? []).filter((m) => m.type === 'way' && (m.role === 'outer' || m.role === '') && m.geometry).map((m) => pts(m.geometry))
-  return { type: 'relation', id: el.id, tags, rings: outer }
+  return { type: 'relation', id: el.id, tags, rings: stitch(outer) }
 }
 
 const data = await overpass()
@@ -66,4 +94,4 @@ const out = {
 }
 await writeFile(OUT, JSON.stringify(out) + '\n')
 const count = (f) => elements.filter(f).length
-console.log(`Wrote ${elements.length} map features to src/data/cubbon-osm.json: ${count((e) => e.tags.building)} buildings, ${count((e) => e.tags.highway)} roads and paths, ${count((e) => e.type === 'node')} named points.`)
+console.log(`Wrote ${elements.length} map features to src/data/cubbon-osm.json: ${count((e) => e.tags.building)} buildings, ${count((e) => e.tags.highway)} roads and paths, ${count((e) => e.type === 'node' && e.tags.natural !== 'tree')} points, ${count((e) => e.tags.natural === 'tree')} trees, ${count((e) => e.type === 'relation' && e.rings.length)} of ${count((e) => e.type === 'relation')} relations with outlines.`)
