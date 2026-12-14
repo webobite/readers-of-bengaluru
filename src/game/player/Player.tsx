@@ -141,6 +141,19 @@ export function Player() {
       route.path = []
       s.district = game.district
     }
+    if (game.warp && game.phase === 'play') {
+      // picked from the places list: step out there, looking at it
+      const p = game.warp
+      s.pos.set(p.x, active.def.ground(p.x, p.z), p.z)
+      s.vel.set(0, 0, 0)
+      s.facing = p.face
+      look.yaw = p.face + Math.PI
+      look.pitch = 0.18
+      s.camPos.set(p.x - Math.sin(p.face) * 4.2, 2.2, p.z - Math.cos(p.face) * 4.2)
+      s.lookAt.set(p.x, 1.5, p.z)
+      route.path = []
+      game.clearWarp()
+    }
     if (game.phase !== s.phase) {
       // character creation always happens on the home street, facing the camera
       if (select) {

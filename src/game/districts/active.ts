@@ -8,6 +8,9 @@ import { boundsOf } from '@shared/net/config'
 export type Surface = 'asphalt' | 'pavers' | 'grass' | 'kota'
 export type Pose = { x: number; z: number; face: number }
 export type Spot = { label: string; blurb: string; slots: [number, number, number][] }
+export type PlaceKind = 'read' | 'meet' | 'sight' | 'metro'
+/** A meeting point you can jump straight to from the places list (G). */
+export type Place = Pose & { id: string; label: string; blurb: string; kind: PlaceKind }
 
 export type DistrictDef = {
   id: DistrictId
@@ -33,6 +36,10 @@ export type DistrictDef = {
   radio: [number, number, number] | null
   /** Camera orbit centre for the intro screen. */
   orbit: [number, number, number]
+  /** Meeting points for the places list; none means the list shows the district has none yet. */
+  places?: Place[]
+  /** Draws the corner map's picture of the whole district, north up, into a size × size square. */
+  minimap?: (ctx: CanvasRenderingContext2D, size: number) => void
 }
 
 const registry = new Map<DistrictId, DistrictDef>()

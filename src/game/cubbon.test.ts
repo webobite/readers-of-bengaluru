@@ -82,6 +82,20 @@ describe('Cubbon Park', () => {
     for (const [id, s] of Object.entries(cubbon.spots)) expect(findPath(cubbon.arrival.x, cubbon.arrival.z, s.slots[0][0], s.slots[0][1]), id).not.toBeNull()
   })
 
+  it('lists meeting points you can jump to: real places, open ground, all walkable', () => {
+    const places = cubbon.places ?? []
+    expect(places.length).toBeGreaterThan(12)
+    expect(new Set(places.map((p) => p.id)).size).toBe(places.length)
+    for (const kind of ['read', 'meet', 'sight', 'metro'] as const) expect(places.some((p) => p.kind === kind), kind).toBe(true)
+    const half = boundsOf('cubbon')
+    activateDistrict('cubbon')
+    for (const p of places) {
+      expect(Math.max(Math.abs(p.x), Math.abs(p.z)), p.id).toBeLessThan(half - 2)
+      expect(onRoad(p.x, p.z), p.id).toBe(false)
+      expect(findPath(cubbon.spawn.x, cubbon.spawn.z, p.x, p.z), p.id).not.toBeNull()
+    }
+  })
+
   it('keeps every missing fact as a note, never a made-up value', () => {
     for (const lib of LIBRARIES) for (const m of lib.missing) expect(m.note.length).toBeGreaterThan(10)
   })

@@ -10,11 +10,12 @@ import { useGame } from '../store'
 import { activeStatus } from '../status'
 import { isTouch } from '../device'
 import { districtInfo, homeDistrict } from '../districts/registry'
+import { FindTabs, Places } from './Places'
 
 const EXAMPLES = ['design engineer', 'open to work', 'Indiranagar', 'design systems', 'founder']
 
 /** Plain-language direction from you, relative to where the camera faces. */
-function direction(x: number, z: number, dist: number) {
+export function direction(x: number, z: number, dist: number) {
   const p = player.pos
   if (!p) return ''
   if (dist < 4) return 'RIGHT HERE'
@@ -50,6 +51,7 @@ const initials = (name: string) =>
 export function Search() {
   const phase = useGame((s) => s.phase)
   const open = useGame((s) => s.searchOpen)
+  const mode = useGame((s) => s.findMode)
   const setSearch = useGame((s) => s.setSearch)
   const track = useGame((s) => s.track)
   const [query, setQuery] = useState('')
@@ -65,9 +67,9 @@ export function Search() {
     const onKey = (e: KeyboardEvent) => {
       const g = useGame.getState()
       if (g.phase !== 'play') return
-      if (!g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.openId && !g.paused && e.code === 'KeyF' && !isTyping(e)) {
+      if (!g.searchOpen && !g.statusOpen && !g.connectOpen && !g.invitesOpen && !g.profileOpen && !g.openId && !g.paused && (e.code === 'KeyF' || e.code === 'KeyG') && !isTyping(e)) {
         e.preventDefault()
-        setSearch(true)
+        setSearch(true, e.code === 'KeyG' ? 'places' : 'people')
       } else if (g.searchOpen && e.code === 'Escape') setSearch(false)
     }
     window.addEventListener('keydown', onKey)
@@ -101,6 +103,7 @@ export function Search() {
   }, [sel])
 
   if (phase !== 'play' || !open) return null
+  if (mode === 'places') return <Places />
 
   // someone in another district → walk to the portal, go through, then find them
   const choose = (id: string) => {
@@ -126,9 +129,7 @@ export function Search() {
     <div className="find" onMouseDown={(e) => e.target === e.currentTarget && setSearch(false)}>
       <div className="find-card">
         <header className="find-bar">
-          <span className="find-tag">
-            <span className="find-glass" /> FIND SOMEONE IN THE CITY
-          </span>
+          <FindTabs mode="people" />
           <span className="find-count">{people.length} PEOPLE ACROSS BENGALURU</span>
           <button className="find-esc" onClick={() => setSearch(false)} aria-label="Close search">
             <span className="keycap">ESC</span>

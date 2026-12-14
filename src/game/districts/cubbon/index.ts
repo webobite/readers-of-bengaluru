@@ -1,4 +1,4 @@
-import { registerDistrict, type Surface } from '../active'
+import { registerDistrict, type Place, type PlaceKind, type Surface } from '../active'
 import { BASE } from '../../layout'
 import {
   BANDSTAND,
@@ -21,10 +21,12 @@ import {
   VS_FOOT,
   VS_FORECOURT,
   cubbonColliders,
+  findClear,
   standAt,
   vsAt,
 } from './layout'
-import { G, HALF, HC_OUTLINE, PARK, TRACED, bounds, centroid, groundAt, inRing, type XZ } from './map'
+import { drawCubbonMap } from './minimap'
+import { G, HALF, HC_OUTLINE, PARK, POINTS, TRACED, bounds, centroid, groundAt, inRing, type XZ } from './map'
 
 // Cubbon Park on the real map, traced from OpenStreetMap (map.ts, layout.ts): the reading district,
 // and the default one people enter. Map data © OpenStreetMap contributors, ODbL.
@@ -72,6 +74,68 @@ const traced = [
   .map((l) => ({ ...l, x: Math.round(l.x * 10) / 10, z: Math.round(l.z * 10) / 10, label: l.label.toUpperCase() }))
   .filter((l, i, all) => all.findIndex((o) => o.label === l.label) === i)
 
+// --- meeting points: places you can jump straight to (G) --------------------------------------------
+
+/** Where the traced map puts a named place, or nothing if the map doesn't have it (no guessing). */
+function mapped(name: string): XZ | null {
+  const p = POINTS.find((q) => q.name === name)
+  if (p) return [p.x, p.z]
+  const b = BUILDINGS.find((q) => q.name === name)
+  if (b) return centroid(b.ring)
+  const a = TRACED.areas.find((q) => q.name === name)
+  if (a) return centroid(a.ring)
+  const t = THINGS.find((q) => q.name === name)
+  return t ? [t.x, t.z] : null
+}
+/** Stand at the nearest open ground to (x, z), looking at (tx, tz). */
+const near = (x: number, z: number, tx = x, tz = z) => {
+  const [sx, sz] = findClear(Math.round(x * 2) / 2, Math.round(z * 2) / 2, 0.6, 0.6, false, 30)
+  return { x: sx, z: sz, face: Math.round(facing(sx, sz, tx, tz) * 100) / 100 }
+}
+const fromSlot = ([x, z, face]: [number, number, number]) => ({ x, z, face })
+const place = (id: string, label: string, kind: PlaceKind, blurb: string, pose: { x: number; z: number; face: number }): Place => ({ id, label, kind, blurb, ...pose })
+const onMap = (id: string, name: string, kind: PlaceKind, blurb: string, label = name.toUpperCase()): Place[] => {
+  const at = mapped(name)
+  if (!at || Math.abs(at[0]) > SPAN || Math.abs(at[1]) > SPAN) return []
+  return [place(id, label, kind, blurb, near(at[0], at[1]))]
+}
+const firstExit = (list: typeof ENTRANCES) => [...list].sort((a, b) => (a.ref ?? 'Z').localeCompare(b.ref ?? 'Z'))[0]
+const exitPlace = (id: string, label: string, list: typeof ENTRANCES): Place[] => {
+  const e = firstExit(list)
+  if (!e) return []
+  return [place(id, label, 'metro', `Up the steps from the metro${e.ref ? `, exit ${e.ref}` : ''}`, near(e.x + Math.sin(e.face) * 4.5, e.z + Math.cos(e.face) * 4.5, e.x, e.z))]
+}
+
+const PLACES: Place[] = [
+  // read
+  place('library-steps', 'STATE CENTRAL LIBRARY', 'read', 'On the library steps', fromSlot(slot(LIBRARY.x, steps + 1, LIBRARY.x, LIBRARY.z))),
+  place('reading-lawn', 'READING LAWN', 'read', 'On a mat under the rain tree', fromSlot(slot((READING_LAWN.x0 + READING_LAWN.x1) / 2, (READING_LAWN.z0 + READING_LAWN.z1) / 2 + 4, (READING_LAWN.x0 + READING_LAWN.x1) / 2, (READING_LAWN.z0 + READING_LAWN.z1) / 2))),
+  place('book-stalls', 'BOOK STALLS', 'read', 'Browsing the second-hand shelves', fromSlot(slot(STALLS[1].x, STALL_Z - 3.5, STALLS[1].x, STALL_Z))),
+  place('childrens-library', 'CHILDREN’S LIBRARY', 'read', 'Outside the Children’s Library', fromSlot(slot(CHILDRENS.x, CHILDRENS.z + CHILDRENS.d / 2 + 3, CHILDRENS.x, CHILDRENS.z))),
+  // meet
+  place('bandstand', 'THE BANDSTAND', 'meet', 'Where readers meet to read aloud', fromSlot(slot(BANDSTAND.x, BANDSTAND.z - 7, BANDSTAND.x, BANDSTAND.z))),
+  place('bamboo-grove', 'BAMBOO GROVE', 'meet', 'A quiet corner in the bamboo', fromSlot(slot(GROVE.x, GROVE.z + 11, GROVE.x, GROVE.z))),
+  place('portal-plaza', 'PORTAL PLAZA', 'meet', 'The gate to the other districts', near(CUBBON_PORTAL.x - 6.5, CUBBON_PORTAL.z, CUBBON_PORTAL.x, CUBBON_PORTAL.z)),
+  ...onMap('lotus-pond', 'Lotus Pond', 'meet', 'By the water'),
+  ...onMap('rose-garden', 'Rose Garden', 'meet', 'Among the roses'),
+  ...onMap('triangular-lawn', 'Triangular Lawn', 'meet', 'An open lawn for groups'),
+  ...onMap('karagada-kunte', 'Karagada Kunte', 'meet', 'The old tank, now a garden'),
+  ...onMap('bal-bhavan', 'Jawahar Bal Bhavan', 'meet', 'The children’s park and toy train'),
+  // sights
+  place('vidhana-soudha', 'VIDHANA SOUDHA', 'sight', 'In front of the steps', fromSlot(slot(vsX, vsZ, VIDHANA.x, VIDHANA.z))),
+  place('high-court', 'HIGH COURT OF KARNATAKA', 'sight', 'The red Attara Kacheri', near(hcX, hcZ)),
+  place('tejas', 'LCA TEJAS', 'sight', 'The fighter plane on its plinth', near(TEJAS.x, TEJAS.z + 6, TEJAS.x, TEJAS.z)),
+  place('mark-cubbon', 'MARK CUBBON STATUE', 'sight', 'Sir Mark Cubbon on horseback', near(STATUE.x, STATUE.z + 4, STATUE.x, STATUE.z)),
+  ...onMap('queen-victoria', 'Queen Victoria Statue', 'sight', 'By the statue'),
+  ...onMap('museum', 'Karnataka Government Museum', 'sight', 'Outside the old museum'),
+  ...onMap('venkatappa', 'Venkatappa Art Gallery', 'sight', 'Outside the art gallery'),
+  ...onMap('visvesvaraya', 'Visvesvaraya Industrial and Technological Museum', 'sight', 'Outside the science museum', 'VISVESVARAYA MUSEUM'),
+  ...onMap('aquarium', 'Bangalore Aquarium', 'sight', 'Outside the aquarium'),
+  // metro
+  ...exitPlace('ambedkar-metro', 'DR. B.R. AMBEDKAR STATION', ambedkar),
+  ...exitPlace('cubbon-metro', 'CUBBON PARK STATION', cubbonStn),
+]
+
 registerDistrict({
   id: 'cubbon',
   colliders: cubbonColliders,
@@ -101,6 +165,8 @@ registerDistrict({
     return { x, z, face: facing(x, z, VIDHANA.x, VIDHANA.z) }
   })(),
   portal: CUBBON_PORTAL,
+  places: PLACES,
+  minimap: drawCubbonMap,
   arrival: { x: CUBBON_PORTAL.x - 6.5, z: CUBBON_PORTAL.z, face: -PI / 2 },
   spots: {
     'cubbon-library': {

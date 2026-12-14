@@ -346,10 +346,17 @@ export function findClear(x: number, z: number, hw: number, hd: number, lawnOnly
 /** The nearest spot a reader can stand on. */
 export const standAt = (x: number, z: number): XZ => findClear(Math.round(x * 2) / 2, Math.round(z * 2) / 2, 0.6, 0.6, false, 10)
 
-// --- APPROX: the Tejas, beside the Cubbon Park exit named for HAL ----------------------------------
+// --- the Tejas: where the map has the LCA Tejas model, on its plinth --------------------------------
 
+const tejasMapped = TRACED.areas.find((a) => a.kind === 'historic:aircraft' && /tejas/i.test(a.name ?? ''))
 const halExit = ENTRANCES.find((e) => e.station === 'cubbon' && e.ref === 'A') ?? ENTRANCES.find((e) => e.station === 'cubbon')
-const tejasAt = halExit ? findClear(halExit.x + 5, halExit.z + 5, 3, 3) : findClear(STATIONS.cubbon.x, STATIONS.cubbon.z, 3, 3)
+// (APPROX only if the map ever loses it: beside the Cubbon Park exit named for HAL)
+// the map has it on a small island where the roads meet, so it stands exactly there
+const tejasAt: XZ = tejasMapped
+  ? centroid(tejasMapped.ring)
+  : halExit
+    ? findClear(halExit.x + 5, halExit.z + 5, 3, 3)
+    : findClear(STATIONS.cubbon.x, STATIONS.cubbon.z, 3, 3)
 export const TEJAS = { x: tejasAt[0], z: tejasAt[1], yaw: -2.4 }
 disc(TEJAS.x, TEJAS.z, 1.8, 6)
 
