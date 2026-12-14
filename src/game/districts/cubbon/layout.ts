@@ -1,7 +1,7 @@
 import { type AABB } from '../../layout'
 import { portalColliders } from '../koramangala'
 import { bld } from './geo'
-import { GNEISS, MARUT, STATUE_LOOKS, isMemorialBench } from './landmarks'
+import { GNEISS, LANDMARK_IDS, MARUT, STATUE_LOOKS, isMemorialBench } from './landmarks'
 import {
   BANDSTAND_OUTLINE,
   CHILDRENS_OUTLINE,
@@ -27,6 +27,8 @@ import {
   type TracedPoint,
   type XZ,
 } from './map'
+import { insideOf, lookOf, worshipAreaIsBuilding, type Look } from './buildings'
+import { footY, riseUnder } from './terrain'
 
 // Cubbon Park on the real map, at 1:6. −Z is north, +X is east.
 //
@@ -172,7 +174,6 @@ export const HC_SIGN = (() => {
   }
   return best
 })()
-export const HC_HEIGHT = 8
 
 // --- the libraries, the bandstand and Mark Cubbon: hand-built, where the trace has them -----------
 
@@ -248,19 +249,26 @@ const HAND: XZ[][] = [
 ]
 const handHas = (x: number, z: number) => HAND.some((r) => inRing(x, z, r))
 
-export type Style = 'granite' | 'court' | 'heritage' | 'plain' | 'roof'
-export type Building = TracedArea & { h: number; style: Style }
+/**
+ * A traced building as the game draws it (buildings.ts decides its height, roof, colours and front
+ * from the map's tags). `h` is its total drawn height; it stands on `foot`, and its walls reach
+ * `under` further down where the ground falls away beneath it.
+ */
+export type Building = TracedArea & { h: number; look: Look; foot: number; under: number }
 
 const HANDLED = new Set([VS_OUTLINE.id, SCL_OUTLINE.id, CHILDRENS_OUTLINE.id, BANDSTAND_OUTLINE.id])
-const GRANITE_NAMES = /soudha|secretariat|revenue|court|office|government/i
-/** Height in game metres: real storeys at about 1.3 m each, so a storey still reads taller than a reader. */
-function heightOf(b: TracedArea) {
-  if (b.kind === 'roof') return 3
-  const byKind: Record<string, number> = { house: 2, apartments: 5, commercial: 4, hotel: 5, office: 5, school: 3, college: 3, government: 3, public: 3, train_station: 1 }
-  const levels = b.levels ?? byKind[b.kind] ?? 3
-  return Math.min(16, 2.2 + levels * 1.3)
+/** Outlines of a building's parts (building:part), which the map draws instead of the whole where it has them. */
+const PARTS = TRACED.parts ?? []
+const partsOf = (b: TracedArea) => PARTS.filter((p) => inRing(...centroid(p.ring), b.ring))
+/** Small worship areas with no building drawn in them (a wayside temple): the area is the building. */
+const WORSHIP_AS_BUILDING = TRACED.areas.filter((a) => worshipAreaIsBuilding(a, TRACED.buildings))
+
+const asBuilding = (b: TracedArea): Building => {
+  const look = lookOf(b, insideOf(b.ring, POINTS))
+  return { ...b, look, h: look.minH + look.wallH + look.roofH, foot: footY(b.ring), under: riseUnder(b.ring) > 0.05 ? 0.1 : 0 }
 }
-export const BUILDINGS: Building[] = TRACED.buildings
+
+export const BUILDINGS: Building[] = [...TRACED.buildings, ...WORSHIP_AS_BUILDING]
   .filter((b) => {
     if (b.id === HC_OUTLINE.id) return true
     if (HANDLED.has(b.id)) return false
@@ -270,12 +278,21 @@ export const BUILDINGS: Building[] = TRACED.buildings
     if (b.kind === 'train_station' && ENTRANCES.some((e) => Math.hypot(e.x - cx, e.z - cz) < 12)) return false
     return true
   })
-  .map((b) => {
-    if (b.id === HC_OUTLINE.id) return { ...b, h: HC_HEIGHT, style: 'court' as const }
-    const style: Style = b.kind === 'roof' ? 'roof' : b.name && GRANITE_NAMES.test(b.name) ? 'granite' : b.kind === 'public' || b.kind === 'government' ? 'heritage' : 'plain'
-    return { ...b, h: heightOf(b), style }
+  .flatMap((b) => {
+    if (b.id === HC_OUTLINE.id) {
+      // Attara Kacheri: its own red and gold, at its mapped height (buildings.ts's `court` front)
+      const look = lookOf({ ...b, kind: 'public' })
+      const court: Look = { ...look, facade: 'court', wall: '#A63A2B', trim: '#D9A441', roofColour: '#8C3324', src: { ...look.src, kind: 'name', colour: 'default' } }
+      return [{ ...b, look: court, h: court.minH + court.wallH + court.roofH, foot: footY(b.ring), under: riseUnder(b.ring) > 0.05 ? 0.1 : 0 }]
+    }
+    // the named landmarks keep their whole outline: Landmarks.tsx models them, this only gives their collider and label
+    const parts = LANDMARK_IDS.has(b.id) ? [] : partsOf(b)
+    if (parts.length) return parts.map((p) => asBuilding({ ...p, name: p.name ?? b.name, kind: p.kind === 'yes' ? b.kind : p.kind, tags: { ...b.tags, ...p.tags } }))
+    return [asBuilding(b)]
   })
-for (const b of BUILDINGS) if (b.style !== 'roof') stripColliders(b.ring, b.h + 1)
+/** The High Court's drawn height, for the sign on its front. */
+export const HC_HEIGHT = BUILDINGS.find((b) => b.id === HC_OUTLINE.id)?.h ?? 8
+for (const b of BUILDINGS) if (b.look.facade !== 'shelter' && b.look.facade !== 'mantapa') stripColliders(b.ring, b.h + 1)
 
 /** What each traced point becomes. One inside a building, or on a road, is only a name on the map. */
 export type Thing = TracedPoint & {
@@ -283,7 +300,7 @@ export type Thing = TracedPoint & {
   /** Set when a named statue had to move off the map's spot (inside a building or on a road) to be seen: how far it moved. */
   moved?: number
 }
-const insideBuilding = (x: number, z: number) => BUILDINGS.some((b) => b.style !== 'roof' && inRing(x, z, b.ring))
+const insideBuilding = (x: number, z: number) => BUILDINGS.some((b) => b.look.facade !== 'shelter' && inRing(x, z, b.ring))
 const DRAW: Record<string, Thing['draw']> = {
   memorial: 'statue',
   fountain: 'fountain',

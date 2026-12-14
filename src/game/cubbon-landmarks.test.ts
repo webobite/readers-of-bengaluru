@@ -33,7 +33,7 @@ describe('Cubbon Park landmarks', () => {
       expect(t.moved).toBeDefined()
       expect(t.moved!).toBeLessThan(15)
       expect(groundAt(t.x, t.z)).not.toBe(G.Road)
-      expect(BUILDINGS.some((b) => b.style !== 'roof' && inRing(t.x, t.z, b.ring))).toBe(false)
+      expect(BUILDINGS.some((b) => b.look.facade !== 'shelter' && inRing(t.x, t.z, b.ring))).toBe(false)
     }
     expect(statueLook(undefined).pose).toBe('standing')
   })

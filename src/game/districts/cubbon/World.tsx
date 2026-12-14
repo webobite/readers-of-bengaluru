@@ -36,7 +36,7 @@ import {
   type Entrance,
 } from './layout'
 import { CubbonNature } from './Green'
-import { CourtSign, Palm, Pine, TracedBuildings, TracedGround, TracedThings } from './Traced'
+import { CourtSign, GalleryBoards, Palm, Pine, TracedBuildings, TracedGround, TracedThings } from './Traced'
 import { CubbonLife } from './life/Life'
 import './ground'
 import { GneissRock, Landmarks, MarutModel, TejasModel } from './Landmarks'
@@ -424,6 +424,7 @@ export function CubbonWorld() {
         <Forecourts />
         <TracedThings />
         <CourtSign {...HC_SIGN} />
+        <GalleryBoards />
         <VidhanaSoudha />
         {ENTRANCES.map((e, i) => (
           <MetroEntrance key={i} e={e} />

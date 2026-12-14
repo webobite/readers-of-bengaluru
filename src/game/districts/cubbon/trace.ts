@@ -12,9 +12,36 @@ export type OsmElement =
 export type OsmTrace = { generatedAt: string | null; attribution: string; bbox: number[]; elements: OsmElement[] }
 
 type XZ = [number, number]
-export type TracedArea = { id: number; kind: string; name?: string; ring: XZ[]; levels?: number }
+/**
+ * The building tags the game draws from, exactly as OpenStreetMap has them (only those present):
+ * height, min_height, building:levels, building:min_level, roof:shape, roof:height, roof:levels,
+ * roof:direction, roof:orientation, building:colour, roof:colour, building:material, roof:material,
+ * religion, denomination, amenity, tourism, historic. See buildings.ts for how each is used.
+ */
+export type BuildingTags = Partial<Record<(typeof BUILDING_TAGS)[number], string>>
+export const BUILDING_TAGS = [
+  'height',
+  'min_height',
+  'building:levels',
+  'building:min_level',
+  'roof:shape',
+  'roof:height',
+  'roof:levels',
+  'roof:direction',
+  'roof:orientation',
+  'building:colour',
+  'roof:colour',
+  'building:material',
+  'roof:material',
+  'religion',
+  'denomination',
+  'amenity',
+  'tourism',
+  'historic',
+] as const
+export type TracedArea = { id: number; kind: string; name?: string; ring: XZ[]; levels?: number; tags?: BuildingTags }
 export type TracedLine = { id: number; kind: string; name?: string; pts: XZ[]; width: number }
-export type TracedPoint = { id: number; kind: string; name?: string; ref?: string; x: number; z: number }
+export type TracedPoint = { id: number; kind: string; name?: string; ref?: string; x: number; z: number; religion?: string }
 export type TracedTree = { id: number; x: number; z: number; species?: string; name?: string }
 export type TracedMap = {
   tracedAt: string | null
@@ -23,6 +50,8 @@ export type TracedMap = {
   lines: TracedLine[]
   points: TracedPoint[]
   trees: TracedTree[]
+  /** building:part outlines: pieces of one building with their own height or roof (a tower, a dome). */
+  parts: TracedArea[]
 }
 
 /**
@@ -58,8 +87,14 @@ const nameOf = (t: Record<string, string>) => t['name:en'] || t.name || undefine
 const closed = (g: LatLng[]) => g.length > 3 && g[0][0] === g[g.length - 1][0] && g[0][1] === g[g.length - 1][1]
 const AREA_KIND = ['leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic'] as const
 
+function buildingTags(t: Record<string, string>): BuildingTags | undefined {
+  const out: BuildingTags = {}
+  for (const k of BUILDING_TAGS) if (t[k] !== undefined && t[k] !== '') out[k] = t[k]
+  return Object.keys(out).length ? out : undefined
+}
+
 export function convert(trace: OsmTrace): TracedMap {
-  const out: TracedMap = { tracedAt: trace.generatedAt, buildings: [], areas: [], lines: [], points: [], trees: [] }
+  const out: TracedMap = { tracedAt: trace.generatedAt, buildings: [], areas: [], lines: [], points: [], trees: [], parts: [] }
   for (const el of trace.elements) {
     const t = el.tags
     const name = nameOf(t)
@@ -75,13 +110,17 @@ export function convert(trace: OsmTrace): TracedMap {
       }
       const kind = t.historic || t.tourism || t.amenity
       // an unnamed information board tells a reader nothing; an unnamed statue is still a statue
-      if (kind && (name || DRAWN.includes(kind))) out.points.push({ id: el.id, kind, ...(name ? { name } : {}), x, z })
+      if (kind && (name || DRAWN.includes(kind))) out.points.push({ id: el.id, kind, ...(name ? { name } : {}), x, z, ...(t.religion ? { religion: t.religion } : {}) })
       continue
     }
     const rings = el.type === 'way' ? [el.geometry] : el.rings
-    if (t.building) {
+    if (t.building || t['building:part']) {
       const levels = Number(t['building:levels'])
-      for (const g of rings) if (closed(g)) out.buildings.push({ id: el.id, kind: t.building, name, ring: g.slice(0, -1).map(xz), ...(levels > 0 ? { levels } : {}) })
+      const tags = buildingTags(t)
+      const list = t.building ? out.buildings : out.parts
+      const kind = t.building ?? t['building:part']
+      for (const g of rings)
+        if (closed(g)) list.push({ id: el.id, kind, name, ring: g.slice(0, -1).map(xz), ...(levels > 0 ? { levels } : {}), ...(tags ? { tags } : {}) })
       continue
     }
     if (el.type === 'way' && t.highway && !(t.area === 'yes' && closed(el.geometry))) {
@@ -90,7 +129,9 @@ export function convert(trace: OsmTrace): TracedMap {
       continue
     }
     const key = AREA_KIND.find((k) => t[k])
-    if (key) for (const g of rings) if (closed(g)) out.areas.push({ id: el.id, kind: `${key}:${t[key]}`, name, ring: g.slice(0, -1).map(xz) })
+    // a place of worship's own outline keeps its religion and the rest, in case it is the building itself
+    const tags = t.amenity === 'place_of_worship' ? buildingTags(t) : undefined
+    if (key) for (const g of rings) if (closed(g)) out.areas.push({ id: el.id, kind: `${key}:${t[key]}`, name, ring: g.slice(0, -1).map(xz), ...(tags ? { tags } : {}) })
   }
   return out
 }

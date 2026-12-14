@@ -9,8 +9,9 @@ import { asphaltTex, grassTex, repeated } from '../../textures'
 import { Box, Cyl, Sign } from '../../world/kit'
 import { Bench } from '../../world/Park'
 import { HALF, PARK, ROADS, FOOTPATHS, TRACED, nearestRoad, type TracedLine, type XZ } from './map'
-import { BUILDINGS, THINGS, type Building, type Thing } from './layout'
-import { EDGE, drapePositions, footY, heightAt, riseUnder, tessellate } from './terrain'
+import { BUILDINGS, HC_HEIGHT, THINGS, type Building, type Thing } from './layout'
+import { buildingGeometry, frontOf } from './buildingGeometry'
+import { EDGE, drapePositions, heightAt, tessellate } from './terrain'
 import { LANDMARK_IDS } from './landmarks'
 import { sightFor } from './Landmarks'
 
@@ -193,99 +194,8 @@ export function TracedGround() {
 
 // --- buildings -------------------------------------------------------------------------------------
 
-const WALLS = ['#E8DCC4', '#D9C7A7', '#E3D5BD', '#CFC6B4', '#D6CFC2', '#E6D3B3', '#C9B79A', '#DCCFB8', '#E2C9A6', '#D4D0C8']
-const LOOK: Record<Building['style'], { wall: (id: number) => string; band?: string; roof: string; glass: string | null }> = {
-  plain: { wall: (id) => WALLS[id % WALLS.length], roof: '#A39886', glass: '#5F6C74' },
-  heritage: { wall: () => '#DCC496', band: '#F1E9D8', roof: '#8E5A3C', glass: '#4E5A60' },
-  granite: { wall: () => '#CFC6B4', band: '#B3A993', roof: '#B3A993', glass: '#4E5A60' },
-  court: { wall: () => '#A63A2B', band: '#D9A441', roof: '#8C3324', glass: '#3F3A36' },
-  roof: { wall: () => '#8E8A84', roof: '#7B776F', glass: null },
-}
-
-/** One geometry for every traced building: walls with a window band on each storey, and a flat roof. */
-export function buildingGeometry(list: Building[]) {
-  const pos: number[] = []
-  const nor: number[] = []
-  const col: number[] = []
-  const c = new THREE.Color()
-  const quad = (a: XZ, b: XZ, y0: number, y1: number, nx: number, nz: number, hex: string) => {
-    c.set(hex)
-    const v = [
-      [a[0], y0, a[1]],
-      [b[0], y0, b[1]],
-      [b[0], y1, b[1]],
-      [a[0], y0, a[1]],
-      [b[0], y1, b[1]],
-      [a[0], y1, a[1]],
-    ]
-    for (const p of v) {
-      pos.push(p[0], p[1], p[2])
-      nor.push(nx, 0, nz)
-      col.push(c.r, c.g, c.b)
-    }
-  }
-  for (const b of list) {
-    const look = LOOK[b.style]
-    const wall = look.wall(b.id)
-    // walk every outline the same way round, so each wall's triangles and normal face outward
-    let area = 0
-    for (let i = 0; i < b.ring.length; i++) {
-      const [ax, az] = b.ring[i]
-      const [bx, bz] = b.ring[(i + 1) % b.ring.length]
-      area += ax * bz - bx * az
-    }
-    const ring = area > 0 ? [...b.ring].reverse() : b.ring
-    // stand on the lowest ground under it; on a slope the walls start that much lower (run into the rise)
-    const foot = footY(b.ring)
-    const sink = riseUnder(b.ring) > 0.05 ? 0.1 : 0
-    const y0 = b.style === 'roof' ? foot + b.h - 0.35 : foot - sink
-    const top = foot + b.h
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[i]
-      const e = ring[(i + 1) % ring.length]
-      const len = Math.hypot(e[0] - a[0], e[1] - a[1])
-      if (len < 1e-3) continue
-      const nx = -(e[1] - a[1]) / len
-      const nz = (e[0] - a[0]) / len
-      if (b.style === 'roof' || !look.glass) {
-        quad(a, e, y0, top, nx, nz, wall)
-        continue
-      }
-      // a plinth, then storeys of wall and glass, then a parapet (in the band colour, if any)
-      let y = foot
-      quad(a, e, y0, y + 0.6, nx, nz, look.band ?? wall)
-      y += 0.6
-      while (y + 1.3 <= top - 0.5) {
-        quad(a, e, y, y + 0.35, nx, nz, wall)
-        quad(a, e, y + 0.35, y + 0.95, nx, nz, len > 1.6 ? look.glass : wall)
-        quad(a, e, y + 0.95, y + 1.3, nx, nz, wall)
-        y += 1.3
-      }
-      quad(a, e, y, top, nx, nz, look.band ?? wall)
-    }
-    // the roof (and, for an open shelter, its underside)
-    const contour = ring.map(([x, z]) => new THREE.Vector2(x, z))
-    c.set(look.roof)
-    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(contour, [])) {
-      const [p, q, r] = [ring[i], ring[j], ring[k]]
-      const up = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) < 0
-      const faces: [XZ[], number, number][] = [[up ? [p, q, r] : [p, r, q], top, 1]]
-      if (b.style === 'roof') faces.push([up ? [p, r, q] : [p, q, r], y0, -1])
-      for (const [tri, y, ny] of faces)
-        for (const v of tri) {
-          pos.push(v[0], y, v[1])
-          nor.push(0, ny, 0)
-          col.push(c.r, c.g, c.b)
-        }
-    }
-  }
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-  g.computeBoundingSphere()
-  return g
-}
+// How each building looks is decided in buildings.ts and drawn in buildingGeometry.ts.
+export { buildingGeometry }
 
 const buildingMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })
 
@@ -316,7 +226,7 @@ export function CourtSign({ x, z, rot, len }: { x: number; z: number; rot: numbe
   return (
     <group position={[x, BASE, z]} rotation={[0, rot, 0]}>
       <Sign
-        p={[0, 6.2, 0.12]}
+        p={[0, Math.min(6.2, HC_HEIGHT * 0.62), 0.12]}
         w={Math.min(10, len - 1)}
         h={0.9}
         spec={{ title: 'HIGH COURT OF KARNATAKA', kn: 'ಕರ್ನಾಟಕ ಉಚ್ಚ ನ್ಯಾಯಾಲಯ', sub: 'ATTARA KACHERI', bg: '#D9A441', fg: '#A63A2B' }}
@@ -324,6 +234,29 @@ export function CourtSign({ x, z, rot, len }: { x: number; z: number; rot: numbe
         depth={0.05}
       />
     </group>
+  )
+}
+
+/** A gallery's own name on a board over its glass front, on the wall nearest the road (from the mapped gallery inside). */
+export function GalleryBoards() {
+  const boards = useMemo(
+    () =>
+      BUILDINGS.filter((b) => b.look.gallery).map((b) => {
+        const f = frontOf(b.ring, (x, z) => nearestRoad(x, z))
+        const storeyH = b.look.wallH / b.look.storeys
+        // drawn inside StaticMerge, which lifts it onto the slope where it stands: give its height above that
+        return { b, f, y: b.foot - heightAt(f.x, f.z) + b.look.minH + Math.min(2.6, storeyH - 0.5) + 0.4 }
+      }),
+    [],
+  )
+  return (
+    <>
+      {boards.map(({ b, f, y }) => (
+        <group key={b.id} position={[f.x, y, f.z]} rotation={[0, f.rot, 0]}>
+          <Sign p={[0, 0, 0.12]} w={Math.max(1.4, Math.min(5, f.len - 0.6))} h={0.5} spec={{ title: b.look.gallery!.toUpperCase(), bg: C.WALL_WHITE, fg: C.GRILLE }} frame={C.GRILLE} depth={0.05} />
+        </group>
+      ))}
+    </>
   )
 }
 
