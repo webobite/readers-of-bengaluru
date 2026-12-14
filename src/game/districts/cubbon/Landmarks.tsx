@@ -81,6 +81,7 @@ function Dome({ p, r, c, finial = '#C9A54A', drum = 0.5 }: { p: V3; r: number; c
   )
 }
 
+/** An English name board, for the landmarks the map gives no name board of its own (life/Signs.tsx draws those, in Kannada and English). */
 function NameSign({ p, w, title, sub, bg = WHITE, fg = INK }: { p: V3; w: number; title: string; sub?: string; bg?: string; fg?: string }) {
   return <Sign p={p} w={w} h={w * 0.22} spec={{ title, sub, bg, fg }} frame={bg} depth={0.05} />
 }
@@ -208,7 +209,6 @@ function VikasaSoudha({ l }: { l: Landmark }) {
       ].map(([sx, sz]) => (
         <Dome key={`${sx}${sz}`} p={[sx * (w / 2 - 1.2), h + 0.17, sz * (d / 2 - 1.2)]} r={0.8} c={GRANITE} />
       ))}
-      <NameSign p={[0, 2.2, d / 2 + 0.06]} w={3.4} title="VIKASA SOUDHA" bg={GRANITE} />
     </>
   )
 }
@@ -229,7 +229,6 @@ function PostOffice({ l }: { l: Landmark }) {
       {/* India Post's red at the door */}
       <Box s={[bay * 0.8, 0.25, 1.4]} p={[0, 2.6, d / 2 + 0.9]} c={'#C8202F'} />
       <Box s={[2, 2.4, 0.12]} p={[0, 1.2, d / 2 + 0.36]} c={DARK} />
-      <NameSign p={[0, 3.4, d / 2 + 0.38]} w={3.6} title="GENERAL POST OFFICE" sub="INDIA POST · BENGALURU GPO" />
     </>
   )
 }
@@ -293,7 +292,6 @@ function Tower({ l }: { l: Landmark }) {
       {l.tower === 'dome' && (
         <mesh geometry={sphere(shaftW * 0.25, 14, 8)} material={glass} position={[0, h + 2.8, 0]} scale={[1, 0.7, 1]} castShadow />
       )}
-      {l.tower === 'spire' && <NameSign p={[0, podium + 0.4, d / 2 + 0.06]} w={2.2} title="UB CITY" bg={INK} fg={WHITE} />}
     </>
   )
 }
@@ -365,7 +363,6 @@ function Athletics({ l }: { l: Landmark }) {
       {[0.8, 2.35, 3.95, 5.5].map((a) => (
         <Mast key={a} x={Math.cos(a) * (rx + 1)} z={Math.sin(a) * (rz + 1)} h={15} face={-a - PI / 2} />
       ))}
-      <NameSign p={[0, 2.0, rz + 0.3]} w={4} title="SREE KANTEERAVA STADIUM" />
     </>
   )
 }
@@ -382,7 +379,6 @@ function IndoorStadium({ l }: { l: Landmark }) {
         <Cyl rt={d / 2} h={w + 0.3} r={[0, 0, PI / 2]} c={'#9AA3A8'} seg={24} metal={0.3} rough={0.5} />
       </group>
       <Box s={[3, 2.6, 0.15]} p={[0, 1.3, d / 2 + 0.05]} c={DARK} />
-      <NameSign p={[0, 3.2, d / 2 + 0.1]} w={3.6} title="KANTEERAVA INDOOR STADIUM" />
     </>
   )
 }
