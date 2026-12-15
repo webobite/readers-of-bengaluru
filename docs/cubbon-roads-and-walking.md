@@ -74,15 +74,48 @@ Gaps, kept as notes rather than filled in:
   Off the paths they fall back to the open-ground route finder. They are pushed out of anything solid
   every step, as the player is.
 - **Walkers in the traffic layer** use the walking network, which now leaves out any mapped path
-  segment that runs through a building (courtyard walks, the metro outline).
+  segment that runs through a building (courtyard walks, the metro outline), or through a mapped wall,
+  fence or road barrier anywhere but an open gate. Before this, 25 path segments crossed one; now the
+  only crossings are the 8 at open gates.
 - **Route finding** (`nav.ts`) now counts colliders on raised ground. It measured head and knee
   height from flat ground, so on the slopes north of the park about a quarter of buildings and walls
   were treated as too high or too low to bump into, and readers were routed through them. A cell is
   blocked when its middle is within reach of something, so a 2 m gap between lamp posts stays open.
 - **Cars** keep to the road network; a car on a road the map tags as a tunnel is hidden there.
 
+## Traffic that keeps moving
+
+Measured by running the traffic layer for 15 minutes of play on six seeds (`life/sim.ts`):
+
+- **Loops.** The park's centre has a 66 m one-way loop (way 369295564). Cars liked to stay on the
+  road they were on, so on a loop they went round for good: one car drove 4 km on it, another 5.7 km.
+  On a looped road a car now takes an exit half the time at each turning, and always before it has
+  gone most of the way round. The longest stay is now 17 m.
+- **Cut-off pieces.** Fitting divided roads left some road ends unjoined, splitting the road network
+  into 37 pieces; a few were a couple of metres long, where a car paced back and forth. Every point of
+  a divided road now moves with it, which leaves 4 pieces (one of 1,374 junctions, three under 20),
+  and no car starts on a piece with under 30 junctions.
+- **Queues.** At 1:6 a road is cut into pieces often shorter than a car, and a car only looked one
+  piece ahead, so queues crept into a pile (35 to 120 times a second two vehicles sat on top of each
+  other on one road piece). Cars now look along the road far enough to see a bus's tail, never move
+  closer than a hand's breadth to the one ahead, take turns where two roads join (whoever is nearer
+  goes first), and wait at the end of their road rather than drive onto someone. That count is now 0.
+  A vehicle that has stood still for 10 seconds at a jammed join edges in anyway, so a junction can't
+  lock up for good. Long queues still form on the busy main roads, as they did before.
+- **Respawns** wait for a clear spot instead of appearing on top of another car.
+- **Walkers crossing.** Cars stop for a traffic walker crossing in front of them, as they already did
+  for the player and readers. A walker walking along beside the road is no reason to stop.
+
+## You and the traffic
+
+Cars, autos and buses are solid to the player: each is a box its own length and width, turned with
+it, that the player is pushed out of (`resolveVehicles` in `people/bodies.ts`). A vehicle in a tunnel
+isn't. Buildings and walls were already solid to the player: a check of every point inside a building
+outline and along every wall and fence found none the player could stand on.
+
 ## What wasn't checked by eye
 
 This work was checked with the tests and measurements above, not by looking at the game: the
 workspace that made it has no browser. Worth a look in the game: the kerbs at junctions and bends,
-the median on Ambedkar Veedhi, the ground beside raised roads, and readers on the park paths.
+the median on Ambedkar Veedhi, the ground beside raised roads, readers on the park paths, bumping
+into a parked or moving car, and traffic at the busy junctions.

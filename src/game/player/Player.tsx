@@ -10,7 +10,7 @@ import { useGame } from '../store'
 import { Avatar, type AvatarState } from '../characters/Avatar'
 import { camRef, installInput, keys, look, stick } from './input'
 import { rayDistance, resolveCircle } from './collision'
-import { bodies, player, resolveBodies } from '../people/bodies'
+import { bodies, player, resolveBodies, resolveVehicles } from '../people/bodies'
 import { findPath } from '../nav'
 import { route } from '../tracking'
 import { useDirectory } from '../people/directory'
@@ -228,6 +228,7 @@ export function Player() {
     s.vel.lerp(v.target, 1 - Math.exp(-(moving ? 9 : 12) * dt))
     s.pos.addScaledVector(s.vel, dt)
     resolveBodies(s.pos, RADIUS)
+    resolveVehicles(s.pos, RADIUS)
     resolveCircle(s.pos, RADIUS)
     const lim = activeBounds()
     s.pos.x = THREE.MathUtils.clamp(s.pos.x, -lim, lim)

@@ -6,7 +6,7 @@ import { useFrame } from '@react-three/fiber'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { C } from '@/lib/palette'
 import { isPhone } from '../../../device'
-import { bodies, player } from '../../../people/bodies'
+import { bodies, player, vehicles, type Vehicle } from '../../../people/bodies'
 import { groundY } from '../terrain'
 import { createLife, rand, step, type Agent, type Kind } from './sim'
 
@@ -128,6 +128,18 @@ export function CubbonTraffic() {
     }
   }, [groups])
 
+  // the vehicles as solid boxes for the player (half the drawn width each side)
+  const solid = useMemo(() => {
+    const wide: Record<Kind, number> = { car: 0.81, auto: 0.68, bus: 1.27, walker: 0 }
+    return life.agents.filter((a) => a.kind !== 'walker').map((a) => ({ a, v: { x: a.x, z: a.z, yaw: a.yaw, half: a.half, side: wide[a.kind] } as Vehicle }))
+  }, [life])
+  useEffect(() => {
+    vehicles.list = solid.map((s) => s.v)
+    return () => {
+      vehicles.list = []
+    }
+  }, [solid])
+
   const t = useRef(0)
   useFrame((_, dt) => {
     t.current += dt
@@ -135,6 +147,12 @@ export function CubbonTraffic() {
     if (player.pos) people.push(player.pos)
     for (const [id, b] of bodies) if (id !== 'portal') people.push(b)
     step(life, dt, people)
+    for (const { a, v } of solid) {
+      v.x = a.x
+      v.z = a.z
+      v.yaw = a.yaw
+      v.hidden = !!a.net.edges[a.edge].under
+    }
     for (const [kind, list] of groups) {
       const m = meshes.current.get(kind)
       const rest = kind === 'walker' ? meshes.current.get('walker-rest') : null

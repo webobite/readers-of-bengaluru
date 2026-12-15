@@ -1,5 +1,6 @@
 import raw from '@/data/cubbon-osm.json'
 import type { OsmTrace } from '../trace'
+import { STREET } from '../streetMap'
 import { G, LIMIT, LINES, TRACED, bounds, groundAt, inBuilding as standsInBuilding, segDist, type TracedArea, type TracedLine, type XZ } from '../map'
 
 // Street life for Cubbon Park, read from the OpenStreetMap trace (src/data/cubbon-osm.json):
@@ -63,6 +64,46 @@ function throughBuilding(a: XZ, b: XZ, metres = 0.4) {
   return false
 }
 
+// the mapped walls, fences and road barriers (not the kerbs you step over), on a grid, and the gaps the
+// open gates make in them
+type Seg = [number, number, number, number]
+const WALLS = new Map<string, Seg[]>()
+const WCELL = 8
+for (const b of STREET.barriers) {
+  if (b.kind === 'kerb') continue
+  for (const run of b.runs)
+    for (let i = 1; i < run.length; i++) {
+      const seg: Seg = [run[i - 1][0], run[i - 1][1], run[i][0], run[i][1]]
+      for (let x = Math.floor(Math.min(seg[0], seg[2]) / WCELL); x <= Math.floor(Math.max(seg[0], seg[2]) / WCELL); x++)
+        for (let z = Math.floor(Math.min(seg[1], seg[3]) / WCELL); z <= Math.floor(Math.max(seg[1], seg[3]) / WCELL); z++) {
+          const k = `${x},${z}`
+          const c = WALLS.get(k)
+          if (c) c.push(seg)
+          else WALLS.set(k, [seg])
+        }
+    }
+}
+const OPEN_GATES = STREET.gates.filter((g) => !g.closed)
+/** Where the straight piece from a to b crosses a mapped wall or fence away from an open gate, if it does. */
+function throughWall(a: XZ, b: XZ) {
+  const seen = new Set<Seg>()
+  for (let x = Math.floor(Math.min(a[0], b[0]) / WCELL); x <= Math.floor(Math.max(a[0], b[0]) / WCELL); x++)
+    for (let z = Math.floor(Math.min(a[1], b[1]) / WCELL); z <= Math.floor(Math.max(a[1], b[1]) / WCELL); z++)
+      for (const s of WALLS.get(`${x},${z}`) ?? []) {
+        if (seen.has(s)) continue
+        seen.add(s)
+        const d = (b[0] - a[0]) * (s[3] - s[1]) - (b[1] - a[1]) * (s[2] - s[0])
+        if (Math.abs(d) < 1e-9) continue
+        const t = ((s[0] - a[0]) * (s[3] - s[1]) - (s[1] - a[1]) * (s[2] - s[0])) / d
+        const u = ((s[0] - a[0]) * (b[1] - a[1]) - (s[1] - a[1]) * (b[0] - a[0])) / d
+        if (t <= 0 || t >= 1 || u <= 0 || u >= 1) continue
+        const cx = a[0] + (b[0] - a[0]) * t
+        const cz = a[1] + (b[1] - a[1]) * t
+        if (!OPEN_GATES.some((g) => Math.hypot(g.x - cx, g.z - cz) < g.w / 2 + 1)) return true
+      }
+  return false
+}
+
 function buildNet(lines: TracedLine[], dir: (l: TracedLine) => Dir | null, lane: (l: TracedLine, d: Dir) => number, solid = false): Net {
   const nodes: NetNode[] = []
   const edges: NetEdge[] = []
@@ -91,7 +132,7 @@ function buildNet(lines: TracedLine[], dir: (l: TracedLine) => Dir | null, lane:
     const off = lane(l, d)
     for (let i = 1; i < l.pts.length; i++) {
       // walkers keep out of buildings: a mapped path through one (a courtyard walk, a metro outline) is left out
-      if (solid && !l.under && throughBuilding(l.pts[i - 1], l.pts[i])) continue
+      if (solid && !l.under && (throughBuilding(l.pts[i - 1], l.pts[i]) || throughWall(l.pts[i - 1], l.pts[i]))) continue
       const a = node(l.pts[i - 1])
       const b = node(l.pts[i])
       if (d !== 'back') edge(a, b, l, off)

@@ -255,11 +255,13 @@ function tidyLines(lines: TracedLine[]): TracedLine[] {
   const k = (p: XZ) => `${p[0]},${p[1]}`
   // a side street that meets a carriageway shares its point; where the carriageway moved, the side
   // street's end goes with it, so the two still meet (junctions, traffic and street signs need that)
+  // A point two carriageways share (one way of a road running on into the next, or a slip road joining)
+  // takes the place the first carriageway gave it, moved or not, so the two stay joined too
   const shifted = new Map<string, XZ>()
-  for (const [was, now] of divided) was.pts.forEach((p, j) => (p[0] !== now.pts[j][0] || p[1] !== now.pts[j][1]) && !shifted.has(k(p)) && shifted.set(k(p), now.pts[j]))
+  for (const [was, now] of divided) was.pts.forEach((p, j) => !shifted.has(k(p)) && shifted.set(k(p), now.pts[j]))
   const fitted = lines.map((l) => {
     const d = divided.get(l)
-    if (d) return d
+    if (d) return { ...d, pts: l.pts.map((p, j) => shifted.get(k(p)) ?? d.pts[j]) }
     if (WALKWAY.has(l.kind) || !l.pts.some((p) => shifted.has(k(p)))) return l
     return { ...l, pts: l.pts.map((p) => shifted.get(k(p)) ?? p) }
   })
