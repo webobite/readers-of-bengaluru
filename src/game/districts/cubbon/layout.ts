@@ -489,18 +489,29 @@ function plantTrees(): CubbonTree[] {
   const r = seeded(4242)
   for (const t of TRACED.trees) {
     if (Math.abs(t.x) > LIMIT || Math.abs(t.z) > LIMIT) continue
-    // a mapped tree often sits on the line of the path it shades: step it onto the verge
-    let at: XZ | null = null
-    for (let r = 0; r <= 3 && !at; r += 0.5)
-      for (let a = 0; a < 8 && !at; a++) {
-        const x = t.x + Math.cos((a * PI) / 4) * r
-        const z = t.z + Math.sin((a * PI) / 4) * r
-        const g = groundAt(x, z)
-        if (g !== G.Path && g !== G.Paving && rectFree(x, z, 0.6, 0.6)) at = [Math.round(x * 10) / 10, Math.round(z * 10) / 10]
-        if (r === 0) break
-      }
-    if (!at) continue
     const kind = t.name === 'Bamboo' ? 'bamboo' : t.species === 'Roystonea regia' ? 'palm' : t.species?.startsWith('Pinus') ? 'pine' : t.species === 'Tabebuia rosea' ? 'gulmohar' : 'rain'
+    // room for the trunk: a palm or pine fits the 0.6 m median of a divided road, as the royal palms of
+    // Ambedkar Veedhi stand in theirs
+    const slim = kind === 'palm' || kind === 'pine'
+    const trunkFree = (x: number, z: number) =>
+      (markColliders(), [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].every(([dx, dz]) => cellFree(x + dx, z + dz, false)))
+    const fits = (x: number, z: number) => (slim ? trunkFree(x, z) : rectFree(x, z, 0.6, 0.6))
+    const search = (onPath: boolean, ok: (x: number, z: number) => boolean) => {
+      for (let r = 0; r <= 3; r += 0.5)
+        for (let a = 0; a < 8; a++) {
+          const x = t.x + Math.cos((a * PI) / 4) * r
+          const z = t.z + Math.sin((a * PI) / 4) * r
+          const g = groundAt(x, z)
+          if (g !== G.Paving && (onPath || g !== G.Path) && ok(x, z)) return [Math.round(x * 10) / 10, Math.round(z * 10) / 10] as XZ
+          if (r === 0) break
+        }
+      return null
+    }
+    // a mapped tree often sits on the line of the path it shades: step it onto the verge. A street tree
+    // mapped on a road drawn wider than 1:6 can find the verge taken by the pavement: then it stands in the
+    // pavement, as Bengaluru's street trees do, rather than leave the map
+    const at = search(false, fits) ?? search(true, trunkFree)
+    if (!at) continue
     out.push({ x: at[0], z: at[1], s: kind === 'rain' ? 0.9 + r() * 0.3 : 1, seed: 700 + out.length, kind, mapped: true, ...(/banyan/i.test(t.name ?? '') ? { banyan: true } : {}) })
     markBox(at[0] - 0.5, at[0] + 0.5, at[1] - 0.5, at[1] + 0.5)
   }

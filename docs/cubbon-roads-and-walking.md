@@ -29,6 +29,12 @@ The trace script (`scripts/trace-cubbon.mjs`) now also keeps `layer`, `level`, `
 `tunnel`, `bridge`, `covered`, `width`, `sidewalk*`, `kerb`, `surface`, `lit` and a few more, so the
 next run of the "Trace Cubbon Park map" workflow brings real underpass, bridge and pavement data in.
 
+4. **Street trees.** With the median and pavements in place, a mapped tree that stood where the
+   widened road now ends has less room. The royal palms of Ambedkar Veedhi stand in its median (a palm
+   or pine needs only room for its trunk), and a street tree with no verge left stands in the pavement,
+   as Bengaluru's street trees do, rather than leave the map. 132 of the mapped trees now stand, up
+   from 82.
+
 ## Graded roads
 
 The ground is the Copernicus GLO-30 model, which is a model of roofs and tree tops. A road between
