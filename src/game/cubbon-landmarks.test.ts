@@ -30,8 +30,9 @@ describe('Cubbon Park landmarks', () => {
     for (const name of Object.keys(STATUE_LOOKS)) expect(statues.map((t) => t.name)).toContain(name)
     for (const name of ['Seshadri Iyer Statue', 'Dr B R Ambedkar', 'Dr. Vittal Mallya']) {
       const t = statues.find((s) => s.name === name)!
-      expect(t.moved).toBeDefined()
-      expect(t.moved!).toBeLessThan(15)
+      // moved off a road or out of a building where the map puts it there; where a road's pavement
+      // or median is now drawn beside the statue (map.ts), it stands on its own spot
+      if (t.moved !== undefined) expect(t.moved).toBeLessThan(15)
       expect(groundAt(t.x, t.z)).not.toBe(G.Road)
       expect(BUILDINGS.some((b) => b.look.facade !== 'shelter' && inRing(t.x, t.z, b.ring))).toBe(false)
     }

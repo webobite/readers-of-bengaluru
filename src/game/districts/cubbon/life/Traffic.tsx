@@ -151,6 +151,9 @@ export function CubbonTraffic() {
         }
         tmp.position.set(a.x, y + 0.08 + bob, a.z)
         tmp.rotation.set(pitch, a.yaw, 0, 'YXZ')
+        // in an underpass (a way the map puts below ground) the car is out of sight
+        const s = a.net.edges[a.edge].under ? 0 : 1
+        tmp.scale.set(s, s, s)
         tmp.updateMatrix()
         m.setMatrixAt(i, tmp.matrix)
         rest?.setMatrixAt(i, tmp.matrix)

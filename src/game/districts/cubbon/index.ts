@@ -29,6 +29,7 @@ import './nature' // plants the park and adds its trunks to the colliders
 import { drawCubbonMap } from './minimap'
 import { groundY, onSlope } from './ground'
 import { streetColliders } from './streetMap'
+import { WALK_NET } from './life/net'
 import { G, HALF, HC_OUTLINE, PARK, POINTS, TRACED, bounds, centroid, groundAt, inRing, type XZ } from './map'
 
 // Cubbon Park on the real map, traced from OpenStreetMap (map.ts, layout.ts): the reading district,
@@ -189,6 +190,8 @@ registerDistrict({
   })(),
   portal: CUBBON_PORTAL,
   places: PLACES,
+  // readers out for a walk keep to the mapped footpaths and pavements
+  walkways: WALK_NET,
   minimap: drawCubbonMap,
   arrival: { x: CUBBON_PORTAL.x - 6.5, z: CUBBON_PORTAL.z, face: -PI / 2 },
   spots: {

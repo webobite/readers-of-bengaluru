@@ -1,6 +1,6 @@
 import raw from '@/data/cubbon-osm.json'
 import type { OsmTrace } from '../trace'
-import { G, LIMIT, LINES, TRACED, bounds, groundAt, segDist, type TracedArea, type TracedLine, type XZ } from '../map'
+import { G, LIMIT, LINES, TRACED, bounds, groundAt, inBuilding as standsInBuilding, segDist, type TracedArea, type TracedLine, type XZ } from '../map'
 
 // Street life for Cubbon Park, read from the OpenStreetMap trace (src/data/cubbon-osm.json):
 //   - the road network cars and autos drive on, and the path network walkers use
@@ -50,12 +50,20 @@ const key = (p: XZ) => `${p[0]},${p[1]}`
 
 export type NetNode = { x: number; z: number; out: number[]; inside: boolean }
 /** One straight piece of a road or path, travelled from a to b. `lane` is how far left of centre to keep. */
-export type NetEdge = { a: number; b: number; len: number; dx: number; dz: number; way: number; kind: string; width: number; lane: number }
+export type NetEdge = { a: number; b: number; len: number; dx: number; dz: number; way: number; kind: string; width: number; lane: number; under?: boolean }
 export type Net = { nodes: NetNode[]; edges: NetEdge[] }
 
 type Dir = 'both' | 'fwd' | 'back'
 
-function buildNet(lines: TracedLine[], dir: (l: TracedLine) => Dir | null, lane: (l: TracedLine, d: Dir) => number): Net {
+/** Does the straight piece from a to b pass through a building (more than `metres` of it inside)? */
+function throughBuilding(a: XZ, b: XZ, metres = 0.4) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+  let inside = 0
+  for (let s = 0.1; s < len; s += 0.2) if (standsInBuilding(a[0] + ((b[0] - a[0]) * s) / len, a[1] + ((b[1] - a[1]) * s) / len) && (inside += 0.2) > metres) return true
+  return false
+}
+
+function buildNet(lines: TracedLine[], dir: (l: TracedLine) => Dir | null, lane: (l: TracedLine, d: Dir) => number, solid = false): Net {
   const nodes: NetNode[] = []
   const edges: NetEdge[] = []
   const ids = new Map<string, number>()
@@ -75,13 +83,15 @@ function buildNet(lines: TracedLine[], dir: (l: TracedLine) => Dir | null, lane:
     const len = Math.hypot(dx, dz)
     if (len < 0.05) return
     nodes[a].out.push(edges.length)
-    edges.push({ a, b, len, dx: dx / len, dz: dz / len, way: l.id, kind: l.kind, width: l.width, lane: off })
+    edges.push({ a, b, len, dx: dx / len, dz: dz / len, way: l.id, kind: l.kind, width: l.width, lane: off, ...(l.under ? { under: true } : {}) })
   }
   for (const l of lines) {
     const d = dir(l)
     if (!d) continue
     const off = lane(l, d)
     for (let i = 1; i < l.pts.length; i++) {
+      // walkers keep out of buildings: a mapped path through one (a courtyard walk, a metro outline) is left out
+      if (solid && !l.under && throughBuilding(l.pts[i - 1], l.pts[i])) continue
       const a = node(l.pts[i - 1])
       const b = node(l.pts[i])
       if (d !== 'back') edge(a, b, l, off)
@@ -91,8 +101,8 @@ function buildNet(lines: TracedLine[], dir: (l: TracedLine) => Dir | null, lane:
   return { nodes, edges }
 }
 
-/** Roads cars, autos and buses drive on (service lanes, driveways and car parks are left out). */
-export const CAR_KINDS = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street'])
+/** Roads cars, autos and buses drive on (service lanes, driveways and car parks are left out; slip roads are in). */
+export const CAR_KINDS = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link'])
 /** Ways people walk along. */
 export const WALK_KINDS = new Set(['footway', 'path', 'pedestrian', 'steps', 'track', 'living_street'])
 
@@ -110,8 +120,9 @@ function carDir(l: TracedLine): Dir | null {
 export const ROAD_NET = buildNet(LINES, carDir, (l, d) => (d === 'both' ? l.width / 4 : 0))
 export const WALK_NET = buildNet(
   LINES,
-  (l) => (WALK_KINDS.has(l.kind) ? 'both' : null),
+  (l) => (WALK_KINDS.has(l.kind) && !l.under ? 'both' : null),
   () => 0,
+  true,
 )
 
 /** Bus routes on the traced roads (from the trace's busRoutes, when the trace has them). */
@@ -196,15 +207,16 @@ function roadSigns(): RoadSign[] {
     const ux = (b[0] - a[0]) / len
     const uz = (b[1] - a[1]) / len
     const s = Math.min(back, len * 0.8)
-    const side = l.width / 2 + 0.9
-    for (const sgn of [1, -1]) {
-      const x = a[0] + ux * s - uz * side * sgn
-      const z = a[1] + uz * s + ux * side * sgn
-      if (!inside(x, z, LIMIT - 2) || !clearGround(x, z)) continue
-      if (tooClose(x, z, textKey(text), 32)) return
-      out.push({ x, z, rot: Math.atan2(ux, uz) + Math.PI / 2, text, way: l.id })
-      return
-    }
+    // on the verge by the kerb, or beyond the pavement where one runs there (map.ts moves pavements beside the kerb)
+    for (const side of [l.width / 2 + 0.9, l.width / 2 + 2.2])
+      for (const sgn of [1, -1]) {
+        const x = a[0] + ux * s - uz * side * sgn
+        const z = a[1] + uz * s + ux * side * sgn
+        if (!inside(x, z, LIMIT - 2) || !clearGround(x, z)) continue
+        if (tooClose(x, z, textKey(text), 32)) return
+        out.push({ x, z, rot: Math.atan2(ux, uz) + Math.PI / 2, text, way: l.id })
+        return
+      }
   }
 
   // at junctions: a sign for each named road, a little way along it

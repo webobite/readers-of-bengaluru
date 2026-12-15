@@ -1,7 +1,7 @@
 import raw from '@/data/cubbon-elevation.json'
 import { BASE } from '../../layout'
 import { MAP_SCALE } from './geo'
-import { BANDSTAND_OUTLINE, CHILDRENS_OUTLINE, HALF, HC_OUTLINE, SCL_OUTLINE, TRACED, VS_OUTLINE, bounds, inRing, segDist, type XZ } from './map'
+import { BANDSTAND_OUTLINE, CHILDRENS_OUTLINE, HALF, HC_OUTLINE, ROADS, SCL_OUTLINE, TRACED, VS_OUTLINE, bounds, inRing, segDist, type XZ } from './map'
 
 // The lie of the land: Cubbon Park's real slopes, from the Copernicus GLO-30 elevation model
 // (src/data/cubbon-elevation.json, made by scripts/elevation-cubbon.py). The park sits on a
@@ -127,7 +127,147 @@ function bake() {
   // ease the seams where one pad's blend meets another's
   blur(g, 4)
   for (const p of order.filter((q) => !q.first)) flatten(g, p, level(p))
+  grade(g, order.filter((q) => !q.first))
   return (fine = g)
+}
+
+// --- graded roads -------------------------------------------------------------------------------
+//
+// A road is built level across and smooth along. The elevation model can't see that: it is a model
+// of roofs and tree tops, so a road between tall buildings or under an avenue of trees reads as a
+// ditch, and the road in front of Vidhana Soudha sank about half a metre below the ground either side
+// (as if it went into an underpass). So every road is graded: where the ground some way out is higher
+// on both sides, the road comes up to the lower of the two (a road is never lowered); along, its level
+// is smoothed over about 20 m.
+// The ground beside it blends to the road over a few metres. Inside a hand-built landmark's level pad
+// the pad wins, so a forecourt stays flat.
+
+/** How far out either side the road reads the true lie of the land, beyond its edge. */
+const BANK = 12
+/** How far beyond its edge the road's level blends into the ground. */
+const SHOULDER = 10
+/** How far along a road its level is smoothed, each way. */
+const ALONG = 10
+/** The most a graded road leans across, as a rise per metre. */
+const CROSS_FALL = 0.05
+/** How far from a landmark's pad the road's grading fades out. */
+const GUARD = 6
+
+function grade(g: Float32Array, keep: Pad[]) {
+  const at = (x: number, z: number) => {
+    const fx = Math.max(0, Math.min(SIDE - 1.001, (x + EDGE) / STEP))
+    const fz = Math.max(0, Math.min(SIDE - 1.001, (z + EDGE) / STEP))
+    const i = Math.floor(fx)
+    const j = Math.floor(fz)
+    const tx = fx - i
+    const tz = fz - j
+    const a = g[j * SIDE + i]
+    const b = g[j * SIDE + i + 1]
+    const c = g[(j + 1) * SIDE + i]
+    const d = g[(j + 1) * SIDE + i + 1]
+    return a + (b - a) * tx + (c - a) * tz + (a - b - c + d) * tx * tz
+  }
+  const sumWH = new Float32Array(g.length)
+  const sumW = new Float32Array(g.length)
+  const maxW = new Float32Array(g.length)
+  for (const road of ROADS) {
+    // service lanes and driveways follow the ground as it is
+    if (road.over || road.kind === 'service' || road.pts.length < 2) continue
+    const half = road.width / 2
+    const bank = BANK
+    // the level along the centre line, every 2 m
+    const S: { x: number; z: number; s: number; h: number; cs: number }[] = []
+    let run = 0
+    for (let k = 1; k < road.pts.length; k++) {
+      const [ax, az] = road.pts[k - 1]
+      const [bx, bz] = road.pts[k]
+      const len = Math.hypot(bx - ax, bz - az)
+      if (len < 1e-6) continue
+      const nx = -(bz - az) / len
+      const nz = (bx - ax) / len
+      for (let t = 0; t < len; t += 2) {
+        const x = ax + ((bx - ax) * t) / len
+        const z = az + ((bz - az) * t) / len
+        const o = half + bank
+        // a ditch has ground higher on both sides; a road across a hillside does not, and keeps its level
+        const left = at(x + nx * o, z + nz * o)
+        const right = at(x - nx * o, z - nz * o)
+        // and across, a road leans with the hillside a little, no more than a road would
+        const cs = Math.max(-CROSS_FALL, Math.min(CROSS_FALL, (left - right) / (2 * o)))
+        S.push({ x, z, s: run + t, h: Math.max(at(x, z), Math.min(left, right)), cs })
+      }
+      run += len
+    }
+    const [ex, ez] = road.pts[road.pts.length - 1]
+    S.push({ x: ex, z: ez, s: run, h: at(ex, ez), cs: S.length ? S[S.length - 1].cs : 0 })
+    const n = Math.ceil(ALONG / 2)
+    const along = (f: (q: (typeof S)[number]) => number) =>
+      S.map((_, k) => {
+        let sum = 0
+        let cnt = 0
+        for (let m = Math.max(0, k - n); m <= Math.min(S.length - 1, k + n); m++) (sum += f(S[m])), cnt++
+        return sum / cnt
+      })
+    const H = along((q) => q.h)
+    const CS = along((q) => q.cs)
+    const levelAt = (s: number, side: number) => {
+      let lo = 0
+      let hi = S.length - 1
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1
+        if (S[mid].s <= s) lo = mid
+        else hi = mid
+      }
+      const span = S[hi].s - S[lo].s
+      const f = span > 0 ? (s - S[lo].s) / span : 0
+      return H[lo] + (H[hi] - H[lo]) * f + (CS[lo] + (CS[hi] - CS[lo]) * f) * Math.max(-half, Math.min(half, side))
+    }
+    // a road raised further out of a dip blends further, so the ground beside it stays gentle
+    let raise = 0
+    for (let k = 0; k < S.length; k++) raise = Math.max(raise, H[k] - at(S[k].x, S[k].z))
+    const shoulder = Math.max(SHOULDER, raise * BLEND_PER_METRE)
+    run = 0
+    const reach = half + shoulder
+    for (let k = 1; k < road.pts.length; k++) {
+      const [ax, az] = road.pts[k - 1]
+      const [bx, bz] = road.pts[k]
+      const len = Math.hypot(bx - ax, bz - az)
+      if (len < 1e-6) continue
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - reach + EDGE) / STEP))
+      const i1 = Math.min(SIDE - 1, Math.ceil((Math.max(ax, bx) + reach + EDGE) / STEP))
+      const j0 = Math.max(0, Math.floor((Math.min(az, bz) - reach + EDGE) / STEP))
+      const j1 = Math.min(SIDE - 1, Math.ceil((Math.max(az, bz) + reach + EDGE) / STEP))
+      for (let j = j0; j <= j1; j++)
+        for (let i = i0; i <= i1; i++) {
+          const x = -EDGE + i * STEP
+          const z = -EDGE + j * STEP
+          const t = Math.max(0, Math.min(len, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / len))
+          const d = Math.hypot(ax + ((bx - ax) * t) / len - x, az + ((bz - az) * t) / len - z)
+          const side = ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / len
+          if (d > reach) continue
+          const w = 1 - smooth(half + 0.5, reach, d)
+          if (w <= 0) continue
+          const c = j * SIDE + i
+          sumWH[c] += w * levelAt(run + t, side)
+          sumW[c] += w
+          if (w > maxW[c]) maxW[c] = w
+        }
+      run += len
+    }
+  }
+  for (let c = 0; c < g.length; c++) {
+    if (!maxW[c]) continue
+    const x = -EDGE + (c % SIDE) * STEP
+    const z = -EDGE + Math.floor(c / SIDE) * STEP
+    // a landmark's pad stays as levelled, and the road eases into it over a few metres
+    let guard = 1
+    for (const p of keep) {
+      if (x < p.b.x0 - GUARD || x > p.b.x1 + GUARD || z < p.b.z0 - GUARD || z > p.b.z1 + GUARD) continue
+      guard = Math.min(guard, smooth(1, GUARD, ringDist(x, z, p.ring)))
+      if (!guard) break
+    }
+    if (guard) g[c] += (sumWH[c] / sumW[c] - g[c]) * maxW[c] * guard
+  }
 }
 
 function blur(g: Float32Array, r: number) {

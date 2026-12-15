@@ -1,4 +1,5 @@
 import { active, activeBounds } from './districts/active'
+import { BASE } from './layout'
 
 // Walkability grid + A* over the district, for "take me to them".
 // Each district has its own size (shared/net/config.ts), so each gets its own grid.
@@ -24,13 +25,21 @@ function build(): Grid {
   const cell = half > 60 ? 1 : 0.75
   const n = Math.ceil((half * 2) / cell)
   const blocked = new Uint8Array(n * n)
-  const at = (v: number) => Math.floor((v + half) / cell)
   for (const b of active.def.colliders) {
-    if (b.min[1] > 1.6 || b.max[1] < 0.3) continue
-    const i0 = Math.max(0, at(b.min[0] - INFLATE))
-    const i1 = Math.min(n - 1, at(b.max[0] + INFLATE))
-    const j0 = Math.max(0, at(b.min[2] - INFLATE))
-    const j1 = Math.min(n - 1, at(b.max[2] + INFLATE))
+    // on a sloping district (Cubbon Park) colliders stand on the ground under them, which can be
+    // metres above or below flat: measure head and knee height from that ground, or a building up
+    // the slope would look too high to bump into and people would be routed through it
+    const rise = active.def.ground((b.min[0] + b.max[0]) / 2, (b.min[2] + b.max[2]) / 2) - BASE
+    const lift = Math.abs(rise) > 0.2 ? rise : 0
+    if (b.min[1] - lift > 1.6 || b.max[1] - lift < 0.3) continue
+    // a cell is blocked when its middle is within INFLATE of the thing (a walker's body fits past it);
+    // blocking every cell the inflated box touches sealed off the 2 m gaps between lamp posts
+    const first = (v: number) => Math.ceil((v + half) / cell - 0.5)
+    const last = (v: number) => Math.floor((v + half) / cell - 0.5)
+    const i0 = Math.max(0, first(b.min[0] - INFLATE))
+    const i1 = Math.min(n - 1, last(b.max[0] + INFLATE))
+    const j0 = Math.max(0, first(b.min[2] - INFLATE))
+    const j1 = Math.min(n - 1, last(b.max[2] + INFLATE))
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) blocked[j * n + i] = 1
   }
   return { half, cell, n, blocked, gScore: new Float32Array(n * n), came: new Int32Array(n * n), closed: new Uint8Array(n * n) }

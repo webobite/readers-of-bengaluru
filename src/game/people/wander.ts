@@ -1,14 +1,19 @@
 import { findPath } from '../nav'
 import { active, activeBounds, type Pose } from '../districts/active'
 import { districtOfLocation } from '../districts/registry'
+import { pushOut } from '../player/collision'
+import { activeWalkways, nearestNode, randomNode, walkRoute } from './walkways'
 
 // Offline characters: they keep walking around their neighbourhood.
-// Nothing more — pick a walkable destination, walk there around buildings, repeat.
+// Nothing more — pick a walkable destination, walk there around buildings, repeat. Where the
+// district has mapped walkways (Cubbon Park), the walk keeps to the footpaths and pavements.
 
 const WALK_MIN = 1.15
 const WALK_MAX = 1.5
 const TURN_RATE = 2.6 // rad/s — calm, natural turns
 const VISITOR_RADIUS = 14
+/** A person's half-width, for keeping clear of walls. */
+const BODY = 0.3
 
 /** The whole loaded district, less a margin. */
 const full = (b = activeBounds()) => ({ minX: -b + 3, maxX: b - 3, minZ: -b + 3, maxZ: b - 3 })
@@ -64,6 +69,7 @@ export class Wanderer {
   private pickDestination() {
     if (budget <= 0) return false
     budget--
+    if (this.pickWalk()) return true
     const a = this.area
     for (let tries = 0; tries < 6; tries++) {
       const tx = a.minX + Math.random() * (a.maxX - a.minX)
@@ -76,6 +82,32 @@ export class Wanderer {
       const [ex, ez] = p[p.length - 1]
       if (ex < a.minX || ex > a.maxX || ez < a.minZ || ez > a.maxZ) continue
       this.path = p
+      this.idx = 1
+      return true
+    }
+    return false
+  }
+
+  /** On a district with mapped walkways: step onto the nearest path, then follow the paths to somewhere else on them. */
+  private pickWalk() {
+    const w = activeWalkways()
+    if (!w) return false
+    // join a proper stretch of path if one is near; a scrap of path on its own only if nothing else is
+    let start = nearestNode(w, this.x, this.z, 18, 30)
+    if (start < 0) start = nearestNode(w, this.x, this.z)
+    if (start < 0) return false
+    for (let tries = 0; tries < 4; tries++) {
+      const end = randomNode(w, this.area, Math.random, start)
+      if (end < 0 || end === start) continue
+      const n = w.nodes[end]
+      if (Math.hypot(n.x - this.x, n.z - this.z) < 10) continue
+      const route = walkRoute(w, start, end)
+      if (!route || route.length < 2) continue
+      // the way onto the path network, around anything in the way
+      const s = w.nodes[start]
+      const onto = Math.hypot(s.x - this.x, s.z - this.z) > 0.8 ? findPath(this.x, this.z, s.x, s.z) : [[this.x, this.z] as [number, number]]
+      if (!onto) continue
+      this.path = [...onto, ...route.slice(1)]
       this.idx = 1
       return true
     }
@@ -159,7 +191,8 @@ export class Wanderer {
       return
     }
     // turn toward the next corner at a limited rate, with a slight wander in the heading
-    const wobble = Math.sin(performance.now() / 1000 * 0.7 + this.phase) * 0.12
+    // (a little less wobble on a mapped path, so walkers keep to it)
+    const wobble = Math.sin(performance.now() / 1000 * 0.7 + this.phase) * (activeWalkways() ? 0.05 : 0.12)
     const a = angleTo(this.facing, Math.atan2(dx, dz) + wobble)
     this.facing += Math.sign(a) * Math.min(Math.abs(a), TURN_RATE * dt)
     // ease off for sharp turns, otherwise stroll
@@ -176,6 +209,8 @@ export class Wanderer {
       this.x += Math.sin(this.facing) * step
       this.z += Math.cos(this.facing) * step
     }
+    // a wide turn can swing a shoulder into a wall: slide along it instead of through it
+    ;[this.x, this.z] = pushOut(this.x, this.z, BODY)
 
     // never get stuck: no real progress for a few seconds → find a new way
     this.stuckT += dt

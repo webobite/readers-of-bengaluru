@@ -110,3 +110,10 @@ export function rayDistance(o: THREE.Vector3, d: THREE.Vector3, max: number) {
   }
   return best
 }
+
+/** A circle at (x, z) on the ground there, pushed out of anything solid: where it can stand. */
+export function pushOut(x: number, z: number, r: number): [number, number] {
+  const p = { x, y: active.def.ground(x, z), z }
+  resolveCircle(p as THREE.Vector3, r)
+  return [p.x, p.z]
+}

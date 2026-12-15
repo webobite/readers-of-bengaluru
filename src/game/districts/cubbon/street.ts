@@ -15,7 +15,7 @@ import type { OsmTrace, TracedLine } from './trace'
 type XZ = [number, number]
 type LatLng = [number, number]
 
-export type BarrierKind = 'wall' | 'retaining' | 'fence' | 'chain' | 'hedge' | 'guard'
+export type BarrierKind = 'wall' | 'retaining' | 'fence' | 'chain' | 'hedge' | 'guard' | 'jersey' | 'kerb'
 export type Barrier = { id: number; kind: BarrierKind; h: number; material?: string; runs: XZ[][] }
 export type GateKind = 'gate' | 'lift' | 'turnstile' | 'opening'
 /** An opening in a wall or across a road. `yaw` is the direction the opening spans (along the wall). */
@@ -46,9 +46,12 @@ const BARRIER: Record<string, BarrierKind> = {
   handrail: 'guard',
   guard_rail: 'guard',
   hedge: 'hedge',
+  jersey_barrier: 'jersey',
+  kerb: 'kerb',
+  median: 'kerb',
 }
 /** Heights in metres (people and walls are life size in the game) when the map gives none. */
-const DEFAULT_H: Record<BarrierKind, number> = { wall: 1.8, retaining: 0.9, fence: 1.4, chain: 1.8, hedge: 1.2, guard: 0.8 }
+const DEFAULT_H: Record<BarrierKind, number> = { wall: 1.8, retaining: 0.9, fence: 1.4, chain: 1.8, hedge: 1.2, guard: 0.8, jersey: 0.8, kerb: 0.15 }
 const GATE: Record<string, GateKind> = {
   gate: 'gate',
   swing_gate: 'gate',

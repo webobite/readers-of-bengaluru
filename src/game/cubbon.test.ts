@@ -3,7 +3,7 @@ import './districts/cubbon'
 import { activateDistrict, getDistrict } from './districts/active'
 import { CITED, ORIGIN, toGame } from './districts/cubbon/geo'
 import { BUILDINGS, ENTRANCES, VIDHANA, onRoad } from './districts/cubbon/layout'
-import { HC_OUTLINE, PARK, centroid, inRing } from './districts/cubbon/map'
+import { HC_OUTLINE, MEDIAN, PARK, centroid, inRing, nearestRoad } from './districts/cubbon/map'
 import { findPath } from './nav'
 import { boundsOf } from '@shared/net/config'
 import { DISTRICTS, homeDistrict } from './districts/registry'
@@ -56,7 +56,9 @@ describe('Cubbon Park', () => {
     expect(Math.abs(scl.x - vs.x)).toBeLessThan(2)
     // the High Court faces Vidhana Soudha across Ambedkar Veedhi, with the metro under the road
     const metro = toGame(CITED.ambedkarStation.lat, CITED.ambedkarStation.lng)
-    expect(onRoad(metro.x, metro.z)).toBe(true)
+    // under the road, or under its median where the road is divided into two carriageways (map.ts)
+    const road = nearestRoad(metro.x, metro.z)
+    expect(onRoad(metro.x, metro.z) || road.d < road.width / 2 + MEDIAN).toBe(true)
     const [hcX, hcZ] = centroid(HC_OUTLINE.ring)
     expect(VIDHANA.x).toBeLessThan(hcX)
     expect(VIDHANA.z).toBeLessThan(hcZ)

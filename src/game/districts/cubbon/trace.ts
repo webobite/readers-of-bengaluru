@@ -39,8 +39,14 @@ export const BUILDING_TAGS = [
   'tourism',
   'historic',
 ] as const
-export type TracedArea = { id: number; kind: string; name?: string; ring: XZ[]; levels?: number; tags?: BuildingTags }
-export type TracedLine = { id: number; kind: string; name?: string; pts: XZ[]; width: number }
+export type TracedArea = { id: number; kind: string; name?: string; ring: XZ[]; levels?: number; tags?: BuildingTags; /** below ground (location=underground, a negative layer): not drawn as a building */ underground?: boolean }
+/**
+ * How a way sits against the ground, from OpenStreetMap's layer, tunnel, bridge, covered and
+ * location tags: `under` runs below the surface (an underpass, a subway), `over` above it (a
+ * flyover, a footbridge). A trace made before these tags were kept has neither.
+ */
+export type Level = { under?: boolean; over?: boolean }
+export type TracedLine = { id: number; kind: string; name?: string; pts: XZ[]; width: number; lanes?: number; oneway?: boolean; /** On a divided road: the way id of the other carriageway. */ divided?: number; pavement?: boolean } & Level
 export type TracedPoint = { id: number; kind: string; name?: string; ref?: string; x: number; z: number; religion?: string }
 export type TracedTree = { id: number; x: number; z: number; species?: string; name?: string }
 export type TracedMap = {
@@ -66,6 +72,11 @@ export const WIDTH: Record<string, number> = {
   unclassified: 4.5,
   residential: 4,
   service: 3,
+  // slip roads at junctions: narrower than the road they leave
+  trunk_link: 4.5,
+  primary_link: 4.5,
+  secondary_link: 4,
+  tertiary_link: 4,
   pedestrian: 3,
   living_street: 3.5,
   footway: 1.5,
@@ -86,6 +97,22 @@ const xz = ([lat, lng]: LatLng): XZ => {
 const nameOf = (t: Record<string, string>) => t['name:en'] || t.name || undefined
 const closed = (g: LatLng[]) => g.length > 3 && g[0][0] === g[g.length - 1][0] && g[0][1] === g[g.length - 1][1]
 const AREA_KIND = ['leisure', 'landuse', 'natural', 'amenity', 'tourism', 'historic'] as const
+
+/** Below or above the ground, from the tags (see Level). */
+export function levelOf(t: Record<string, string>): Level {
+  const layer = Number(t.layer)
+  // a passage through a building or a covered walk is still at ground level
+  const passage = t.tunnel === 'building_passage' || t.covered === 'yes'
+  const under = t.tunnel === 'yes' || (!passage && (t.location === 'underground' || (Number.isFinite(layer) && layer < 0 && !t.bridge)))
+  const over = !under && ((!!t.bridge && t.bridge !== 'no') || (Number.isFinite(layer) && layer > 0 && !t.building && !passage))
+  return { ...(under ? { under: true } : {}), ...(over ? { over: true } : {}) }
+}
+
+/** Real lanes from the tags, when the map says. */
+const lanesOf = (t: Record<string, string>) => {
+  const n = Number(t.lanes)
+  return Number.isInteger(n) && n > 0 && n < 9 ? n : undefined
+}
 
 function buildingTags(t: Record<string, string>): BuildingTags | undefined {
   const out: BuildingTags = {}
@@ -120,12 +147,14 @@ export function convert(trace: OsmTrace): TracedMap {
       const list = t.building ? out.buildings : out.parts
       const kind = t.building ?? t['building:part']
       for (const g of rings)
-        if (closed(g)) list.push({ id: el.id, kind, name, ring: g.slice(0, -1).map(xz), ...(levels > 0 ? { levels } : {}), ...(tags ? { tags } : {}) })
+        if (closed(g)) list.push({ id: el.id, kind, name, ring: g.slice(0, -1).map(xz), ...(levels > 0 ? { levels } : {}), ...(tags ? { tags } : {}), ...(levelOf(t).under ? { underground: true } : {}) })
       continue
     }
     if (el.type === 'way' && t.highway && !(t.area === 'yes' && closed(el.geometry))) {
       const width = WIDTH[t.highway]
-      if (width) out.lines.push({ id: el.id, kind: t.highway, name, pts: el.geometry.map(xz), width })
+      const lanes = lanesOf(t)
+      const oneway = t.oneway === 'yes' || t.oneway === '1' || t.oneway === 'true' || t.oneway === '-1' || t.junction === 'roundabout'
+      if (width) out.lines.push({ id: el.id, kind: t.highway, name, pts: el.geometry.map(xz), width, ...(lanes ? { lanes } : {}), ...(oneway ? { oneway } : {}), ...levelOf(t) })
       continue
     }
     const key = AREA_KIND.find((k) => t[k])

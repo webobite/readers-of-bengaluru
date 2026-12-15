@@ -36,6 +36,8 @@ const push = (x0: number, x1: number, z0: number, z1: number, h: number) =>
 const post = (x: number, z: number, r: number, h: number) => push(x - r, x + r, z - r, z + r, h)
 
 for (const b of STREET.barriers) {
+  // a kerb you step over
+  if (b.kind === 'kerb') continue
   const t = b.kind === 'hedge' ? 0.45 : 0.18
   // a low retaining wall or guard rail is still in the way; you can't step over a 0.8 m wall here
   for (const run of b.runs)

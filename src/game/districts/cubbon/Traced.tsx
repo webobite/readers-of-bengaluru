@@ -12,6 +12,7 @@ import { HALF, PARK, ROADS, FOOTPATHS, TRACED, nearestRoad, type TracedLine, typ
 import { BUILDINGS, HC_HEIGHT, THINGS, type Building, type Thing } from './layout'
 import { buildingGeometry, frontOf } from './buildingGeometry'
 import { EDGE, drapePositions, heightAt, tessellate } from './terrain'
+import { KERB_H, roadEdges } from './roadEdges'
 import { LANDMARK_IDS } from './landmarks'
 import { sightFor } from './Landmarks'
 
@@ -153,8 +154,78 @@ const AREA_LOOK: Record<string, { c: string | 'lawn'; layer: number }> = {
   'natural:water': { c: '#5E92AE', layer: 5 },
 }
 
+// --- kerbs, medians and lane lines ------------------------------------------------------------------
+
+const ROAD_Y = BASE + 0.085
+const KERB_YELLOW = new THREE.Color('#D9AE2E')
+const KERB_BLACK = new THREE.Color('#2E2D2B')
+const KERB_GREY = new THREE.Color('#A39E93')
+
+/** Kerbs (Bengaluru's painted black and yellow), medians and lane lines, laid on the slopes. See roadEdges.ts. */
+export function roadEdgeGeometry() {
+  const { kerbs, dashes } = roadEdges(undefined, undefined, EXT)
+  const pos: number[] = []
+  const col: number[] = []
+  const quad = (p: number[][], c: THREE.Color) => {
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      const [x, y, z] = p[k]
+      pos.push(x, y + heightAt(x, z), z)
+      col.push(c.r, c.g, c.b)
+    }
+  }
+  const top = ROAD_Y + KERB_H
+  const foot = ROAD_Y - 0.05
+  for (const k of kerbs) {
+    const [ax, az] = k.a
+    const [bx, bz] = k.b
+    const [cx, cz] = [bx + k.nx * k.w, bz + k.nz * k.w]
+    const [dx, dz] = [ax + k.nx * k.w, az + k.nz * k.w]
+    // wind each face so it faces up or away from its side; the side towards the road gets the paint
+    const face = (k.b[0] - k.a[0]) * k.nz - (k.b[1] - k.a[1]) * k.nx > 0
+    const paint = k.yellow ? KERB_YELLOW : KERB_BLACK
+    const up = [[ax, top, az], [dx, top, dz], [cx, top, cz], [bx, top, bz]]
+    const side = [[ax, foot, az], [ax, top, az], [bx, top, bz], [bx, foot, bz]]
+    quad(face ? up : [...up].reverse(), k.median ? paint : KERB_GREY)
+    quad(face ? side : [...side].reverse(), paint)
+    if (!k.median) {
+      const back = [[dx, foot, dz], [cx, foot, cz], [cx, top, cz], [dx, top, dz]]
+      quad(face ? back : [...back].reverse(), KERB_GREY)
+    }
+  }
+  const kerbGeo = new THREE.BufferGeometry()
+  kerbGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  kerbGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+  kerbGeo.computeVertexNormals()
+  kerbGeo.computeBoundingSphere()
+
+  const lp: number[] = []
+  const y = ROAD_Y + 0.006
+  for (const d of dashes) {
+    const len = Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) || 1
+    const nx = (-(d.b[1] - d.a[1]) / len) * (d.w / 2)
+    const nz = ((d.b[0] - d.a[0]) / len) * (d.w / 2)
+    const c = [
+      [d.a[0] + nx, d.a[1] + nz],
+      [d.b[0] + nx, d.b[1] + nz],
+      [d.b[0] - nx, d.b[1] - nz],
+      [d.a[0] - nx, d.a[1] - nz],
+    ]
+    // facing up whichever way the line runs
+    const order = (c[1][0] - c[0][0]) * (c[3][1] - c[0][1]) - (c[1][1] - c[0][1]) * (c[3][0] - c[0][0]) < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]
+    for (const k of order) lp.push(c[k][0], y + heightAt(c[k][0], c[k][1]), c[k][1])
+  }
+  const lineGeo = new THREE.BufferGeometry()
+  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3))
+  lineGeo.computeVertexNormals()
+  lineGeo.computeBoundingSphere()
+  return { kerbGeo, lineGeo }
+}
+
+const kerbMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })
+
 export function TracedGround() {
   const [farGeo, aroundGeo, pavingGeo] = useMemo(() => [farLand(700, EDGE - 1), groundSheet(EDGE, 5, -0.05), groundSheet(EXT, 2, BASE)], [])
+  const edges = useMemo(() => roadEdgeGeometry(), [])
   const parts = useMemo(() => {
     const out: { key: string; geo: THREE.BufferGeometry; m: THREE.Material }[] = []
     const lawn = texMat('cubbon-lawn-world', () => repeated(grassTex(), 1, 1), { rough: 0.95 })
@@ -188,6 +259,8 @@ export function TracedGround() {
       {parts.map((p) => (
         <mesh key={p.key} geometry={p.geo} material={p.m} receiveShadow />
       ))}
+      <mesh geometry={edges.kerbGeo} material={kerbMat} receiveShadow />
+      <mesh geometry={edges.lineGeo} material={mat('#EDEAE0', { rough: 0.7, grade: false })} receiveShadow />
     </>
   )
 }

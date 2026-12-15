@@ -38,6 +38,11 @@ export type DistrictDef = {
   orbit: [number, number, number]
   /** Meeting points for the places list; none means the list shows the district has none yet. */
   places?: Place[]
+  /**
+   * Mapped walkways (footpaths and pavements) that people out for a walk keep to, as a network:
+   * points with the pieces leaving each one. Without it they cross open ground (nav.ts).
+   */
+  walkways?: { nodes: { x: number; z: number; out: number[] }[]; edges: { a: number; b: number; len: number }[] }
   /** Draws the corner map's picture of the whole district, north up, into a size × size square. */
   minimap?: (ctx: CanvasRenderingContext2D, size: number) => void
 }

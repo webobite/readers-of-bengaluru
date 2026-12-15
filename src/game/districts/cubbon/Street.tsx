@@ -136,6 +136,10 @@ function barrier(b: Builder, w: Barrier) {
         if (w.kind === 'wall') b.box(M.cap(), 0.42, 0.1, len + 0.06, x, h + 0.05, z, yaw, true)
       })
       if (w.kind === 'wall') every(run, 3.2, (x, z, yaw) => b.box(m, 0.48, h + 0.4, 0.48, x, (h + 0.1) / 2 - 0.15, z, yaw))
+    } else if (w.kind === 'jersey' || w.kind === 'kerb') {
+      // a concrete road barrier, or a mapped raised kerb or median: a low block along the run
+      const wide = w.kind === 'jersey' ? 0.55 : 0.3
+      eachPiece(run, (x, z, len, yaw) => b.box(M.cap(), wide, h + 0.1, len + 0.04, x, h / 2 - 0.05, z, yaw, true))
     } else if (w.kind === 'hedge') {
       eachPiece(run, (x, z, len, yaw) => b.box(M.hedge(), 0.9, h + 0.2, len + 0.1, x, h / 2 - 0.1, z, yaw, true))
     } else {
