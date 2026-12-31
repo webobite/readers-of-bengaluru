@@ -126,3 +126,7 @@ Map data © OpenStreetMap contributors, under the [Open Database License](https:
 Licence: [GNU AGPL-3.0](LICENSE), the same as the foundation. If you run a modified version for others, including as a website, publish its source under the same licence. The pause menu links to the source.
 
 Companion app: [Personal Book Library](https://github.com/webobite/personal-book-library) (MIT), a separate project whose backups the game can import as a shelf.
+
+## Working with Claude
+
+This repo follows five Claude Code habits: Opus plans and Sonnet builds, explanations come as HTML animations, verifiers come first, and every pull request gets a second-agent review. The rules are in [claude.md](claude.md) and explained in [docs/claude-habits.md](docs/claude-habits.md). Run `./verify.sh` before calling any change done.
